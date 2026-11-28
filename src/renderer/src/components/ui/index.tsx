@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Trash2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { forwardRef, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@renderer/lib/utils'
 
@@ -157,25 +157,6 @@ export function linhaClicavel(onEditar: () => void, rotulo: string, className?: 
       }
     }
   } as const
-}
-
-/** Botão de excluir dentro de uma linha clicável (não dispara a edição da linha). */
-export function BotaoExcluir({ onClick, rotulo }: { onClick: () => void; rotulo: string }) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={`Excluir ${rotulo}`}
-      title="Excluir"
-      onClick={(e) => {
-        e.stopPropagation()
-        onClick()
-      }}
-      onKeyDown={(e) => e.stopPropagation()}
-    >
-      <Trash2 className="h-4 w-4 text-negative" />
-    </Button>
-  )
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {

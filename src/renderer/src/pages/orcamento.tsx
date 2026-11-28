@@ -8,7 +8,7 @@ import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { StatCard } from '@renderer/components/dashboard-view'
 import { CaixinhaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
-import { BotaoExcluir, Button, Card, CardHeader, EmptyState, Input, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
+import { Button, Card, CardHeader, EmptyState, Input, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import {
@@ -37,7 +37,10 @@ function ContasFixasCard() {
     else await api.contasFixas.create(v)
     dlg.fechar()
   }, 'Conta fixa salva.')
-  const remover = useAcao((id: number) => api.contasFixas.remove(id), 'Conta fixa excluída.')
+  const remover = useAcao(async (id: number) => {
+    await api.contasFixas.remove(id)
+    dlg.fechar()
+  }, 'Conta fixa excluída.')
   const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]))
   const nomeCaixinha = new Map(caixinhas.map((c) => [c.id, c.nome]))
   const total = contas.reduce((a, c) => a + c.valor, 0)
@@ -65,7 +68,6 @@ function ContasFixasCard() {
               <Th>Descrição</Th>
               <Th>Categoria</Th>
               <Th className="text-right">Valor</Th>
-              <Th className="w-12" />
             </tr>
           </thead>
           <tbody>
@@ -77,11 +79,6 @@ function ContasFixasCard() {
                 </Td>
                 <Td className="text-muted">{nomeCategoria.get(c.categoriaId)}</Td>
                 <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
-                <Td>
-                  <div className="flex justify-end">
-                    <BotaoExcluir rotulo={c.descricao} onClick={() => confirmar(`Excluir "${c.descricao}"?`) && remover.mutate([c.id])} />
-                  </div>
-                </Td>
               </tr>
             ))}
           </tbody>
@@ -89,7 +86,6 @@ function ContasFixasCard() {
             <tr className="font-semibold">
               <Td colSpan={2}>Total</Td>
               <Td className="text-right tabular">{formatBRL(total)}</Td>
-              <Td />
             </tr>
           </tfoot>
         </Table>
@@ -101,6 +97,8 @@ function ContasFixasCard() {
         editando={dlg.editando}
         salvando={salvar.isPending}
         onSalvar={(v) => salvar.mutate([v])}
+        onExcluir={() => dlg.registro && confirmar(`Excluir "${dlg.registro.descricao}"?`) && remover.mutate([dlg.registro.id])}
+        excluindo={remover.isPending}
         categorias={categorias}
         caixinhas={caixinhas}
       />
@@ -117,7 +115,10 @@ function ReceitasFixasCard() {
     else await api.receitasFixas.create(v)
     dlg.fechar()
   }, 'Receita fixa salva.')
-  const remover = useAcao((id: number) => api.receitasFixas.remove(id), 'Receita fixa excluída.')
+  const remover = useAcao(async (id: number) => {
+    await api.receitasFixas.remove(id)
+    dlg.fechar()
+  }, 'Receita fixa excluída.')
   const total = receitas.reduce((a, r) => a + r.valor, 0)
   const inicial: ReceitaFixaInput = dlg.registro
     ? { descricao: dlg.registro.descricao, valor: dlg.registro.valor }
@@ -141,7 +142,6 @@ function ReceitasFixasCard() {
             <tr>
               <Th>Descrição</Th>
               <Th className="text-right">Valor</Th>
-              <Th className="w-12" />
             </tr>
           </thead>
           <tbody>
@@ -149,11 +149,6 @@ function ReceitasFixasCard() {
               <tr key={r.id} {...linhaClicavel(() => dlg.editar(r), r.descricao)}>
                 <Td>{r.descricao}</Td>
                 <Td className="text-right tabular">{formatBRL(r.valor)}</Td>
-                <Td>
-                  <div className="flex justify-end">
-                    <BotaoExcluir rotulo={r.descricao} onClick={() => confirmar(`Excluir "${r.descricao}"?`) && remover.mutate([r.id])} />
-                  </div>
-                </Td>
               </tr>
             ))}
           </tbody>
@@ -161,7 +156,6 @@ function ReceitasFixasCard() {
             <tr className="font-semibold">
               <Td>Total</Td>
               <Td className="text-right tabular">{formatBRL(total)}</Td>
-              <Td />
             </tr>
           </tfoot>
         </Table>
@@ -173,6 +167,8 @@ function ReceitasFixasCard() {
         editando={dlg.editando}
         salvando={salvar.isPending}
         onSalvar={(v) => salvar.mutate([v])}
+        onExcluir={() => dlg.registro && confirmar(`Excluir "${dlg.registro.descricao}"?`) && remover.mutate([dlg.registro.id])}
+        excluindo={remover.isPending}
       />
     </Card>
   )
@@ -291,7 +287,10 @@ function CaixinhasCard() {
     else await api.caixinhas.create(v)
     dlg.fechar()
   }, 'Caixinha salva.')
-  const remover = useAcao((id: number) => api.caixinhas.remove(id), 'Caixinha excluída.')
+  const remover = useAcao(async (id: number) => {
+    await api.caixinhas.remove(id)
+    dlg.fechar()
+  }, 'Caixinha excluída.')
   const caixinhas = resumo?.caixinhas ?? []
   const r = dlg.registro
   const inicial: CaixinhaInput = r
@@ -320,7 +319,6 @@ function CaixinhasCard() {
               <Th className="text-right">Valor</Th>
               <Th className="text-right">% CDI</Th>
               <Th>Observações</Th>
-              <Th className="w-12" />
             </tr>
           </thead>
           <tbody>
@@ -336,11 +334,6 @@ function CaixinhasCard() {
                 <Td className="max-w-xs truncate text-xs text-muted" title={c.observacoes}>
                   {c.observacoes}
                 </Td>
-                <Td>
-                  <div className="flex justify-end">
-                    <BotaoExcluir rotulo={c.nome} onClick={() => confirmar(`Excluir a caixinha "${c.nome}"?`) && remover.mutate([c.id])} />
-                  </div>
-                </Td>
               </tr>
             ))}
           </tbody>
@@ -348,7 +341,7 @@ function CaixinhasCard() {
             <tr className="font-semibold">
               <Td colSpan={2}>Total</Td>
               <Td className="text-right tabular">{formatBRL(resumo?.totalAportes ?? 0)}</Td>
-              <Td colSpan={3} />
+              <Td colSpan={2} />
             </tr>
           </tfoot>
         </Table>
@@ -360,6 +353,8 @@ function CaixinhasCard() {
         editando={dlg.editando}
         salvando={salvar.isPending}
         onSalvar={(v) => salvar.mutate([v])}
+        onExcluir={() => dlg.registro && confirmar(`Excluir a caixinha "${dlg.registro.nome}"?`) && remover.mutate([dlg.registro.id])}
+        excluindo={remover.isPending}
         bancos={bancos}
       />
     </Card>

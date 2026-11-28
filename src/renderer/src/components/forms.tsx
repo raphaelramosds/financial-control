@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Trash2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { Controller, useForm, type DefaultValues, type FieldValues, type Resolver } from 'react-hook-form'
 import type { z } from 'zod'
@@ -23,6 +24,9 @@ interface FormDialogProps<T> {
   editando: boolean
   salvando: boolean
   onSalvar: (valores: T) => void
+  /** Quando informado (edição), mostra o botão "Excluir" no rodapé. */
+  onExcluir?: () => void
+  excluindo?: boolean
 }
 
 function useFormDialog<S extends z.ZodType<FieldValues, FieldValues>>(schema: S, inicial: z.input<S>, open: boolean) {
@@ -38,9 +42,27 @@ function useFormDialog<S extends z.ZodType<FieldValues, FieldValues>>(schema: S,
   return form
 }
 
-function Rodape({ salvando, onCancelar, form }: { salvando: boolean; onCancelar: () => void; form: string }) {
+function Rodape({
+  salvando,
+  onCancelar,
+  form,
+  onExcluir,
+  excluindo
+}: {
+  salvando: boolean
+  onCancelar: () => void
+  form: string
+  onExcluir?: () => void
+  excluindo?: boolean
+}) {
   return (
     <>
+      {onExcluir && (
+        <Button variant="outline" className="mr-auto text-negative hover:bg-red-50" onClick={onExcluir} disabled={excluindo || salvando}>
+          <Trash2 className="h-4 w-4" />
+          {excluindo ? 'Excluindo…' : 'Excluir'}
+        </Button>
+      )}
       <Button variant="outline" onClick={onCancelar}>
         Cancelar
       </Button>
@@ -53,7 +75,7 @@ function Rodape({ salvando, onCancelar, form }: { salvando: boolean; onCancelar:
 
 // ---- Conta fixa ---------------------------------------------------------------
 export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categorias: Categoria[]; caixinhas: Caixinha[] }) {
-  const { open, onOpenChange, inicial, editando, salvando, onSalvar, categorias, caixinhas } = props
+  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, categorias, caixinhas } = props
   const form = useFormDialog(contaFixaInput, inicial, open)
   const { errors } = form.formState
   const categoriaId = form.watch('categoriaId')
@@ -63,7 +85,7 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
       open={open}
       onOpenChange={onOpenChange}
       title={editando ? 'Editar conta fixa' : 'Nova conta fixa'}
-      footer={<Rodape form="form-conta" salvando={salvando} onCancelar={() => onOpenChange(false)} />}
+      footer={<Rodape form="form-conta" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
       <form id="form-conta" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as ContaFixaInput))}>
         <Field label="Descrição" error={errors.descricao?.message}>
@@ -111,7 +133,7 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
 
 // ---- Receita fixa -------------------------------------------------------------
 export function ReceitaFixaDialog(props: FormDialogProps<ReceitaFixaInput>) {
-  const { open, onOpenChange, inicial, editando, salvando, onSalvar } = props
+  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo } = props
   const form = useFormDialog(receitaFixaInput, inicial, open)
   const { errors } = form.formState
   return (
@@ -119,7 +141,7 @@ export function ReceitaFixaDialog(props: FormDialogProps<ReceitaFixaInput>) {
       open={open}
       onOpenChange={onOpenChange}
       title={editando ? 'Editar receita fixa' : 'Nova receita fixa'}
-      footer={<Rodape form="form-receita" salvando={salvando} onCancelar={() => onOpenChange(false)} />}
+      footer={<Rodape form="form-receita" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
       <form id="form-receita" className="grid grid-cols-2 gap-4" onSubmit={form.handleSubmit((v) => onSalvar(v as ReceitaFixaInput))}>
         <Field label="Descrição" error={errors.descricao?.message}>
@@ -135,7 +157,7 @@ export function ReceitaFixaDialog(props: FormDialogProps<ReceitaFixaInput>) {
 
 // ---- Caixinha -----------------------------------------------------------------
 export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos: Banco[] }) {
-  const { open, onOpenChange, inicial, editando, salvando, onSalvar, bancos } = props
+  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, bancos } = props
   const form = useFormDialog(caixinhaInput, inicial, open)
   const { errors } = form.formState
   const tipoValor = form.watch('tipoValor')
@@ -144,7 +166,7 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
       open={open}
       onOpenChange={onOpenChange}
       title={editando ? 'Editar caixinha' : 'Nova caixinha'}
-      footer={<Rodape form="form-caixinha" salvando={salvando} onCancelar={() => onOpenChange(false)} />}
+      footer={<Rodape form="form-caixinha" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
       <form id="form-caixinha" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as CaixinhaInput))}>
         <div className="grid grid-cols-2 gap-4">
@@ -221,7 +243,7 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
 
 // ---- Banco --------------------------------------------------------------------
 export function BancoDialog(props: FormDialogProps<BancoInput>) {
-  const { open, onOpenChange, inicial, editando, salvando, onSalvar } = props
+  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo } = props
   const form = useFormDialog(bancoInput, inicial, open)
   const { errors } = form.formState
   return (
@@ -229,7 +251,7 @@ export function BancoDialog(props: FormDialogProps<BancoInput>) {
       open={open}
       onOpenChange={onOpenChange}
       title={editando ? 'Editar banco' : 'Novo banco'}
-      footer={<Rodape form="form-banco" salvando={salvando} onCancelar={() => onOpenChange(false)} />}
+      footer={<Rodape form="form-banco" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
       <form id="form-banco" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as BancoInput))}>
         <Field label="Nome" error={errors.nome?.message}>

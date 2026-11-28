@@ -8,7 +8,7 @@ import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { Evolucao, StatCard } from '@renderer/components/dashboard-view'
 import { BancoDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
-import { BotaoExcluir, Button, Card, CardHeader, EmptyState, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
+import { Button, Card, CardHeader, EmptyState, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import { api, useAcao, useBancos, useResumoSaldos, useSaldos } from '@renderer/lib/api'
@@ -40,7 +40,10 @@ function BancosCard() {
     else await api.bancos.create(v)
     dlg.fechar()
   }, 'Banco salvo.')
-  const remover = useAcao((id: number) => api.bancos.remove(id), 'Banco excluído.')
+  const remover = useAcao(async (id: number) => {
+    await api.bancos.remove(id)
+    dlg.fechar()
+  }, 'Banco excluído.')
   const inicial: BancoInput = dlg.registro ? { nome: dlg.registro.nome, ativo: dlg.registro.ativo } : { nome: '', ativo: true }
 
   return (
@@ -60,15 +63,24 @@ function BancosCard() {
           {bancos.map((b) => (
             <li key={b.id} {...linhaClicavel(() => dlg.editar(b), b.nome, 'flex items-center justify-between px-5 py-2 text-sm')}>
               <span className={cn(!b.ativo && 'text-muted line-through')}>{b.nome}</span>
-              <BotaoExcluir
-                rotulo={b.nome}
-                onClick={() => window.confirm(`Excluir "${b.nome}"? Todos os saldos lançados deste banco também serão apagados.`) && remover.mutate([b.id])}
-              />
             </li>
           ))}
         </ul>
       )}
-      <BancoDialog open={dlg.open} onOpenChange={dlg.setOpen} inicial={inicial} editando={dlg.editando} salvando={salvar.isPending} onSalvar={(v) => salvar.mutate([v])} />
+      <BancoDialog
+        open={dlg.open}
+        onOpenChange={dlg.setOpen}
+        inicial={inicial}
+        editando={dlg.editando}
+        salvando={salvar.isPending}
+        onSalvar={(v) => salvar.mutate([v])}
+        onExcluir={() =>
+          dlg.registro &&
+          window.confirm(`Excluir "${dlg.registro.nome}"? Todos os saldos lançados deste banco também serão apagados.`) &&
+          remover.mutate([dlg.registro.id])
+        }
+        excluindo={remover.isPending}
+      />
     </Card>
   )
 }
