@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { X } from 'lucide-react'
+import { Trash2, X } from 'lucide-react'
 import { forwardRef, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@renderer/lib/utils'
 
@@ -135,6 +135,47 @@ export function Th({ className, ...props }: ComponentProps<'th'>) {
 }
 export function Td({ className, ...props }: ComponentProps<'td'>) {
   return <td className={cn('border-b border-border px-4 py-2', className)} {...props} />
+}
+
+/**
+ * Props para uma linha (tr/li) que abre o formulário de edição ao ser clicada.
+ * Também responde a Enter/Espaço quando focada pelo teclado.
+ */
+export function linhaClicavel(onEditar: () => void, rotulo: string, className?: string) {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    title: 'Clique para editar',
+    'aria-label': `Editar ${rotulo}`,
+    className: cn('cursor-pointer hover:bg-slate-50 focus-visible:bg-slate-100 focus-visible:outline-none', className),
+    onClick: onEditar,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.target !== e.currentTarget) return
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        onEditar()
+      }
+    }
+  } as const
+}
+
+/** Botão de excluir dentro de uma linha clicável (não dispara a edição da linha). */
+export function BotaoExcluir({ onClick, rotulo }: { onClick: () => void; rotulo: string }) {
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={`Excluir ${rotulo}`}
+      title="Excluir"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <Trash2 className="h-4 w-4 text-negative" />
+    </Button>
+  )
 }
 
 export function EmptyState({ children }: { children: ReactNode }) {

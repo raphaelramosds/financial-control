@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
@@ -8,7 +8,7 @@ import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { Evolucao, StatCard } from '@renderer/components/dashboard-view'
 import { BancoDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
-import { Button, Card, CardHeader, EmptyState, Table, Td, Th } from '@renderer/components/ui'
+import { BotaoExcluir, Button, Card, CardHeader, EmptyState, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import { api, useAcao, useBancos, useResumoSaldos, useSaldos } from '@renderer/lib/api'
@@ -58,21 +58,12 @@ function BancosCard() {
       ) : (
         <ul className="divide-y divide-border">
           {bancos.map((b) => (
-            <li key={b.id} className="flex items-center justify-between px-5 py-2 text-sm">
+            <li key={b.id} {...linhaClicavel(() => dlg.editar(b), b.nome, 'flex items-center justify-between px-5 py-2 text-sm')}>
               <span className={cn(!b.ativo && 'text-muted line-through')}>{b.nome}</span>
-              <div className="flex gap-1">
-                <Button variant="ghost" size="icon" aria-label="Editar" onClick={() => dlg.editar(b)}>
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Excluir"
-                  onClick={() => window.confirm(`Excluir "${b.nome}"? Todos os saldos lançados deste banco também serão apagados.`) && remover.mutate([b.id])}
-                >
-                  <Trash2 className="h-4 w-4 text-negative" />
-                </Button>
-              </div>
+              <BotaoExcluir
+                rotulo={b.nome}
+                onClick={() => window.confirm(`Excluir "${b.nome}"? Todos os saldos lançados deste banco também serão apagados.`) && remover.mutate([b.id])}
+              />
             </li>
           ))}
         </ul>

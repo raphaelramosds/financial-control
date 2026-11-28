@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
@@ -8,7 +8,7 @@ import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { StatCard } from '@renderer/components/dashboard-view'
 import { CaixinhaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
-import { Button, Card, CardHeader, EmptyState, Field, Input, Table, Td, Textarea, Th } from '@renderer/components/ui'
+import { BotaoExcluir, Button, Card, CardHeader, EmptyState, Field, Input, linhaClicavel, Table, Td, Textarea, Th } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import {
@@ -24,19 +24,6 @@ import {
   useTransporte
 } from '@renderer/lib/api'
 import { cn } from '@renderer/lib/utils'
-
-function AcoesLinha({ onEditar, onRemover }: { onEditar: () => void; onRemover: () => void }) {
-  return (
-    <div className="flex justify-end gap-1">
-      <Button variant="ghost" size="icon" aria-label="Editar" onClick={onEditar}>
-        <Pencil className="h-4 w-4" />
-      </Button>
-      <Button variant="ghost" size="icon" aria-label="Excluir" onClick={onRemover}>
-        <Trash2 className="h-4 w-4 text-negative" />
-      </Button>
-    </div>
-  )
-}
 
 const confirmar = (msg: string) => window.confirm(msg)
 
@@ -79,12 +66,12 @@ function ContasFixasCard() {
               <Th>Descrição</Th>
               <Th>Categoria</Th>
               <Th className="text-right">Valor</Th>
-              <Th className="w-24" />
+              <Th className="w-12" />
             </tr>
           </thead>
           <tbody>
             {contas.map((c) => (
-              <tr key={c.id} className="hover:bg-slate-50">
+              <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.descricao)}>
                 <Td>
                   {c.descricao}
                   {c.caixinhaDestinoId && <span className="ml-2 text-xs text-muted">→ {nomeCaixinha.get(c.caixinhaDestinoId)}</span>}
@@ -92,7 +79,9 @@ function ContasFixasCard() {
                 <Td className="text-muted">{nomeCategoria.get(c.categoriaId)}</Td>
                 <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
                 <Td>
-                  <AcoesLinha onEditar={() => dlg.editar(c)} onRemover={() => confirmar(`Excluir "${c.descricao}"?`) && remover.mutate([c.id])} />
+                  <div className="flex justify-end">
+                    <BotaoExcluir rotulo={c.descricao} onClick={() => confirmar(`Excluir "${c.descricao}"?`) && remover.mutate([c.id])} />
+                  </div>
                 </Td>
               </tr>
             ))}
@@ -153,16 +142,18 @@ function ReceitasFixasCard() {
             <tr>
               <Th>Descrição</Th>
               <Th className="text-right">Valor</Th>
-              <Th className="w-24" />
+              <Th className="w-12" />
             </tr>
           </thead>
           <tbody>
             {receitas.map((r) => (
-              <tr key={r.id} className="hover:bg-slate-50">
+              <tr key={r.id} {...linhaClicavel(() => dlg.editar(r), r.descricao)}>
                 <Td>{r.descricao}</Td>
                 <Td className="text-right tabular">{formatBRL(r.valor)}</Td>
                 <Td>
-                  <AcoesLinha onEditar={() => dlg.editar(r)} onRemover={() => confirmar(`Excluir "${r.descricao}"?`) && remover.mutate([r.id])} />
+                  <div className="flex justify-end">
+                    <BotaoExcluir rotulo={r.descricao} onClick={() => confirmar(`Excluir "${r.descricao}"?`) && remover.mutate([r.id])} />
+                  </div>
                 </Td>
               </tr>
             ))}
@@ -330,12 +321,12 @@ function CaixinhasCard() {
               <Th className="text-right">Valor</Th>
               <Th className="text-right">% CDI</Th>
               <Th>Observações</Th>
-              <Th className="w-24" />
+              <Th className="w-12" />
             </tr>
           </thead>
           <tbody>
             {caixinhas.map((c) => (
-              <tr key={c.id} className="hover:bg-slate-50">
+              <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.nome)}>
                 <Td className="text-muted">{c.bancoNome}</Td>
                 <Td>
                   {c.nome}
@@ -347,7 +338,9 @@ function CaixinhasCard() {
                   {c.observacoes}
                 </Td>
                 <Td>
-                  <AcoesLinha onEditar={() => dlg.editar(c)} onRemover={() => confirmar(`Excluir a caixinha "${c.nome}"?`) && remover.mutate([c.id])} />
+                  <div className="flex justify-end">
+                    <BotaoExcluir rotulo={c.nome} onClick={() => confirmar(`Excluir a caixinha "${c.nome}"?`) && remover.mutate([c.id])} />
+                  </div>
                 </Td>
               </tr>
             ))}
