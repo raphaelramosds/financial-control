@@ -11,7 +11,7 @@ export function criarResumo(repos: Repositorios) {
       receitas: repos.receitasFixas.list(),
       categorias: repos.categorias.list(),
       transporte: repos.transporte.list(),
-      caixinhas: repos.caixinhas.list(),
+      economias: repos.economias.list(),
       bancos: repos.bancos.list(),
       multiplicadorReserva: config.multiplicadorReserva
     })

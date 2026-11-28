@@ -57,7 +57,7 @@ function seed(db: Db): void {
 }
 
 /** Tabelas de dados, em ordem segura para apagar (dependentes antes das referenciadas). */
-const TABELAS_DE_DADOS = ['saldo_bancario', 'transporte_mes', 'conta_fixa', 'caixinha', 'receita_fixa', 'banco', 'categoria', 'config'] as const
+const TABELAS_DE_DADOS = ['saldo_bancario', 'transporte_mes', 'conta_fixa', 'economia', 'receita_fixa', 'banco', 'categoria', 'config'] as const
 
 /**
  * Apaga todos os dados do usuário numa única transação e recria os dados iniciais (categorias

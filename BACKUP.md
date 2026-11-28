@@ -30,6 +30,6 @@ O app então:
 Backups feitos em versões anteriores do app são atualizados automaticamente (migrações) ao serem restaurados.
 
 ## Apagar todos os dados
-Em **Configurações → Apagar dados…** é possível remover todos os dados (bancos, saldos, contas, receitas, caixinhas, transporte e configurações), deixando o app como recém-instalado. A operação só é liberada depois de digitar **APAGAR**.
+Em **Configurações → Apagar dados…** é possível remover todos os dados (bancos, saldos, contas, receitas, economias, transporte e configurações), deixando o app como recém-instalado. A operação só é liberada depois de digitar **APAGAR**.
 
 Antes de apagar, o app salva automaticamente uma cópia dos dados atuais como `financeiro-antes-de-apagar-<timestamp>.db` na pasta `backups` dentro da pasta de dados (ex.: `%APPDATA%\Controle Financeiro\backups`). Para desfazer, restaure essa cópia em **Restaurar backup…**.

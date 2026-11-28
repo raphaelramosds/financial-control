@@ -38,9 +38,11 @@ function validarArquivo(caminho: string): void {
     const tabelas = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
     )
-    for (const t of ['_migracoes', 'banco', 'conta_fixa', 'receita_fixa', 'caixinha', 'saldo_bancario']) {
+    for (const t of ['_migracoes', 'banco', 'conta_fixa', 'receita_fixa', 'saldo_bancario']) {
       if (!tabelas.has(t)) throw new Error()
     }
+    // backups anteriores à migração 0002 têm a tabela 'caixinha' (renomeada ao abrir)
+    if (!tabelas.has('economia') && !tabelas.has('caixinha')) throw new Error()
   } catch {
     throw new Error('O arquivo escolhido não é um backup válido do Controle Financeiro.')
   } finally {

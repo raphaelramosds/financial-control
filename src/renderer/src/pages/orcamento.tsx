@@ -2,11 +2,11 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { formatBRL } from '@shared/money'
 import type { Mes } from '@shared/month'
-import type { CaixinhaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
-import type { Caixinha, ContaFixa, ReceitaFixa } from '@shared/types'
+import type { EconomiaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
+import type { Economia, ContaFixa, ReceitaFixa } from '@shared/types'
 import { CalendarioAnual } from '@renderer/components/calendario-anual'
-import { StatCard } from '@renderer/components/dashboard-view'
-import { CaixinhaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
+import { DESTINO_LABEL, StatCard } from '@renderer/components/dashboard-view'
+import { EconomiaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { TransporteMesDialog } from '@renderer/components/mes-dialogs'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
 import { Button, Card, CardHeader, EmptyState, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
@@ -15,7 +15,7 @@ import {
   api,
   useAcao,
   useBancos,
-  useCaixinhas,
+  useEconomias,
   useCategorias,
   useContasFixas,
   useReceitasFixas,
@@ -30,7 +30,7 @@ const confirmar = (msg: string) => window.confirm(msg)
 function ContasFixasCard() {
   const { data: contas = [] } = useContasFixas()
   const { data: categorias = [] } = useCategorias()
-  const { data: caixinhas = [] } = useCaixinhas()
+  const { data: economias = [] } = useEconomias()
   const dlg = useCrudDialog<ContaFixa>()
   const salvar = useAcao(async (v: ContaFixaInput) => {
     if (dlg.registro) await api.contasFixas.update(dlg.registro.id, v)
@@ -42,12 +42,12 @@ function ContasFixasCard() {
     dlg.fechar()
   }, 'Conta fixa excluída.')
   const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]))
-  const nomeCaixinha = new Map(caixinhas.map((c) => [c.id, c.nome]))
+  const nomeEconomia = new Map(economias.map((c) => [c.id, c.nome]))
   const total = contas.reduce((a, c) => a + c.valor, 0)
 
   const inicial: ContaFixaInput = dlg.registro
-    ? { descricao: dlg.registro.descricao, categoriaId: dlg.registro.categoriaId, valor: dlg.registro.valor, caixinhaDestinoId: dlg.registro.caixinhaDestinoId }
-    : { descricao: '', categoriaId: categorias[0]?.id ?? 0, valor: undefined as unknown as number, caixinhaDestinoId: null }
+    ? { descricao: dlg.registro.descricao, categoriaId: dlg.registro.categoriaId, valor: dlg.registro.valor, economiaDestinoId: dlg.registro.economiaDestinoId }
+    : { descricao: '', categoriaId: categorias[0]?.id ?? 0, valor: undefined as unknown as number, economiaDestinoId: null }
 
   return (
     <Card>
@@ -75,7 +75,7 @@ function ContasFixasCard() {
               <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.descricao)}>
                 <Td>
                   {c.descricao}
-                  {c.caixinhaDestinoId && <span className="ml-2 text-xs text-muted">→ {nomeCaixinha.get(c.caixinhaDestinoId)}</span>}
+                  {c.economiaDestinoId && <span className="ml-2 text-xs text-muted">→ {nomeEconomia.get(c.economiaDestinoId)}</span>}
                 </Td>
                 <Td className="text-muted">{nomeCategoria.get(c.categoriaId)}</Td>
                 <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
@@ -100,7 +100,7 @@ function ContasFixasCard() {
         onExcluir={() => dlg.registro && confirmar(`Excluir "${dlg.registro.descricao}"?`) && remover.mutate([dlg.registro.id])}
         excluindo={remover.isPending}
         categorias={categorias}
-        caixinhas={caixinhas}
+        economias={economias}
       />
     </Card>
   )
@@ -183,7 +183,7 @@ function TransporteCard() {
 
   return (
     <Card>
-      <CardHeader title="Transporte por aplicativo" description="Clique num mês para lançar ou editar; o maior mês entra na caixinha Fatura cartão" />
+      <CardHeader title="Transporte por aplicativo" description="Clique num mês para lançar ou editar; o maior mês entra na economia Fatura cartão" />
       <CalendarioAnual
         meses={meses}
         onSelecionar={setMesAberto}
@@ -194,52 +194,54 @@ function TransporteCard() {
   )
 }
 
-// ---- Caixinhas ----------------------------------------------------------------
-function CaixinhasCard() {
+// ---- Economias ----------------------------------------------------------------
+function EconomiasCard() {
   const { data: resumo } = useResumoOrcamento()
   const { data: bancos = [] } = useBancos()
-  const dlg = useCrudDialog<Caixinha>()
-  const salvar = useAcao(async (v: CaixinhaInput) => {
-    if (dlg.registro) await api.caixinhas.update(dlg.registro.id, v)
-    else await api.caixinhas.create(v)
+  const dlg = useCrudDialog<Economia>()
+  const salvar = useAcao(async (v: EconomiaInput) => {
+    if (dlg.registro) await api.economias.update(dlg.registro.id, v)
+    else await api.economias.create(v)
     dlg.fechar()
-  }, 'Caixinha salva.')
+  }, 'Economia salva.')
   const remover = useAcao(async (id: number) => {
-    await api.caixinhas.remove(id)
+    await api.economias.remove(id)
     dlg.fechar()
-  }, 'Caixinha excluída.')
-  const caixinhas = resumo?.caixinhas ?? []
+  }, 'Economia excluída.')
+  const economias = resumo?.economias ?? []
   const r = dlg.registro
-  const inicial: CaixinhaInput = r
-    ? { bancoId: r.bancoId, nome: r.nome, percentualCdi: r.percentualCdi, observacoes: r.observacoes, tipoValor: r.tipoValor, regraCalculo: r.regraCalculo, valorFixo: r.valorFixo }
-    : { bancoId: bancos.find((b) => b.ativo)?.id ?? 0, nome: '', percentualCdi: 100, observacoes: '', tipoValor: 'fixo', regraCalculo: null, valorFixo: null }
+  const inicial: EconomiaInput = r
+    ? { bancoId: r.bancoId, destino: r.destino, nome: r.nome, percentualCdi: r.percentualCdi, observacoes: r.observacoes, tipoValor: r.tipoValor, regraCalculo: r.regraCalculo, valorFixo: r.valorFixo }
+    : { bancoId: bancos.find((b) => b.ativo)?.id ?? 0, destino: 'caixinha', nome: '', percentualCdi: 100, observacoes: '', tipoValor: 'fixo', regraCalculo: null, valorFixo: null }
 
   return (
     <Card>
       <CardHeader
-        title="Aporte mensal nas caixinhas"
+        title="Economias mensais"
+        description="Quanto guardar por mês, numa caixinha ou na própria conta bancária"
         actions={
           <Button size="sm" onClick={dlg.novo} disabled={!bancos.some((b) => b.ativo)} title={bancos.length ? undefined : 'Cadastre um banco primeiro'}>
             <Plus className="h-4 w-4" /> Nova
           </Button>
         }
       />
-      {bancos.length === 0 && <p className="px-5 pt-3 text-xs text-muted">Cadastre um banco em "Contas bancárias" para criar caixinhas.</p>}
-      {caixinhas.length === 0 ? (
-        <EmptyState>Nenhuma caixinha cadastrada.</EmptyState>
+      {bancos.length === 0 && <p className="px-5 pt-3 text-xs text-muted">Cadastre um banco em "Contas bancárias" para criar economias.</p>}
+      {economias.length === 0 ? (
+        <EmptyState>Nenhuma economia cadastrada.</EmptyState>
       ) : (
         <Table>
           <thead>
             <tr>
               <Th>Banco</Th>
-              <Th>Caixinha</Th>
+              <Th>Economia</Th>
+              <Th>Guardar em</Th>
               <Th className="text-right">Valor</Th>
               <Th className="text-right">% CDI</Th>
               <Th>Observações</Th>
             </tr>
           </thead>
           <tbody>
-            {caixinhas.map((c) => (
+            {economias.map((c) => (
               <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.nome)}>
                 <Td className="text-muted">
                   <span className="flex items-center gap-2">
@@ -251,6 +253,7 @@ function CaixinhasCard() {
                   {c.nome}
                   {c.tipoValor === 'calculado' && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">calculado</span>}
                 </Td>
+                <Td className="text-muted">{DESTINO_LABEL[c.destino]}</Td>
                 <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
                 <Td className="text-right tabular text-muted">{c.percentualCdi ?? '—'}</Td>
                 <Td className="max-w-xs truncate text-xs text-muted" title={c.observacoes}>
@@ -261,21 +264,21 @@ function CaixinhasCard() {
           </tbody>
           <tfoot>
             <tr className="font-semibold">
-              <Td colSpan={2}>Total</Td>
+              <Td colSpan={3}>Total</Td>
               <Td className="text-right tabular">{formatBRL(resumo?.totalAportes ?? 0)}</Td>
               <Td colSpan={2} />
             </tr>
           </tfoot>
         </Table>
       )}
-      <CaixinhaDialog
+      <EconomiaDialog
         open={dlg.open}
         onOpenChange={dlg.setOpen}
         inicial={inicial}
         editando={dlg.editando}
         salvando={salvar.isPending}
         onSalvar={(v) => salvar.mutate([v])}
-        onExcluir={() => dlg.registro && confirmar(`Excluir a caixinha "${dlg.registro.nome}"?`) && remover.mutate([dlg.registro.id])}
+        onExcluir={() => dlg.registro && confirmar(`Excluir a economia "${dlg.registro.nome}"?`) && remover.mutate([dlg.registro.id])}
         excluindo={remover.isPending}
         bancos={bancos}
       />
@@ -286,7 +289,7 @@ function CaixinhasCard() {
 export function OrcamentoPage() {
   const { data: r } = useResumoOrcamento()
   return (
-    <Page title="Orçamento mensal" description="Contas, receitas, transporte e aportes nas caixinhas" actions={<BotaoPdf tipo="orcamento" />}>
+    <Page title="Orçamento mensal" description="Contas, receitas, transporte e economias mensais" actions={<BotaoPdf tipo="orcamento" />}>
       {!r ? (
         <Carregando />
       ) : (
@@ -294,7 +297,7 @@ export function OrcamentoPage() {
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatCard titulo="Receitas fixas" valor={formatBRL(r.totalReceitasFixas)} />
             <StatCard titulo="Contas fixas" valor={formatBRL(r.totalContasFixas)} />
-            <StatCard titulo="Aportes nas caixinhas" valor={formatBRL(r.totalAportes)} />
+            <StatCard titulo="Economias por mês" valor={formatBRL(r.totalAportes)} />
             <StatCard
               titulo="Quanto sobra?"
               valor={<span className={cn(r.quantoSobra < 0 && 'text-negative')}>{formatBRL(r.quantoSobra)}</span>}
@@ -306,7 +309,7 @@ export function OrcamentoPage() {
             <ContasFixasCard />
             <ReceitasFixasCard />
           </div>
-          <CaixinhasCard />
+          <EconomiasCard />
           <TransporteCard />
         </div>
       )}

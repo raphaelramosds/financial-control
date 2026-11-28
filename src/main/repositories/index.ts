@@ -5,7 +5,7 @@ import type { Db } from '../db'
 import * as t from '../db/schema'
 import {
   bancoInput,
-  caixinhaInput,
+  economiaInput,
   categoriaInput,
   configInput,
   contaFixaInput,
@@ -16,7 +16,7 @@ import {
   transporteInput,
   type ConfigInput
 } from '@shared/schemas'
-import type { Banco, Caixinha, Categoria, Config, ContaFixa, ReceitaFixa } from '@shared/types'
+import type { Banco, Economia, Categoria, Config, ContaFixa, ReceitaFixa } from '@shared/types'
 
 /** Erro de regra de negócio com mensagem pronta para mostrar ao usuário. */
 export class ErroNegocio extends Error {}
@@ -81,14 +81,14 @@ export const CONFIG_PADRAO: Config = {
 }
 
 export function criarRepositorios(db: Db) {
-  const caixinhas = crud<Caixinha, typeof caixinhaInput>(db, t.caixinha, t.caixinha.id, caixinhaInput, 'Não foi possível salvar: banco inválido.')
+  const economias = crud<Economia, typeof economiaInput>(db, t.economia, t.economia.id, economiaInput, 'Não foi possível salvar: banco inválido.')
   return {
     bancos: crud<Banco, typeof bancoInput>(
       db,
       t.banco,
       t.banco.id,
       bancoInput,
-      'Este banco tem caixinhas vinculadas. Remova-as ou marque o banco como inativo.',
+      'Este banco tem economias vinculadas. Remova-as ou marque o banco como inativo.',
       t.banco.nome
     ),
     categorias: crud<Categoria, typeof categoriaInput>(
@@ -99,12 +99,12 @@ export function criarRepositorios(db: Db) {
       'Esta categoria está sendo usada por contas fixas.',
       t.categoria.nome
     ),
-    contasFixas: crud<ContaFixa, typeof contaFixaInput>(db, t.contaFixa, t.contaFixa.id, contaFixaInput, 'Categoria ou caixinha inválida.'),
+    contasFixas: crud<ContaFixa, typeof contaFixaInput>(db, t.contaFixa, t.contaFixa.id, contaFixaInput, 'Categoria ou economia inválida.'),
     receitasFixas: crud<ReceitaFixa, typeof receitaFixaInput>(db, t.receitaFixa, t.receitaFixa.id, receitaFixaInput, ''),
-    caixinhas: {
-      ...caixinhas,
-      create: (input: Parameters<typeof caixinhas.create>[0]) => caixinhas.create(normalizarCaixinha(input)),
-      update: (id: number, input: Parameters<typeof caixinhas.update>[1]) => caixinhas.update(id, normalizarCaixinha(input))
+    economias: {
+      ...economias,
+      create: (input: Parameters<typeof economias.create>[0]) => economias.create(normalizarEconomia(input)),
+      update: (id: number, input: Parameters<typeof economias.update>[1]) => economias.update(id, normalizarEconomia(input))
     },
 
     transporte: {
@@ -166,8 +166,8 @@ export function criarRepositorios(db: Db) {
   }
 }
 
-/** Mantém só o campo relevante para o tipo da caixinha (valor fixo OU regra de cálculo). */
-function normalizarCaixinha<I extends { tipoValor: 'fixo' | 'calculado'; regraCalculo?: unknown; valorFixo?: unknown }>(input: I): I {
+/** Mantém só o campo relevante para o tipo da economia (valor fixo OU regra de cálculo). */
+function normalizarEconomia<I extends { tipoValor: 'fixo' | 'calculado'; regraCalculo?: unknown; valorFixo?: unknown }>(input: I): I {
   return input.tipoValor === 'fixo' ? { ...input, regraCalculo: null } : { ...input, valorFixo: null }
 }
 

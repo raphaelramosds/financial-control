@@ -70,7 +70,7 @@ export function DashboardPage() {
         <>
           {(periodo.de || periodo.ate) && (
             <p className="mb-4 text-xs text-muted">
-              Período aplicado aos gráficos mensais e aos saldos. Contas, receitas e caixinhas mostram o orçamento atual.
+              Período aplicado aos gráficos mensais e aos saldos. Contas, receitas e economias mostram o orçamento atual.
             </p>
           )}
           <DashboardView d={data} />

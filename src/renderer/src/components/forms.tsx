@@ -6,15 +6,15 @@ import { Controller, useForm, type DefaultValues, type FieldValues, type Resolve
 import type { z } from 'zod'
 import {
   bancoInput,
-  caixinhaInput,
+  economiaInput,
   contaFixaInput,
   receitaFixaInput,
   type BancoInput,
-  type CaixinhaInput,
+  type EconomiaInput,
   type ContaFixaInput,
   type ReceitaFixaInput
 } from '@shared/schemas'
-import type { Banco, Caixinha, Categoria } from '@shared/types'
+import type { Banco, Economia, Categoria } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
 import { Button, Dialog, Field, Input, Select, Textarea } from './ui'
 import { MoneyInput } from './ui/money-input'
@@ -76,8 +76,8 @@ function Rodape({
 }
 
 // ---- Conta fixa ---------------------------------------------------------------
-export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categorias: Categoria[]; caixinhas: Caixinha[] }) {
-  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, categorias, caixinhas } = props
+export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categorias: Categoria[]; economias: Economia[] }) {
+  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, categorias, economias } = props
   const form = useFormDialog(contaFixaInput, inicial, open)
   const { errors } = form.formState
   const categoriaId = form.watch('categoriaId')
@@ -108,14 +108,14 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
           </Field>
         </div>
         {ehAVista && (
-          <Field label="Pagar pela caixinha" error={errors.caixinhaDestinoId?.message}>
+          <Field label="Pagar pela economia" error={errors.economiaDestinoId?.message}>
             <Controller
               control={form.control}
-              name="caixinhaDestinoId"
+              name="economiaDestinoId"
               render={({ field }) => (
                 <Select value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}>
                   <option value="">— Nenhuma —</option>
-                  {caixinhas
+                  {economias
                     .filter((c) => c.regraCalculo === 'contas_a_vista')
                     .map((c) => (
                       <option key={c.id} value={c.id}>
@@ -125,7 +125,7 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
                 </Select>
               )}
             />
-            <span className="text-xs text-muted">Contas vinculadas somam no valor da caixinha "Contas à vista".</span>
+            <span className="text-xs text-muted">Contas vinculadas somam no valor da economia "Contas à vista".</span>
           </Field>
         )}
       </form>
@@ -157,20 +157,20 @@ export function ReceitaFixaDialog(props: FormDialogProps<ReceitaFixaInput>) {
   )
 }
 
-// ---- Caixinha -----------------------------------------------------------------
-export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos: Banco[] }) {
+// ---- Economia -----------------------------------------------------------------
+export function EconomiaDialog(props: FormDialogProps<EconomiaInput> & { bancos: Banco[] }) {
   const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, bancos } = props
-  const form = useFormDialog(caixinhaInput, inicial, open)
+  const form = useFormDialog(economiaInput, inicial, open)
   const { errors } = form.formState
   const tipoValor = form.watch('tipoValor')
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={editando ? 'Editar caixinha' : 'Nova caixinha'}
-      footer={<Rodape form="form-caixinha" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
+      title={editando ? 'Editar economia' : 'Nova economia'}
+      footer={<Rodape form="form-economia" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
-      <form id="form-caixinha" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as CaixinhaInput))}>
+      <form id="form-economia" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as EconomiaInput))}>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Nome" error={errors.nome?.message}>
             <Input autoFocus {...form.register('nome')} />
@@ -188,6 +188,29 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
           </Field>
         </div>
         <div className="grid grid-cols-2 gap-4">
+          <Field label="Guardar em" error={errors.destino?.message}>
+            <Select {...form.register('destino')}>
+              <option value="caixinha">Caixinha</option>
+              <option value="conta">Conta bancária</option>
+            </Select>
+          </Field>
+          <Field label="% do CDI" error={errors.percentualCdi?.message}>
+            <Controller
+              control={form.control}
+              name="percentualCdi"
+              render={({ field }) => (
+                <Input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={field.value ?? ''}
+                  onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                />
+              )}
+            />
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
           <Field label="Tipo de valor">
             <Select {...form.register('tipoValor')}>
               <option value="fixo">Valor fixo</option>
@@ -195,7 +218,7 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
             </Select>
           </Field>
           {tipoValor === 'fixo' ? (
-            <Field label="Aporte mensal" error={errors.valorFixo?.message}>
+            <Field label="Guardar por mês" error={errors.valorFixo?.message}>
               <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
             </Field>
           ) : (
@@ -220,25 +243,10 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
               <strong>Fatura cartão</strong>: assinaturas + maior gasto mensal com transporte.
             </p>
             <p>
-              <strong>Contas à vista</strong>: soma das contas fixas "À vista" vinculadas a esta caixinha.
+              <strong>Contas à vista</strong>: soma das contas fixas "À vista" vinculadas a esta economia.
             </p>
           </div>
         )}
-        <Field label="% do CDI" error={errors.percentualCdi?.message}>
-          <Controller
-            control={form.control}
-            name="percentualCdi"
-            render={({ field }) => (
-              <Input
-                type="number"
-                min={0}
-                step="any"
-                value={field.value ?? ''}
-                onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
-              />
-            )}
-          />
-        </Field>
         <Field label="Observações" error={errors.observacoes?.message}>
           <Textarea rows={3} {...form.register('observacoes')} />
         </Field>
@@ -313,7 +321,7 @@ export function BancoDialog(props: FormDialogProps<BancoInput>) {
         />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-primary" {...form.register('ativo')} />
-          Ativo (aparece na grade de saldos e na escolha de caixinhas)
+          Ativo (aparece na grade de saldos e na escolha do banco das economias)
         </label>
       </form>
     </Dialog>

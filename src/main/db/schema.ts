@@ -17,11 +17,13 @@ export const categoria = sqliteTable('categoria', {
   tipo: text('tipo', { enum: ['assinatura', 'a_vista', 'outro'] }).notNull()
 })
 
-export const caixinha = sqliteTable('caixinha', {
+export const economia = sqliteTable('economia', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   bancoId: integer('banco_id')
     .notNull()
     .references(() => banco.id, { onDelete: 'restrict' }),
+  /** Onde o dinheiro é guardado: numa caixinha do banco ou na própria conta bancária. */
+  destino: text('destino', { enum: ['caixinha', 'conta'] }).notNull().default('caixinha'),
   nome: text('nome').notNull(),
   percentualCdi: real('percentual_cdi'),
   observacoes: text('observacoes').notNull().default(''),
@@ -37,7 +39,7 @@ export const contaFixa = sqliteTable('conta_fixa', {
     .notNull()
     .references(() => categoria.id, { onDelete: 'restrict' }),
   valor: integer('valor').notNull(),
-  caixinhaDestinoId: integer('caixinha_destino_id').references(() => caixinha.id, { onDelete: 'set null' })
+  economiaDestinoId: integer('economia_destino_id').references(() => economia.id, { onDelete: 'set null' })
 })
 
 export const receitaFixa = sqliteTable('receita_fixa', {

@@ -4,7 +4,7 @@
  * para cada um.
  */
 export const CANAIS = [
-  ...(['bancos', 'categorias', 'contasFixas', 'receitasFixas', 'caixinhas'] as const).flatMap(
+  ...(['bancos', 'categorias', 'contasFixas', 'receitasFixas', 'economias'] as const).flatMap(
     (g) => [`${g}.list`, `${g}.create`, `${g}.update`, `${g}.remove`] as const
   ),
   'transporte.list',

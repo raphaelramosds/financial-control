@@ -2,10 +2,11 @@ import type { Cents } from './money'
 import type { Mes } from './month'
 import type {
   BancoInput,
-  CaixinhaInput,
+  EconomiaInput,
   CategoriaInput,
   ConfigInput,
   ContaFixaInput,
+  DestinoEconomia,
   ReceitaFixaInput,
   RegraCalculo,
   SaldoInput,
@@ -33,7 +34,7 @@ export interface ContaFixa {
   descricao: string
   categoriaId: number
   valor: Cents
-  caixinhaDestinoId: number | null
+  economiaDestinoId: number | null
 }
 
 export interface ReceitaFixa {
@@ -49,9 +50,10 @@ export interface TransporteMes {
   valor: Cents
 }
 
-export interface Caixinha {
+export interface Economia {
   id: number
   bancoId: number
+  destino: DestinoEconomia
   nome: string
   percentualCdi: number | null
   observacoes: string
@@ -71,10 +73,10 @@ export interface Config {
   multiplicadorReserva: number
 }
 
-export interface CaixinhaComValor extends Caixinha {
+export interface EconomiaComValor extends Economia {
   valor: Cents
   bancoNome: string
-  /** Cor do banco da caixinha (já resolvida: escolhida ou automática). */
+  /** Cor do banco da economia (já resolvida: escolhida ou automática). */
   bancoCor: string
 }
 
@@ -84,7 +86,7 @@ export interface ResumoOrcamento {
   salarioLiquido: Cents
   metaReserva: Cents
   maiorGastoTransporte: Cents
-  caixinhas: CaixinhaComValor[]
+  economias: EconomiaComValor[]
   totalAportes: Cents
   quantoSobra: Cents
 }
@@ -136,7 +138,7 @@ export interface Api {
   categorias: Crud<Categoria, CategoriaInput>
   contasFixas: Crud<ContaFixa, ContaFixaInput>
   receitasFixas: Crud<ReceitaFixa, ReceitaFixaInput>
-  caixinhas: Crud<Caixinha, CaixinhaInput>
+  economias: Crud<Economia, EconomiaInput>
   transporte: {
     list(): Promise<TransporteMes[]>
     upsert(input: TransporteInput): Promise<TransporteMes>

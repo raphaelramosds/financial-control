@@ -11,7 +11,7 @@ import {
   valorContasAVista,
   valorFaturaCartao
 } from '../src/main/services/calculos'
-import type { Banco, Caixinha, Categoria, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
+import type { Banco, Economia, Categoria, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
 
 // ---- Fixture -------------------------------------------------------------
 const categorias: Categoria[] = [
@@ -20,24 +20,24 @@ const categorias: Categoria[] = [
 ]
 const ASS = 1
 const AV = 2
-const CAIXA_CONTAS_A_VISTA = 5
+const ECONOMIA_CONTAS_A_VISTA = 5
 
 let nextId = 1
-const conta = (descricao: string, categoriaId: number, valor: number, caixinhaDestinoId: number | null = null): ContaFixa => ({
+const conta = (descricao: string, categoriaId: number, valor: number, economiaDestinoId: number | null = null): ContaFixa => ({
   id: nextId++,
   descricao,
   categoriaId,
   valor,
-  caixinhaDestinoId
+  economiaDestinoId
 })
 
 const contas: ContaFixa[] = [
   conta('Google Drive', ASS, 450),
-  conta('Parcela financiamento', AV, 85500, CAIXA_CONTAS_A_VISTA),
-  conta('INSS', AV, 9000, CAIXA_CONTAS_A_VISTA),
+  conta('Parcela financiamento', AV, 85500, ECONOMIA_CONTAS_A_VISTA),
+  conta('INSS', AV, 9000, ECONOMIA_CONTAS_A_VISTA),
   conta('Claro', ASS, 3999),
   conta('Meli+', ASS, 990),
-  conta('Passagens', AV, 5200, CAIXA_CONTAS_A_VISTA),
+  conta('Passagens', AV, 5200, ECONOMIA_CONTAS_A_VISTA),
   conta('Amortização', AV, 63000),
   conta('Youtube Premium', ASS, 1690),
   conta('Claude Code', ASS, 11800)
@@ -71,9 +71,10 @@ const bancos: Banco[] = [
   { id: 4, nome: 'Banco do Brasil', ativo: true, cor: null }
 ]
 
-const caixinha = (id: number, bancoId: number, nome: string, extra: Partial<Caixinha>): Caixinha => ({
+const economia = (id: number, bancoId: number, nome: string, extra: Partial<Economia>): Economia => ({
   id,
   bancoId,
+  destino: 'caixinha',
   nome,
   percentualCdi: 100,
   observacoes: '',
@@ -83,14 +84,14 @@ const caixinha = (id: number, bancoId: number, nome: string, extra: Partial<Caix
   ...extra
 })
 
-const caixinhas: Caixinha[] = [
-  caixinha(1, 3, 'Fatura cartão', { tipoValor: 'calculado', regraCalculo: 'fatura_cartao', valorFixo: null }),
-  caixinha(2, 1, 'Emergência', { valorFixo: 0 }),
-  caixinha(3, 1, 'Carro', { valorFixo: 0 }),
-  caixinha(4, 1, 'Reserva', { valorFixo: 100000 }),
-  caixinha(CAIXA_CONTAS_A_VISTA, 3, 'Contas à vista', { tipoValor: 'calculado', regraCalculo: 'contas_a_vista', valorFixo: null }),
-  caixinha(6, 1, 'IPTU', { valorFixo: 20000 }),
-  caixinha(7, 1, 'Dívidas cartão', { valorFixo: 27799 })
+const economias: Economia[] = [
+  economia(1, 3, 'Fatura cartão', { tipoValor: 'calculado', regraCalculo: 'fatura_cartao', valorFixo: null }),
+  economia(2, 1, 'Emergência', { valorFixo: 0 }),
+  economia(3, 1, 'Carro', { valorFixo: 0 }),
+  economia(4, 1, 'Reserva', { valorFixo: 100000 }),
+  economia(ECONOMIA_CONTAS_A_VISTA, 3, 'Contas à vista', { tipoValor: 'calculado', regraCalculo: 'contas_a_vista', valorFixo: null }),
+  economia(6, 1, 'IPTU', { valorFixo: 20000 }),
+  economia(7, 1, 'Dívidas cartão', { valorFixo: 27799 })
 ]
 
 const ctx = { contas, categorias, transporte }
@@ -118,8 +119,8 @@ describe('orçamento', () => {
     expect(valorFaturaCartao(ctx)).toBe(18929 + 44153)
   })
 
-  it('contas à vista = contas À vista vinculadas à caixinha', () => {
-    expect(valorContasAVista(CAIXA_CONTAS_A_VISTA, ctx)).toBe(99700)
+  it('contas à vista = contas À vista vinculadas à economia', () => {
+    expect(valorContasAVista(ECONOMIA_CONTAS_A_VISTA, ctx)).toBe(99700)
     expect(valorContasAVista(999, ctx)).toBe(0)
   })
 
@@ -128,11 +129,11 @@ describe('orçamento', () => {
   })
 
   it('resumo completo', () => {
-    const r = resumoOrcamento({ ...ctx, receitas, caixinhas, bancos, multiplicadorReserva: 6 })
-    expect(r.caixinhas.map((c) => c.valor)).toEqual([63082, 0, 0, 100000, 99700, 20000, 27799])
-    expect(r.caixinhas[0].bancoNome).toBe('Mercado Pago')
-    expect(r.caixinhas[0].bancoCor).toBe('#123456') // cor escolhida
-    expect(r.caixinhas[1].bancoCor).toBe('#820ad1') // Nubank sem cor: cor da marca
+    const r = resumoOrcamento({ ...ctx, receitas, economias, bancos, multiplicadorReserva: 6 })
+    expect(r.economias.map((c) => c.valor)).toEqual([63082, 0, 0, 100000, 99700, 20000, 27799])
+    expect(r.economias[0].bancoNome).toBe('Mercado Pago')
+    expect(r.economias[0].bancoCor).toBe('#123456') // cor escolhida
+    expect(r.economias[1].bancoCor).toBe('#820ad1') // Nubank sem cor: cor da marca
     expect(r.totalAportes).toBe(310581)
     expect(r.quantoSobra).toBe(385700 - 310581)
     expect(r.salarioLiquido).toBe(204071)

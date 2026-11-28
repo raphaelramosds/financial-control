@@ -10,7 +10,7 @@ export const q = {
   categorias: ['categorias'],
   contasFixas: ['contasFixas'],
   receitasFixas: ['receitasFixas'],
-  caixinhas: ['caixinhas'],
+  economias: ['economias'],
   transporte: ['transporte'],
   saldos: ['saldos'],
   config: ['config'],
@@ -23,7 +23,7 @@ export const useBancos = () => useQuery({ queryKey: q.bancos, queryFn: () => api
 export const useCategorias = () => useQuery({ queryKey: q.categorias, queryFn: () => api.categorias.list() })
 export const useContasFixas = () => useQuery({ queryKey: q.contasFixas, queryFn: () => api.contasFixas.list() })
 export const useReceitasFixas = () => useQuery({ queryKey: q.receitasFixas, queryFn: () => api.receitasFixas.list() })
-export const useCaixinhas = () => useQuery({ queryKey: q.caixinhas, queryFn: () => api.caixinhas.list() })
+export const useEconomias = () => useQuery({ queryKey: q.economias, queryFn: () => api.economias.list() })
 export const useTransporte = () => useQuery({ queryKey: q.transporte, queryFn: () => api.transporte.list() })
 export const useSaldos = () => useQuery({ queryKey: q.saldos, queryFn: () => api.saldos.list() })
 export const useConfig = () => useQuery({ queryKey: q.config, queryFn: () => api.config.get() })

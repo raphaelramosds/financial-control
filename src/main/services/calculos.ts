@@ -7,8 +7,8 @@ import type { Cents } from '@shared/money'
 import type { Mes } from '@shared/month'
 import type {
   Banco,
-  Caixinha,
-  CaixinhaComValor,
+  Economia,
+  EconomiaComValor,
   Categoria,
   ContaFixa,
   ReceitaFixa,
@@ -60,67 +60,68 @@ export function maiorGastoTransporte(registros: TransporteMes[]): Cents {
   return transportePorMes(registros).reduce((max, m) => Math.max(max, m.total), 0)
 }
 
-export interface ContextoCaixinha {
+export interface ContextoEconomia {
   contas: ContaFixa[]
   categorias: Categoria[]
   transporte: TransporteMes[]
 }
 
-function contasDoTipo(ctx: ContextoCaixinha, tipo: Categoria['tipo']): ContaFixa[] {
+function contasDoTipo(ctx: ContextoEconomia, tipo: Categoria['tipo']): ContaFixa[] {
   const ids = new Set(ctx.categorias.filter((c) => c.tipo === tipo).map((c) => c.id))
   return ctx.contas.filter((c) => ids.has(c.categoriaId))
 }
 
-/** Caixinha "Fatura cartão" = Σ contas fixas da categoria Assinatura + maior gasto mensal com transporte. */
-export function valorFaturaCartao(ctx: ContextoCaixinha): Cents {
+/** Economia "Fatura cartão" = Σ contas fixas da categoria Assinatura + maior gasto mensal com transporte. */
+export function valorFaturaCartao(ctx: ContextoEconomia): Cents {
   return totalContasFixas(contasDoTipo(ctx, 'assinatura')) + maiorGastoTransporte(ctx.transporte)
 }
 
-/** Caixinha "Contas à vista" = Σ contas fixas À vista vinculadas a essa caixinha. */
-export function valorContasAVista(caixinhaId: number, ctx: ContextoCaixinha): Cents {
-  return totalContasFixas(contasDoTipo(ctx, 'a_vista').filter((c) => c.caixinhaDestinoId === caixinhaId))
+/** Economia "Contas à vista" = Σ contas fixas À vista vinculadas a essa economia. */
+export function valorContasAVista(economiaId: number, ctx: ContextoEconomia): Cents {
+  return totalContasFixas(contasDoTipo(ctx, 'a_vista').filter((c) => c.economiaDestinoId === economiaId))
 }
 
-export function valorCaixinha(caixinha: Caixinha, ctx: ContextoCaixinha): Cents {
-  if (caixinha.tipoValor === 'fixo') return caixinha.valorFixo ?? 0
-  switch (caixinha.regraCalculo) {
+export function valorEconomia(economia: Economia, ctx: ContextoEconomia): Cents {
+  if (economia.tipoValor === 'fixo') return economia.valorFixo ?? 0
+  switch (economia.regraCalculo) {
     case 'fatura_cartao':
       return valorFaturaCartao(ctx)
     case 'contas_a_vista':
-      return valorContasAVista(caixinha.id, ctx)
+      return valorContasAVista(economia.id, ctx)
     default:
       return 0
   }
 }
 
-/** Quanto sobra = Σ receitas fixas − Σ aportes nas caixinhas. */
+
+/** Quanto sobra = Σ receitas fixas − Σ aportes nas economias. */
 export function quantoSobra(receitas: ReceitaFixa[], aportes: Cents[]): Cents {
   return totalReceitasFixas(receitas) - soma(aportes)
 }
 
-export interface DadosOrcamento extends ContextoCaixinha {
+export interface DadosOrcamento extends ContextoEconomia {
   receitas: ReceitaFixa[]
-  caixinhas: Caixinha[]
+  economias: Economia[]
   bancos: Banco[]
   multiplicadorReserva: number
 }
 
 export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
   const bancoPorId = new Map(d.bancos.map((b) => [b.id, b]))
-  const caixinhas: CaixinhaComValor[] = d.caixinhas.map((c) => ({
+  const economias: EconomiaComValor[] = d.economias.map((c) => ({
     ...c,
-    valor: valorCaixinha(c, d),
+    valor: valorEconomia(c, d),
     bancoNome: bancoPorId.get(c.bancoId)?.nome ?? '',
     bancoCor: corDoBanco(bancoPorId.get(c.bancoId) ?? { nome: '', cor: null })
   }))
-  const aportes = caixinhas.map((c) => c.valor)
+  const aportes = economias.map((c) => c.valor)
   return {
     totalContasFixas: totalContasFixas(d.contas),
     totalReceitasFixas: totalReceitasFixas(d.receitas),
     salarioLiquido: salarioLiquido(d.receitas, d.contas),
     metaReserva: metaReserva(d.contas, d.multiplicadorReserva),
     maiorGastoTransporte: maiorGastoTransporte(d.transporte),
-    caixinhas,
+    economias,
     totalAportes: soma(aportes),
     quantoSobra: quantoSobra(d.receitas, aportes)
   }

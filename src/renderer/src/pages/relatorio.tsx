@@ -4,7 +4,7 @@ import { formatBRL } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard, TipoRelatorio } from '@shared/types'
 import { ChartEvolucaoSaldo } from '@renderer/components/charts'
-import { DashboardView } from '@renderer/components/dashboard-view'
+import { DashboardView, DESTINO_LABEL } from '@renderer/components/dashboard-view'
 import { Card, CardHeader, Table, Td, Th } from '@renderer/components/ui'
 import { useBancos, useCategorias, useDashboard, useSaldos } from '@renderer/lib/api'
 
@@ -38,7 +38,7 @@ function Orcamento({ d }: { d: Dashboard }) {
               <Linha rotulo="Contas fixas" valor={o.totalContasFixas} />
               <Linha rotulo="Salário líquido" valor={o.salarioLiquido} forte />
               <Linha rotulo="Meta reserva de emergência" valor={o.metaReserva} />
-              <Linha rotulo="Aportes nas caixinhas" valor={o.totalAportes} />
+              <Linha rotulo="Economias por mês" valor={o.totalAportes} />
               <Linha rotulo="Quanto sobra" valor={o.quantoSobra} forte />
             </tbody>
           </Table>
@@ -81,30 +81,32 @@ function Orcamento({ d }: { d: Dashboard }) {
         </Table>
       </Card>
       <Card className="break-inside-avoid">
-        <CardHeader title="Aporte mensal nas caixinhas" />
+        <CardHeader title="Economias mensais" />
         <Table>
           <thead>
             <tr>
               <Th>Banco</Th>
-              <Th>Caixinha</Th>
+              <Th>Economia</Th>
+              <Th>Guardar em</Th>
               <Th className="text-right">% CDI</Th>
               <Th className="text-right">Valor</Th>
             </tr>
           </thead>
           <tbody>
-            {o.caixinhas.map((c) => (
+            {o.economias.map((c) => (
               <tr key={c.id}>
                 <Td>{c.bancoNome}</Td>
                 <Td>
                   {c.nome}
                   {c.observacoes && <div className="text-xs text-muted">{c.observacoes}</div>}
                 </Td>
+                <Td>{DESTINO_LABEL[c.destino]}</Td>
                 <Td className="text-right tabular">{c.percentualCdi ?? '—'}</Td>
                 <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
               </tr>
             ))}
             <tr className="font-semibold">
-              <Td colSpan={3}>Total</Td>
+              <Td colSpan={4}>Total</Td>
               <Td className="text-right tabular">{formatBRL(o.totalAportes)}</Td>
             </tr>
           </tbody>

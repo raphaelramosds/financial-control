@@ -74,11 +74,11 @@ db.transaction(() => {
     ['Nubank', 'Mercado Pago', 'Caixa Econômica', 'Banco do Brasil', 'Inter'].map((nome) => [nome, inserir('banco', { nome, ativo: 1, cor: null })])
   )
 
-  // caixinhas
+  // economias (destino padrão: caixinha)
   const cx = (banco, nome, extra) =>
-    inserir('caixinha', { banco_id: bancos[banco], nome, percentual_cdi: 100, observacoes: '', tipo_valor: 'fixo', regra_calculo: null, valor_fixo: null, ...extra })
+    inserir('economia', { banco_id: bancos[banco], nome, percentual_cdi: 100, observacoes: '', tipo_valor: 'fixo', regra_calculo: null, valor_fixo: null, ...extra })
   cx('Mercado Pago', 'Fatura cartão', { tipo_valor: 'calculado', regra_calculo: 'fatura_cartao', percentual_cdi: 120, observacoes: 'Separar o valor da fatura assim que o salário cair.' })
-  const contasAVista = cx('Mercado Pago', 'Contas à vista', { tipo_valor: 'calculado', regra_calculo: 'contas_a_vista', percentual_cdi: 120 })
+  const contasAVista = cx('Mercado Pago', 'Contas à vista', { tipo_valor: 'calculado', regra_calculo: 'contas_a_vista', percentual_cdi: 120, destino: 'conta' })
   cx('Nubank', 'Reserva de emergência', { valor_fixo: redondo(reais(400, 900), 50), observacoes: 'Meta: 6 meses de custo fixo.' })
   cx('Nubank', 'Viagem', { valor_fixo: redondo(reais(150, 400), 50), observacoes: 'Férias de julho.' })
   cx('Inter', 'IPTU', { valor_fixo: redondo(reais(120, 250), 10), percentual_cdi: 105 })
@@ -98,8 +98,8 @@ db.transaction(() => {
     ['Internet', aVista, reais(90, 130), contasAVista],
     ['Plano de saúde', aVista, reais(250, 550)]
   ]
-  for (const [descricao, categoria, valor, caixinha] of contas) {
-    inserir('conta_fixa', { descricao, categoria_id: categoria, valor, caixinha_destino_id: caixinha ?? null })
+  for (const [descricao, categoria, valor, economia] of contas) {
+    inserir('conta_fixa', { descricao, categoria_id: categoria, valor, economia_destino_id: economia ?? null })
   }
 
   // receitas fixas
@@ -135,6 +135,6 @@ db.exec('VACUUM')
 const total = (t) => db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get().n
 console.log(
   `resources/demo.db gerado (semente ${argSemente > 0 ? process.argv[argSemente + 1] : 2026}): ` +
-    ['banco', 'caixinha', 'conta_fixa', 'receita_fixa', 'transporte_mes', 'saldo_bancario'].map((t) => `${t}=${total(t)}`).join(', ')
+    ['banco', 'economia', 'conta_fixa', 'receita_fixa', 'transporte_mes', 'saldo_bancario'].map((t) => `${t}=${total(t)}`).join(', ')
 )
 db.close()

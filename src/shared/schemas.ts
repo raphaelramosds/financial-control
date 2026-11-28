@@ -10,6 +10,7 @@ const mes = z.string().regex(MES_REGEX, 'Mês inválido (use AAAA-MM)')
 
 export const TIPOS_CATEGORIA = ['assinatura', 'a_vista', 'outro'] as const
 export const REGRAS_CALCULO = ['fatura_cartao', 'contas_a_vista'] as const
+export const DESTINOS_ECONOMIA = ['caixinha', 'conta'] as const
 
 export const bancoInput = z.object({
   nome: texto('Nome'),
@@ -27,7 +28,7 @@ export const contaFixaInput = z.object({
   descricao: texto('Descrição'),
   categoriaId: id,
   valor: centsPositivo,
-  caixinhaDestinoId: id.nullable().default(null)
+  economiaDestinoId: id.nullable().default(null)
 })
 
 export const receitaFixaInput = z.object({
@@ -41,9 +42,11 @@ export const transporteInput = z.object({
   valor: centsPositivo
 })
 
-export const caixinhaInput = z
+export const economiaInput = z
   .object({
     bancoId: id,
+    /** Guardar numa caixinha do banco ou na própria conta bancária. */
+    destino: z.enum(DESTINOS_ECONOMIA).default('caixinha'),
     nome: texto('Nome'),
     percentualCdi: z.number().min(0).max(1000).nullable().default(null),
     observacoes: z.string().max(2000).default(''),
@@ -75,11 +78,12 @@ export type CategoriaInput = z.input<typeof categoriaInput>
 export type ContaFixaInput = z.input<typeof contaFixaInput>
 export type ReceitaFixaInput = z.input<typeof receitaFixaInput>
 export type TransporteInput = z.input<typeof transporteInput>
-export type CaixinhaInput = z.input<typeof caixinhaInput>
+export type EconomiaInput = z.input<typeof economiaInput>
 export type SaldoInput = z.input<typeof saldoInput>
 export type ConfigInput = z.input<typeof configInput>
 export type TipoCategoria = (typeof TIPOS_CATEGORIA)[number]
 export type RegraCalculo = (typeof REGRAS_CALCULO)[number]
+export type DestinoEconomia = (typeof DESTINOS_ECONOMIA)[number]
 
 /** Filtro de período do dashboard: meses inicial e final (inclusive), ambos opcionais. */
 export const periodoInput = z

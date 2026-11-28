@@ -6,17 +6,17 @@ Aplicativo desktop offline para controle financeiro pessoal, organizado em três
 
 | Módulo | Função |
 |---|---|
-| **Dashboard** | Indicadores (salário líquido, meta da reserva de emergência, evolução e saldo bancário atual) e gráficos do orçamento, dos gastos com transporte e das caixinhas |
-| **Orçamento mensal** | Cadastro de contas fixas, receitas fixas, gastos mensais com aplicativos de transporte e aportes mensais em caixinhas, com cálculo de quanto sobra no mês |
+| **Dashboard** | Indicadores (salário líquido, meta da reserva de emergência, evolução e saldo bancário atual) e gráficos do orçamento, dos gastos com transporte e das economias mensais |
+| **Orçamento mensal** | Cadastro de contas fixas, receitas fixas, gastos mensais com aplicativos de transporte e economias mensais (guardadas numa caixinha ou na própria conta bancária), com cálculo de quanto sobra no mês |
 | **Contas bancárias** | Registro do saldo de fechamento mensal de cada banco, saldo atual e evolução mês a mês |
 
 ### Regras de negócio
 - **Salário líquido** = Σ de todas as receitas fixas − Σ de todas as contas fixas.
 - **Meta da reserva de emergência** = multiplicador configurável (padrão 6) × Σ de todas as contas fixas.
 - **Evolução do saldo bancário** = saldo total do mês mais recente − saldo total do mês anterior.
-- **Quanto sobra** = Σ receitas fixas − Σ aportes nas caixinhas.
-- **Caixinha "Fatura cartão"** (calculada) = Σ contas fixas da categoria *Assinatura* + maior gasto mensal com transporte.
-- **Caixinha "Contas à vista"** (calculada) = Σ contas fixas da categoria *À vista* vinculadas a essa caixinha.
+- **Quanto sobra** = Σ receitas fixas − Σ economias mensais.
+- **Economia "Fatura cartão"** (calculada) = Σ contas fixas da categoria *Assinatura* + maior gasto mensal com transporte.
+- **Economia "Contas à vista"** (calculada) = Σ contas fixas da categoria *À vista* vinculadas a essa economia.
 - Totais são sempre calculados pelo app, nunca digitados.
 
 ---
@@ -67,17 +67,18 @@ Valores monetários em `INTEGER` (centavos); meses como `TEXT 'YYYY-MM'`; datas 
 ```sql
 banco            (id, nome, ativo)
 categoria        (id, nome, tipo)                 -- 'Assinatura', 'A vista', ...
-conta_fixa       (id, descricao, categoria_id, valor, caixinha_destino_id NULL)
+conta_fixa       (id, descricao, categoria_id, valor, economia_destino_id NULL)
 receita_fixa     (id, descricao, valor)
 transporte_mes   (id, mes, app TEXT, valor)       -- app: 'Uber' | '99' | outro; UNIQUE(mes, app)
-caixinha         (id, banco_id, nome, percentual_cdi, observacoes,
+economia         (id, banco_id, destino, nome, percentual_cdi, observacoes,
+                  -- destino: 'caixinha' | 'conta' (conta bancária)
                   tipo_valor TEXT,                -- 'fixo' | 'calculado'
                   regra_calculo TEXT NULL,        -- 'fatura_cartao' | 'contas_a_vista'
                   valor_fixo NULL)
 config           (chave PK, valor JSON)           -- multiplicadorReserva (6)
 saldo_bancario   (id, banco_id, mes, saldo)       -- UNIQUE(banco_id, mes)
 ```
-Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual**, sem histórico por mês: o usuário atualiza os valores manualmente quando mudarem.
+Orçamento (contas fixas, receitas fixas, economias) guarda **só o estado atual**, sem histórico por mês: o usuário atualiza os valores manualmente quando mudarem.
 
 ---
 
@@ -93,17 +94,17 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
   2. Contas fixas × Receitas fixas no mês (barras).
   3. Detalhamento das receitas fixas (rosca).
   4. Detalhamento das contas fixas (rosca).
-  5. Quanto guardar em cada caixinha por mês (barras).
+  5. Quanto guardar em cada economia por mês (barras).
   6. Evolução do saldo total por mês (linha).
 
 ### 4.2 Orçamento mensal
 - CRUD de contas fixas, com categoria (*Assinatura*, *À vista*, ...). **Todas as contas cadastradas entram no total.**
 - CRUD de receitas fixas. **Todas as receitas cadastradas entram no total.**
 - Transporte: grade mês × aplicativo com total automático.
-- Caixinhas: CRUD (banco, nome, %CDI, observações) com valor **fixo** ou **calculado**:
+- Economias: CRUD (banco, guardar em caixinha ou conta bancária, nome, %CDI, observações) com valor **fixo** ou **calculado**:
   - **Fatura cartão** = Σ contas fixas categoria *Assinatura* + **maior** gasto mensal com transporte (regra isolada numa função em `services/` para ser fácil trocar).
-  - **Contas à vista** = Σ contas fixas *À vista* vinculadas a essa caixinha.
-- Cálculo **"Quanto sobra?"** (receitas − Σ aportes), em destaque e vermelho se negativo.
+  - **Contas à vista** = Σ contas fixas *À vista* vinculadas a essa economia.
+- Cálculo **"Quanto sobra?"** (receitas − Σ economias), em destaque e vermelho se negativo.
 - O orçamento guarda **só o estado atual**, sem histórico por mês: quando um valor muda, o usuário edita o registro e todos os cálculos passam a usar o valor novo.
 
 ### 4.3 Contas bancárias
@@ -123,6 +124,6 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
 ---
 
 ## 5. Critérios de aceite
-- Testes unitários cobrem todas as regras de negócio da seção 1 (Salário líquido, Meta da reserva, Evolução do saldo, caixinhas calculadas e "Quanto sobra?") com valores de exemplo e resultados esperados conhecidos.
+- Testes unitários cobrem todas as regras de negócio da seção 1 (Salário líquido, Meta da reserva, Evolução do saldo, economias calculadas e "Quanto sobra?") com valores de exemplo e resultados esperados conhecidos.
 - Nenhum valor monetário em ponto flutuante no banco.
 - App funciona offline, com o banco num arquivo local que dá para copiar.

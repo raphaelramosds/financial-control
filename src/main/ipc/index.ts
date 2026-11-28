@@ -18,7 +18,7 @@ type Implementacao = {
 
 function implementacao(ctx: Contexto): Implementacao {
   // Sempre lê ctx.repos/ctx.resumo na hora da chamada (o banco pode ter sido reaberto).
-  const crud = <K extends 'bancos' | 'categorias' | 'contasFixas' | 'receitasFixas' | 'caixinhas'>(k: K): Implementacao[K] =>
+  const crud = <K extends 'bancos' | 'categorias' | 'contasFixas' | 'receitasFixas' | 'economias'>(k: K): Implementacao[K] =>
     ({
       list: () => ctx.repos[k].list(),
       create: (_: unknown, input: never) => ctx.repos[k].create(input),
@@ -30,7 +30,7 @@ function implementacao(ctx: Contexto): Implementacao {
     categorias: crud('categorias'),
     contasFixas: crud('contasFixas'),
     receitasFixas: crud('receitasFixas'),
-    caixinhas: crud('caixinhas'),
+    economias: crud('economias'),
     transporte: {
       list: () => ctx.repos.transporte.list(),
       upsert: (_, input) => ctx.repos.transporte.upsert(input),

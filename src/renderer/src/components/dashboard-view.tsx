@@ -2,9 +2,9 @@ import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
-import type { Dashboard } from '@shared/types'
+import type { Dashboard, EconomiaComValor } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
-import { ChartCaixinhas, ChartContasReceitas, ChartEvolucaoSaldo, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
+import { ChartEconomias, ChartContasReceitas, ChartEvolucaoSaldo, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
 import { Card, CardHeader, Dialog, EmptyState } from './ui'
 
 export function StatCard({
@@ -81,6 +81,8 @@ function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null;
   )
 }
 
+export const DESTINO_LABEL: Record<EconomiaComValor['destino'], string> = { caixinha: 'Caixinha', conta: 'Conta bancária' }
+
 /** Conteúdo do dashboard; usado na tela e no relatório PDF (com animações desligadas). */
 export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boolean }) {
   const { orcamento: o, saldos: s } = d
@@ -148,10 +150,10 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
       </div>
 
       <Card className="break-inside-avoid">
-        <CardHeader title="Quanto devo guardar nas caixinhas por mês" description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}`} />
+        <CardHeader title="Quanto devo guardar nas economias por mês" description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}`} />
         <div className="p-4">
-          <ChartCaixinhas
-            itens={o.caixinhas.map((c) => ({ nome: c.nome, banco: c.bancoNome, valor: c.valor, observacoes: c.observacoes, cor: c.bancoCor }))}
+          <ChartEconomias
+            itens={o.economias.map((c) => ({ nome: c.nome, banco: c.bancoNome, valor: c.valor, observacoes: c.observacoes, cor: c.bancoCor }))}
             animar={animar}
           />
         </div>
