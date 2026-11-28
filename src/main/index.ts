@@ -1,6 +1,5 @@
 import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
-import { backupAutomatico } from './backup'
 import { criarContexto, type Contexto } from './contexto'
 import { registrarIpc } from './ipc'
 import { criarJanela } from './janela'
@@ -23,7 +22,6 @@ if (!app.requestSingleInstanceLock()) {
     ctx = criarContexto(join(app.getPath('userData'), 'financeiro.db'))
     registrarIpc(ctx)
     criarJanela()
-    backupAutomatico(ctx).catch((e) => console.error('Falha no backup automático:', e))
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) criarJanela()

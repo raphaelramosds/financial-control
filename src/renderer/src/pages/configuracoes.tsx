@@ -53,10 +53,6 @@ export function ConfiguracoesPage() {
             <Field label="Observação exibida no dashboard">
               <Textarea rows={3} value={form.observacaoDashboard} onChange={(e) => set('observacaoDashboard', e.target.value)} />
             </Field>
-            <Field label="Pasta de backup automático">
-              <Input value={form.pastaBackup} placeholder="Padrão: pasta de dados do aplicativo" onChange={(e) => set('pastaBackup', e.target.value)} />
-              <span className="text-xs text-muted">Um backup por dia ao abrir o app; os 10 mais recentes são mantidos.</span>
-            </Field>
             <div className="flex justify-end">
               <Button type="submit" disabled={salvar.isPending}>
                 Salvar

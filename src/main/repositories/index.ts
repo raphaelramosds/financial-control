@@ -81,8 +81,7 @@ export const CONFIG_PADRAO: Config = {
   multiplicadorReserva: 6,
   notas: '',
   observacaoDashboard:
-    'Qualquer valor que sobrar, a ordem de prioridade para alocá-lo deve ser: 1º Emergência e 2º Aposentadoria.',
-  pastaBackup: ''
+    'Qualquer valor que sobrar, a ordem de prioridade para alocá-lo deve ser: 1º Emergência e 2º Aposentadoria.'
 }
 
 export function criarRepositorios(db: Db) {

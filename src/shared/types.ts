@@ -69,7 +69,6 @@ export interface Config {
   multiplicadorReserva: number
   notas: string
   observacaoDashboard: string
-  pastaBackup: string
 }
 
 export interface CaixinhaComValor extends Caixinha {

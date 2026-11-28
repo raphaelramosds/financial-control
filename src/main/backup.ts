@@ -1,40 +1,22 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { app, dialog, type BrowserWindow } from 'electron'
 import { reabrir, type Contexto } from './contexto'
 
-const RETENCAO = 10
 const PREFIXO = 'financeiro-'
 
 const hoje = (): string => new Date().toISOString().slice(0, 10)
 
-export function pastaBackupPadrao(): string {
+/** Pasta onde fica a cópia de segurança feita automaticamente antes de uma restauração. */
+function pastaSeguranca(): string {
   return join(app.getPath('userData'), 'backups')
-}
-
-function pastaBackup(ctx: Contexto): string {
-  return ctx.repos.config.get().pastaBackup || pastaBackupPadrao()
-}
-
-/** Faz no máximo um backup automático por dia e mantém os N mais recentes. */
-export async function backupAutomatico(ctx: Contexto): Promise<void> {
-  const pasta = pastaBackup(ctx)
-  mkdirSync(pasta, { recursive: true })
-  const destino = join(pasta, `${PREFIXO}${hoje()}.db`)
-  if (!existsSync(destino)) await ctx.conexao.sqlite.backup(destino)
-
-  const arquivos = readdirSync(pasta)
-    .filter((f) => f.startsWith(PREFIXO) && f.endsWith('.db'))
-    .map((f) => ({ f, t: statSync(join(pasta, f)).mtimeMs }))
-    .sort((a, b) => b.t - a.t)
-  for (const { f } of arquivos.slice(RETENCAO)) rmSync(join(pasta, f))
 }
 
 export async function criarBackupManual(ctx: Contexto, janela: BrowserWindow | null): Promise<string | null> {
   const opcoes = {
     title: 'Salvar backup',
-    defaultPath: join(pastaBackup(ctx), `${PREFIXO}${hoje()}-manual.db`),
+    defaultPath: join(app.getPath('documents'), `${PREFIXO}${hoje()}.db`),
     filters: [{ name: 'Banco SQLite', extensions: ['db'] }]
   }
   const r = janela ? await dialog.showSaveDialog(janela, opcoes) : await dialog.showSaveDialog(opcoes)
@@ -64,7 +46,7 @@ function validarArquivo(caminho: string): void {
 export async function restaurarBackup(ctx: Contexto, janela: BrowserWindow | null): Promise<boolean> {
   const opcoes = {
     title: 'Restaurar backup',
-    defaultPath: pastaBackup(ctx),
+    defaultPath: app.getPath('documents'),
     filters: [{ name: 'Banco SQLite', extensions: ['db'] }],
     properties: ['openFile' as const]
   }
@@ -74,7 +56,7 @@ export async function restaurarBackup(ctx: Contexto, janela: BrowserWindow | nul
   validarArquivo(origem)
 
   // Guarda uma cópia do banco atual antes de substituir.
-  const pasta = pastaBackup(ctx)
+  const pasta = pastaSeguranca()
   mkdirSync(pasta, { recursive: true })
   await ctx.conexao.sqlite.backup(join(pasta, `${PREFIXO}antes-restauracao-${Date.now()}.db`))
 
