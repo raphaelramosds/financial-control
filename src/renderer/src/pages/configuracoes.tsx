@@ -29,8 +29,8 @@ export function ConfiguracoesPage() {
   const set = <K extends keyof ConfigInput>(k: K, v: ConfigInput[K]) => setForm((f) => (f ? { ...f, [k]: v } : f))
 
   return (
-    <Page title="Configurações">
-      <div className="grid max-w-3xl gap-5">
+    <Page title="Configurações" description="Reserva de emergência, backup e dados">
+      <div className="grid gap-5">
         <Card>
           <CardHeader title="Cálculos" />
           <form
