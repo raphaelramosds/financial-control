@@ -9,6 +9,7 @@ import type {
   ReceitaFixaInput,
   RegraCalculo,
   SaldoInput,
+  PeriodoInput,
   TipoCategoria,
   TransporteInput
 } from './schemas'
@@ -108,6 +109,10 @@ export interface Dashboard {
   receitasFixas: ReceitaFixa[]
   transportePorMes: { mes: Mes; total: Cents; porApp: Record<string, Cents> }[]
   apps: string[]
+  /** Meses com algum lançamento (transporte ou saldo), para o filtro de período. */
+  mesesDisponiveis: Mes[]
+  /** Período aplicado (normalizado: de <= ate). */
+  periodo: { de: Mes | null; ate: Mes | null }
 }
 
 export type TipoRelatorio = 'dashboard' | 'orcamento' | 'saldos'
@@ -145,13 +150,13 @@ export interface Api {
   resumo: {
     orcamento(): Promise<ResumoOrcamento>
     saldos(): Promise<ResumoSaldos>
-    dashboard(): Promise<Dashboard>
+    dashboard(periodo?: PeriodoInput): Promise<Dashboard>
   }
   backup: {
     criar(): Promise<string | null>
     restaurar(): Promise<boolean>
   }
   relatorio: {
-    exportarPdf(tipo: TipoRelatorio): Promise<string | null>
+    exportarPdf(tipo: TipoRelatorio, periodo?: PeriodoInput): Promise<string | null>
   }
 }

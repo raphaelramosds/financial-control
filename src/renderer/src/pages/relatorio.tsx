@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard, TipoRelatorio } from '@shared/types'
@@ -200,7 +200,8 @@ function Saldos({ d }: { d: Dashboard }) {
 /** Página renderizada na janela oculta que gera o PDF. Avisa o main quando terminou de renderizar. */
 export function RelatorioPage() {
   const { tipo = 'dashboard' } = useParams<{ tipo: TipoRelatorio }>()
-  const { data } = useDashboard()
+  const [busca] = useSearchParams()
+  const { data } = useDashboard({ de: busca.get('de'), ate: busca.get('ate') })
   const { isSuccess: bancosOk } = useBancos()
   const { isSuccess: saldosOk } = useSaldos()
   const { isSuccess: categoriasOk } = useCategorias()
@@ -232,6 +233,7 @@ export function RelatorioPage() {
         </div>
         <p className="text-xs text-muted">
           Gerado em {new Date().toLocaleDateString('pt-BR')} às {new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+          {data && (data.periodo.de || data.periodo.ate) && ` · Período: ${data.periodo.de ? mesLabel(data.periodo.de) : 'início'} a ${data.periodo.ate ? mesLabel(data.periodo.ate) : 'hoje'}`}
           {data?.saldos.mesAtual && ` · Saldos até ${mesLabel(data.saldos.mesAtual)}`}
         </p>
       </header>

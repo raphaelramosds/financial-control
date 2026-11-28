@@ -78,4 +78,14 @@ export type ConfigInput = z.input<typeof configInput>
 export type TipoCategoria = (typeof TIPOS_CATEGORIA)[number]
 export type RegraCalculo = (typeof REGRAS_CALCULO)[number]
 
+/** Filtro de período do dashboard: meses inicial e final (inclusive), ambos opcionais. */
+export const periodoInput = z
+  .object({
+    de: mes.nullable().optional(),
+    ate: mes.nullable().optional()
+  })
+  .transform((p) => (p.de && p.ate && p.de > p.ate ? { de: p.ate, ate: p.de } : p))
+
+export type PeriodoInput = z.input<typeof periodoInput>
+
 export { id as idSchema, mes as mesSchema }

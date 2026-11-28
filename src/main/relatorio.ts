@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
+import { periodoInput, type PeriodoInput } from '@shared/schemas'
 import type { TipoRelatorio } from '@shared/types'
 import { criarJanela } from './janela'
 
@@ -24,7 +25,8 @@ async function aguardarPronto(janela: BrowserWindow, timeoutMs = 15000): Promise
  * Renderiza a rota de relatório numa janela oculta (mesmo React/Recharts da interface)
  * e grava o resultado em PDF A4 no caminho escolhido pelo usuário.
  */
-export async function exportarPdf(tipo: TipoRelatorio, pai: BrowserWindow | null): Promise<string | null> {
+export async function exportarPdf(tipo: TipoRelatorio, pai: BrowserWindow | null, filtro?: PeriodoInput): Promise<string | null> {
+  const p = periodoInput.parse(filtro ?? {})
   const data = new Date().toISOString().slice(0, 10)
   const opcoes = {
     title: 'Exportar relatório em PDF',
@@ -34,7 +36,10 @@ export async function exportarPdf(tipo: TipoRelatorio, pai: BrowserWindow | null
   const r = pai ? await dialog.showSaveDialog(pai, opcoes) : await dialog.showSaveDialog(opcoes)
   if (r.canceled || !r.filePath) return null
 
-  const janela = criarJanela({ show: false, hash: `/relatorio/${tipo}` })
+  const query = new URLSearchParams()
+  if (p.de) query.set('de', p.de)
+  if (p.ate) query.set('ate', p.ate)
+  const janela = criarJanela({ show: false, hash: `/relatorio/${tipo}${query.size ? `?${query}` : ''}` })
   try {
     await aguardarPronto(janela)
     const pdf = await janela.webContents.printToPDF({

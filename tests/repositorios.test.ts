@@ -70,4 +70,21 @@ describe('repositórios (SQLite em memória)', () => {
     expect(r.quantoSobra).toBe(294000)
     expect(r.metaReserva).toBe(30000)
   })
+
+  it('dashboard filtrado por período (e período invertido é corrigido)', () => {
+    const b = repos.bancos.create({ nome: 'Nubank' })
+    for (const [mes, v] of [['2026-08', 100], ['2026-09', 200], ['2026-10', 300]] as const) {
+      repos.transporte.upsert({ mes, app: 'Uber', valor: v })
+      repos.saldos.upsert({ bancoId: b.id, mes, saldo: v * 10 })
+    }
+    const resumo = criarResumo(repos)
+    const d = resumo.dashboard({ de: '2026-09', ate: '2026-09' })
+    expect(d.transportePorMes.map((m) => m.mes)).toEqual(['2026-09'])
+    expect(d.saldos.totalAtual).toBe(2000)
+    expect(d.saldos.evolucao).toBe(1000)
+    expect(d.mesesDisponiveis).toEqual(['2026-08', '2026-09', '2026-10'])
+    expect(resumo.dashboard({ de: '2026-10', ate: '2026-08' }).periodo).toEqual({ de: '2026-08', ate: '2026-10' })
+    expect(resumo.dashboard().transportePorMes).toHaveLength(3)
+    expect(() => resumo.dashboard({ de: '2026-13' })).toThrow()
+  })
 })

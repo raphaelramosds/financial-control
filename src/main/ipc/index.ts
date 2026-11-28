@@ -48,14 +48,14 @@ function implementacao(ctx: Contexto): Implementacao {
     resumo: {
       orcamento: () => ctx.resumo.orcamento(),
       saldos: () => ctx.resumo.saldos(),
-      dashboard: () => ctx.resumo.dashboard()
+      dashboard: (_, periodo) => ctx.resumo.dashboard(periodo)
     },
     backup: {
       criar: (janela) => criarBackupManual(ctx, janela),
       restaurar: (janela) => restaurarBackup(ctx, janela)
     },
     relatorio: {
-      exportarPdf: (janela, tipo) => exportarPdf(tipo, janela)
+      exportarPdf: (janela, tipo, periodo) => exportarPdf(tipo, janela, periodo)
     }
   }
 }

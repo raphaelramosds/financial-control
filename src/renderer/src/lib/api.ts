@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { PeriodoInput } from '@shared/schemas'
 import { useToast } from '@renderer/components/toast'
 
 export const api = window.api
@@ -28,7 +29,13 @@ export const useSaldos = () => useQuery({ queryKey: q.saldos, queryFn: () => api
 export const useConfig = () => useQuery({ queryKey: q.config, queryFn: () => api.config.get() })
 export const useResumoOrcamento = () => useQuery({ queryKey: q.resumoOrcamento, queryFn: () => api.resumo.orcamento() })
 export const useResumoSaldos = () => useQuery({ queryKey: q.resumoSaldos, queryFn: () => api.resumo.saldos() })
-export const useDashboard = () => useQuery({ queryKey: q.dashboard, queryFn: () => api.resumo.dashboard() })
+/** Dashboard por período; ao trocar o filtro, mantém os dados anteriores na tela até os novos chegarem. */
+export const useDashboard = (periodo: PeriodoInput = {}) =>
+  useQuery({
+    queryKey: [...q.dashboard, periodo.de ?? null, periodo.ate ?? null],
+    queryFn: () => api.resumo.dashboard(periodo),
+    placeholderData: keepPreviousData
+  })
 
 /** Mutação que mostra toast de erro/sucesso e invalida todas as queries ao terminar. */
 export function useAcao<A extends unknown[], R>(fn: (...args: A) => Promise<R>, mensagemSucesso?: string) {

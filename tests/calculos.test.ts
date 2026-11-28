@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   maiorGastoTransporte,
+  noPeriodo,
   metaReserva,
   quantoSobra,
   resumoOrcamento,
@@ -169,6 +170,22 @@ describe('saldos bancários', () => {
     expect(r.mesAtual).toBeNull()
     expect(r.totalAtual).toBe(0)
     expect(r.evolucao).toBeNull()
+  })
+
+  it('período: saldo atual é o último mês até o fim do período, histórico só dentro dele', () => {
+    const r = resumoSaldos(bancos, saldos, { de: '2026-09', ate: '2026-09' })
+    expect(r.mesAtual).toBe('2026-09')
+    expect(r.mesAnterior).toBe('2026-08') // anterior pode ficar antes do início do período
+    expect(r.evolucao).toBe(1413126 - 1418703)
+    expect(r.historico.map((h) => h.mes)).toEqual(['2026-09'])
+    expect(r.porBanco.map((b) => b.saldo)).toEqual([1329059, 74840, 9227, 0])
+  })
+
+  it('período sem limites equivale a sem filtro', () => {
+    expect(resumoSaldos(bancos, saldos, {})).toEqual(resumoSaldos(bancos, saldos))
+    expect(noPeriodo('2026-05', {})).toBe(true)
+    expect(noPeriodo('2026-05', { de: '2026-06' })).toBe(false)
+    expect(noPeriodo('2026-05', { ate: '2026-05' })).toBe(true)
   })
 
   it('banco inativo sem saldo no mês atual não aparece', () => {

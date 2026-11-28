@@ -124,15 +124,27 @@ export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
   }
 }
 
+export interface Periodo {
+  de?: Mes | null
+  ate?: Mes | null
+}
+
+/** O mês está dentro do período (limites inclusivos; limite ausente = sem limite). */
+export function noPeriodo(mes: Mes, p: Periodo = {}): boolean {
+  return (!p.de || mes >= p.de) && (!p.ate || mes <= p.ate)
+}
+
 /**
- * Saldos bancários: o "mês atual" é o mês mais recente com algum saldo lançado; o anterior
- * é o mês lançado imediatamente antes dele. Bancos sem saldo no mês contam como 0.
- * Bancos inativos só aparecem se tiverem saldo no mês atual.
+ * Saldos bancários: o "mês atual" é o mês mais recente com algum saldo lançado (até o fim do
+ * período, se houver); o anterior é o mês lançado imediatamente antes dele, mesmo que fique
+ * antes do início do período. Bancos sem saldo no mês contam como 0. Bancos inativos só
+ * aparecem se tiverem saldo no mês atual. O histórico mostra só os meses do período.
  */
-export function resumoSaldos(bancos: Banco[], saldos: SaldoBancario[]): ResumoSaldos {
+export function resumoSaldos(bancos: Banco[], todosSaldos: SaldoBancario[], periodo: Periodo = {}): ResumoSaldos {
+  const saldos = todosSaldos.filter((s) => !periodo.ate || s.mes <= periodo.ate)
   const meses = [...new Set(saldos.map((s) => s.mes))].sort()
   const totalDoMes = (mes: Mes): Cents => soma(saldos.filter((s) => s.mes === mes).map((s) => s.saldo))
-  const historico = meses.map((mes) => ({ mes, total: totalDoMes(mes) }))
+  const historico = meses.filter((mes) => noPeriodo(mes, periodo)).map((mes) => ({ mes, total: totalDoMes(mes) }))
   const mesAtual = meses.at(-1) ?? null
   const mesAnterior = meses.length > 1 ? meses[meses.length - 2] : null
 
