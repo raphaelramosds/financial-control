@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useState } from 'react'
-import { mesLabel, type Mes } from '@shared/month'
+import { mesAnterior, mesAtual, mesLabel, type Mes } from '@shared/month'
 import { DashboardView } from '@renderer/components/dashboard-view'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
 import { Button, Select } from '@renderer/components/ui'
@@ -13,10 +13,12 @@ interface Periodo {
 
 /** Filtro De/Até com os meses que têm algum lançamento (transporte ou saldo). */
 function FiltroPeriodo({ meses, valor, onChange }: { meses: Mes[]; valor: Periodo; onChange: (alteracao: Partial<Periodo>) => void }) {
+  // Garante que o mês selecionado aparece mesmo sem lançamentos (ex.: o padrão dos últimos seis meses).
+  const todos = [...new Set([...meses, valor.de, valor.ate].filter((m): m is Mes => m !== null))].sort()
   const opcoes = (rotuloVazio: string) => (
     <>
       <option value="">{rotuloVazio}</option>
-      {meses.map((m) => (
+      {todos.map((m) => (
         <option key={m} value={m}>
           {mesLabel(m)}
         </option>
@@ -43,8 +45,15 @@ function FiltroPeriodo({ meses, valor, onChange }: { meses: Mes[]; valor: Period
   )
 }
 
+/** Padrão: os últimos seis meses, contando o mês atual. */
+function ultimosSeisMeses(): Periodo {
+  let de = mesAtual()
+  for (let i = 0; i < 5; i++) de = mesAnterior(de)
+  return { de, ate: null }
+}
+
 export function DashboardPage() {
-  const [periodo, setPeriodo] = useState<Periodo>({ de: null, ate: null })
+  const [periodo, setPeriodo] = useState<Periodo>(ultimosSeisMeses)
   const { data } = useDashboard(periodo)
   return (
     <Page
