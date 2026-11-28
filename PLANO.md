@@ -15,7 +15,7 @@ Aplicativo desktop offline para controle financeiro pessoal, organizado em três
 - **Meta da reserva de emergência** = multiplicador configurável (padrão 6) × Σ de todas as contas fixas.
 - **Evolução do saldo bancário** = saldo total do mês mais recente − saldo total do mês anterior.
 - **Quanto sobra** = Σ receitas fixas − Σ aportes nas caixinhas.
-- **Caixinha "Fatura cartão"** (calculada) = Σ contas fixas da categoria *Assinatura* + maior gasto mensal com transporte + valor de "Diversão".
+- **Caixinha "Fatura cartão"** (calculada) = Σ contas fixas da categoria *Assinatura* + maior gasto mensal com transporte.
 - **Caixinha "Contas à vista"** (calculada) = Σ contas fixas da categoria *À vista* vinculadas a essa caixinha.
 - Totais são sempre calculados pelo app, nunca digitados.
 
@@ -74,7 +74,7 @@ caixinha         (id, banco_id, nome, percentual_cdi, observacoes,
                   tipo_valor TEXT,                -- 'fixo' | 'calculado'
                   regra_calculo TEXT NULL,        -- 'fatura_cartao' | 'contas_a_vista'
                   valor_fixo NULL)
-config           (chave PK, valor JSON)           -- diversao, multiplicadorReserva (6), notas
+config           (chave PK, valor JSON)           -- multiplicadorReserva (6)
 saldo_bancario   (id, banco_id, mes, saldo)       -- UNIQUE(banco_id, mes)
 ```
 Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual**, sem histórico por mês: o usuário atualiza os valores manualmente quando mudarem.
@@ -101,10 +101,9 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
 - CRUD de receitas fixas. **Todas as receitas cadastradas entram no total.**
 - Transporte: grade mês × aplicativo com total automático.
 - Caixinhas: CRUD (banco, nome, %CDI, observações) com valor **fixo** ou **calculado**:
-  - **Fatura cartão** = Σ contas fixas categoria *Assinatura* + **maior** gasto mensal com transporte + Diversão (regra isolada numa função em `services/` para ser fácil trocar).
+  - **Fatura cartão** = Σ contas fixas categoria *Assinatura* + **maior** gasto mensal com transporte (regra isolada numa função em `services/` para ser fácil trocar).
   - **Contas à vista** = Σ contas fixas *À vista* vinculadas a essa caixinha.
-- Campo "Diversão" e cálculo **"Quanto sobra?"** (receitas − Σ aportes), em destaque e vermelho se negativo.
-- Notas livres (texto/markdown).
+- Cálculo **"Quanto sobra?"** (receitas − Σ aportes), em destaque e vermelho se negativo.
 - O orçamento guarda **só o estado atual**, sem histórico por mês: quando um valor muda, o usuário edita o registro e todos os cálculos passam a usar o valor novo.
 
 ### 4.3 Contas bancárias
@@ -118,7 +117,7 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
 - Backup e restauração manuais do arquivo `.db` (sem backup automático).
 
 ### 4.5 Configurações
-- Multiplicador da reserva (6) e valor de diversão.
+- Multiplicador da reserva (6).
 - Interface somente com **tema claro** (sem tema escuro nem alternância de tema).
 
 ---

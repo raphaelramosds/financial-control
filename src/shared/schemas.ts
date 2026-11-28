@@ -64,9 +64,7 @@ export const saldoInput = z.object({
 })
 
 export const configInput = z.object({
-  diversao: centsPositivo,
-  multiplicadorReserva: z.number().int().min(1).max(60),
-  notas: z.string().max(20000)
+  multiplicadorReserva: z.number().int().min(1).max(60)
 })
 
 export type BancoInput = z.input<typeof bancoInput>

@@ -77,9 +77,7 @@ function crud<Row, S extends z.ZodType>(
 }
 
 export const CONFIG_PADRAO: Config = {
-  diversao: 0,
-  multiplicadorReserva: 6,
-  notas: ''
+  multiplicadorReserva: 6
 }
 
 export function criarRepositorios(db: Db) {

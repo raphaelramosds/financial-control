@@ -65,9 +65,7 @@ export interface SaldoBancario {
 }
 
 export interface Config {
-  diversao: Cents
   multiplicadorReserva: number
-  notas: string
 }
 
 export interface CaixinhaComValor extends Caixinha {

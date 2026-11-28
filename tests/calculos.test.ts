@@ -92,8 +92,7 @@ const caixinhas: Caixinha[] = [
   caixinha(7, 1, 'Dívidas cartão', { valorFixo: 27799 })
 ]
 
-const DIVERSAO = 12119
-const ctx = { contas, categorias, transporte, diversao: DIVERSAO }
+const ctx = { contas, categorias, transporte }
 
 // ---- Testes ---------------------------------------------------------------
 describe('orçamento', () => {
@@ -114,8 +113,8 @@ describe('orçamento', () => {
     expect(maiorGastoTransporte([])).toBe(0)
   })
 
-  it('fatura cartão = assinaturas + maior transporte + diversão', () => {
-    expect(valorFaturaCartao(ctx)).toBe(18929 + 44153 + DIVERSAO)
+  it('fatura cartão = assinaturas + maior transporte', () => {
+    expect(valorFaturaCartao(ctx)).toBe(18929 + 44153)
   })
 
   it('contas à vista = contas À vista vinculadas à caixinha', () => {
@@ -129,10 +128,10 @@ describe('orçamento', () => {
 
   it('resumo completo', () => {
     const r = resumoOrcamento({ ...ctx, receitas, caixinhas, bancos, multiplicadorReserva: 6 })
-    expect(r.caixinhas.map((c) => c.valor)).toEqual([75201, 0, 0, 100000, 99700, 20000, 27799])
+    expect(r.caixinhas.map((c) => c.valor)).toEqual([63082, 0, 0, 100000, 99700, 20000, 27799])
     expect(r.caixinhas[0].bancoNome).toBe('Mercado Pago')
-    expect(r.totalAportes).toBe(322700)
-    expect(r.quantoSobra).toBe(63000)
+    expect(r.totalAportes).toBe(310581)
+    expect(r.quantoSobra).toBe(385700 - 310581)
     expect(r.salarioLiquido).toBe(204071)
   })
 })

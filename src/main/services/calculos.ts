@@ -63,7 +63,6 @@ export interface ContextoCaixinha {
   contas: ContaFixa[]
   categorias: Categoria[]
   transporte: TransporteMes[]
-  diversao: Cents
 }
 
 function contasDoTipo(ctx: ContextoCaixinha, tipo: Categoria['tipo']): ContaFixa[] {
@@ -71,12 +70,9 @@ function contasDoTipo(ctx: ContextoCaixinha, tipo: Categoria['tipo']): ContaFixa
   return ctx.contas.filter((c) => ids.has(c.categoriaId))
 }
 
-/**
- * Caixinha "Fatura cartão" = Σ contas fixas da categoria Assinatura
- * + maior gasto mensal com transporte + valor de Diversão.
- */
+/** Caixinha "Fatura cartão" = Σ contas fixas da categoria Assinatura + maior gasto mensal com transporte. */
 export function valorFaturaCartao(ctx: ContextoCaixinha): Cents {
-  return totalContasFixas(contasDoTipo(ctx, 'assinatura')) + maiorGastoTransporte(ctx.transporte) + ctx.diversao
+  return totalContasFixas(contasDoTipo(ctx, 'assinatura')) + maiorGastoTransporte(ctx.transporte)
 }
 
 /** Caixinha "Contas à vista" = Σ contas fixas À vista vinculadas a essa caixinha. */

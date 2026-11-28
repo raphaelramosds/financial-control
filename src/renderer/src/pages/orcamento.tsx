@@ -8,7 +8,7 @@ import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { StatCard } from '@renderer/components/dashboard-view'
 import { CaixinhaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
-import { BotaoExcluir, Button, Card, CardHeader, EmptyState, Field, Input, linhaClicavel, Table, Td, Textarea, Th } from '@renderer/components/ui'
+import { BotaoExcluir, Button, Card, CardHeader, EmptyState, Input, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import {
@@ -17,7 +17,6 @@ import {
   useBancos,
   useCaixinhas,
   useCategorias,
-  useConfig,
   useContasFixas,
   useReceitasFixas,
   useResumoOrcamento,
@@ -367,46 +366,6 @@ function CaixinhasCard() {
   )
 }
 
-// ---- Diversão e notas -----------------------------------------------------------
-function DiversaoNotasCard() {
-  const { data: config } = useConfig()
-  const [diversao, setDiversao] = useState<Cents | null>(null)
-  const [notas, setNotas] = useState('')
-  useEffect(() => {
-    if (config) {
-      setDiversao(config.diversao)
-      setNotas(config.notas)
-    }
-  }, [config])
-  const salvar = useAcao(async () => {
-    if (!config) return
-    await api.config.set({ ...config, diversao: diversao ?? 0, notas })
-  }, 'Salvo.')
-  const alterado = config && (diversao !== config.diversao || notas !== config.notas)
-
-  return (
-    <Card>
-      <CardHeader
-        title="Diversão e notas"
-        actions={
-          <Button size="sm" disabled={!alterado || salvar.isPending} onClick={() => salvar.mutate([])}>
-            Salvar
-          </Button>
-        }
-      />
-      <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-3">
-        <Field label="Diversão (mensal)">
-          <MoneyInput value={diversao} onChange={setDiversao} />
-          <span className="text-xs text-muted">Entra na caixinha Fatura cartão.</span>
-        </Field>
-        <Field label="Notas" className="md:col-span-2">
-          <Textarea rows={5} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Anotações livres sobre o orçamento" />
-        </Field>
-      </div>
-    </Card>
-  )
-}
-
 export function OrcamentoPage() {
   const { data: r } = useResumoOrcamento()
   return (
@@ -432,7 +391,6 @@ export function OrcamentoPage() {
           </div>
           <CaixinhasCard />
           <TransporteCard />
-          <DiversaoNotasCard />
         </div>
       )}
     </Page>

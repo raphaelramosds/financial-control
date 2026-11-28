@@ -53,8 +53,8 @@ describe('repositórios (SQLite em memória)', () => {
 
   it('config com valores padrão e persistência', () => {
     expect(repos.config.get().multiplicadorReserva).toBe(6)
-    repos.config.set({ ...repos.config.get(), diversao: 12119 })
-    expect(repos.config.get().diversao).toBe(12119)
+    repos.config.set({ multiplicadorReserva: 12 })
+    expect(repos.config.get().multiplicadorReserva).toBe(12)
   })
 
   it('resumo integra repositórios e cálculos', () => {
@@ -63,12 +63,11 @@ describe('repositórios (SQLite em memória)', () => {
     repos.contasFixas.create({ descricao: 'Streaming', categoriaId: ass.id, valor: 5000 })
     repos.receitasFixas.create({ descricao: 'Salário', valor: 300000 })
     repos.transporte.upsert({ mes: '2026-10', app: 'Uber', valor: 1000 })
-    repos.config.set({ ...repos.config.get(), diversao: 2000 })
     repos.caixinhas.create({ bancoId: b.id, nome: 'Fatura', tipoValor: 'calculado', regraCalculo: 'fatura_cartao' })
     const r = criarResumo(repos).orcamento()
-    expect(r.caixinhas[0].valor).toBe(8000)
+    expect(r.caixinhas[0].valor).toBe(6000)
     expect(r.salarioLiquido).toBe(295000)
-    expect(r.quantoSobra).toBe(292000)
+    expect(r.quantoSobra).toBe(294000)
     expect(r.metaReserva).toBe(30000)
   })
 })

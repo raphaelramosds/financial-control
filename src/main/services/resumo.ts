@@ -12,7 +12,6 @@ export function criarResumo(repos: Repositorios) {
       transporte: repos.transporte.list(),
       caixinhas: repos.caixinhas.list(),
       bancos: repos.bancos.list(),
-      diversao: config.diversao,
       multiplicadorReserva: config.multiplicadorReserva
     })
   }
