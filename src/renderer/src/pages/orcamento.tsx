@@ -1,11 +1,12 @@
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import type { Mes } from '@shared/month'
 import type { EconomiaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
 import type { Economia, ContaFixa, ReceitaFixa } from '@shared/types'
 import { CalendarioAnual } from '@renderer/components/calendario-anual'
-import { DESTINO_LABEL, StatCard } from '@renderer/components/dashboard-view'
+import { DESTINO_LABEL, StatCard, type SecaoOrcamento } from '@renderer/components/dashboard-view'
 import { EconomiaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { TransporteMesDialog } from '@renderer/components/mes-dialogs'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
@@ -182,7 +183,7 @@ function TransporteCard() {
   const totalDoMes = (mes: Mes) => registros.filter((r) => r.mes === mes).reduce((s, r) => s + r.valor, 0)
 
   return (
-    <Card>
+    <Card id="transporte" className="scroll-mt-5">
       <CardHeader title="Transporte por aplicativo" description="Clique num mês para lançar ou editar; o maior mês entra na economia Fatura cartão" />
       <CalendarioAnual
         meses={meses}
@@ -215,7 +216,7 @@ function EconomiasCard() {
     : { bancoId: bancos.find((b) => b.ativo)?.id ?? 0, destino: 'caixinha', nome: '', percentualCdi: 100, observacoes: '', tipoValor: 'fixo', regraCalculo: null, valorFixo: null }
 
   return (
-    <Card>
+    <Card id="economias" className="scroll-mt-5">
       <CardHeader
         title="Economias mensais"
         description="Quanto guardar por mês, numa caixinha ou na própria conta bancária"
@@ -288,6 +289,12 @@ function EconomiasCard() {
 
 export function OrcamentoPage() {
   const { data: r } = useResumoOrcamento()
+  // Vindo do ícone de configuração de um gráfico do dashboard: rola até a seção correspondente.
+  const secao = (useLocation().state as { secao?: SecaoOrcamento } | null)?.secao
+  const carregado = !!r
+  useEffect(() => {
+    if (carregado && secao) document.getElementById(secao)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [carregado, secao])
   return (
     <Page title="Orçamento mensal" description="Contas, receitas, transporte e economias mensais" actions={<BotaoPdf tipo="orcamento" />}>
       {!r ? (
@@ -305,7 +312,7 @@ export function OrcamentoPage() {
               tom={r.quantoSobra < 0 ? 'negativo' : 'positivo'}
             />
           </div>
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <div id="contas-receitas" className="grid scroll-mt-5 grid-cols-1 gap-5 xl:grid-cols-2">
             <ContasFixasCard />
             <ReceitasFixasCard />
           </div>

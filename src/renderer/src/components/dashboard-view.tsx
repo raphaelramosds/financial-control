@@ -1,18 +1,21 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Minus, Settings } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard, EconomiaComValor } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
 import { ChartEconomias, ChartContasReceitas, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
-import { Card, CardHeader, Dialog, EmptyState } from './ui'
+import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
 
 export function StatCard({
   titulo,
   valor,
   detalhe,
   tom,
-  preenchido
+  preenchido,
+  onClick,
+  rotuloClique
 }: {
   titulo: string
   valor: ReactNode
@@ -20,9 +23,34 @@ export function StatCard({
   tom?: 'positivo' | 'negativo'
   /** Cartão com fundo colorido (destaque do dashboard): verde, ou vermelho para valores negativos. */
   preenchido?: 'verde' | 'vermelho'
+  /** Torna o cartão clicável (ex.: abrir a tela com o detalhe). */
+  onClick?: () => void
+  rotuloClique?: string
 }) {
+  const clicavel = onClick
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        title: rotuloClique,
+        'aria-label': rotuloClique,
+        onClick,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onClick()
+          }
+        }
+      }
+    : {}
   return (
-    <Card className={cn('px-5 py-4', preenchido === 'verde' && 'border-transparent bg-[#1e8e3e] text-white', preenchido === 'vermelho' && 'border-transparent bg-[#d93025] text-white')}>
+    <Card
+      {...clicavel}
+      className={cn(
+        'px-5 py-4',
+        onClick && 'cursor-pointer transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+        preenchido === 'verde' && 'border-transparent bg-[#1e8e3e] text-white', preenchido === 'vermelho' && 'border-transparent bg-[#d93025] text-white'
+      )}
+    >
       <p className={cn('text-xs font-semibold uppercase tracking-wide', preenchido ? 'text-white/85' : 'text-muted')}>{titulo}</p>
       <p className={cn('mt-1 text-2xl font-semibold tabular', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
       {detalhe && <div className={cn('mt-1 text-xs', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
@@ -39,6 +67,26 @@ export function Evolucao({ valor, semCor }: { valor: Cents | null; semCor?: bool
       {valor > 0 ? '+' : ''}
       {formatBRL(valor)}
     </span>
+  )
+}
+
+/** Seção da tela de Orçamento mensal (em Cadastros) que um gráfico do dashboard resume. */
+export type SecaoOrcamento = 'economias' | 'contas-receitas' | 'transporte'
+
+/** Ícone discreto que abre a seção de cadastro correspondente a um gráfico. */
+function LinkConfigurar({ secao, rotulo }: { secao: SecaoOrcamento; rotulo: string }) {
+  const navegar = useNavigate()
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="h-7 w-7 text-muted hover:text-foreground"
+      aria-label={rotulo}
+      title={rotulo}
+      onClick={() => navegar('/orcamento', { state: { secao } })}
+    >
+      <Settings className="h-4 w-4" />
+    </Button>
   )
 }
 
@@ -129,6 +177,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
   const [detalhe, setDetalhe] = useState<TipoLancamento | null>(null)
   const [economiaAberta, setEconomiaAberta] = useState<EconomiaComValor | null>(null)
   const temCalculada = o.economias.some((e) => e.composicao !== null)
+  const navegar = useNavigate()
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 print:grid-cols-3">
@@ -143,6 +192,8 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           titulo="Evolução saldo bancário"
           valor={<Evolucao valor={s.evolucao} semCor={s.evolucao !== null} />}
           preenchido={s.evolucao === null ? undefined : s.evolucao < 0 ? 'vermelho' : 'verde'}
+          onClick={animar ? () => navegar('/contas-bancarias') : undefined}
+          rotuloClique="Abrir Contas bancárias"
           detalhe={
             s.mesAtual && s.mesAnterior
               ? `${mesLabel(s.mesAnterior)} → ${mesLabel(s.mesAtual)}${pct !== null ? ` (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%)` : ''}`
@@ -155,6 +206,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
         <CardHeader
           title="Quanto devo guardar por mês?"
           description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}${animar && temCalculada ? ' · Clique numa economia calculada para ver o que ela soma' : ''}`}
+          actions={animar && <LinkConfigurar secao="economias" rotulo="Configurar economias" />}
         />
         <div className="p-4">
           <ChartEconomias
@@ -175,13 +227,20 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 print:grid-cols-3">
         <Card className="break-inside-avoid">
-          <CardHeader title="Contas e receitas fixas no mês" description={animar ? 'Clique numa barra para ver os lançamentos' : undefined} />
+          <CardHeader
+            title="Contas e receitas fixas no mês"
+            description={animar ? 'Clique numa barra para ver os lançamentos' : undefined}
+            actions={animar && <LinkConfigurar secao="contas-receitas" rotulo="Configurar contas e receitas fixas" />}
+          />
           <div className="p-4">
             <ChartContasReceitas contas={o.totalContasFixas} receitas={o.totalReceitasFixas} animar={animar} onSelecionar={animar ? setDetalhe : undefined} />
           </div>
         </Card>
         <Card className="lg:col-span-2 print:col-span-2 break-inside-avoid">
-          <CardHeader title="Gastos com aplicativos de transporte" />
+          <CardHeader
+            title="Gastos com aplicativos de transporte"
+            actions={animar && <LinkConfigurar secao="transporte" rotulo="Configurar gastos com transporte" />}
+          />
           <div className="p-4">
             <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />
           </div>
