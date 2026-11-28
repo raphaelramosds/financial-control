@@ -64,7 +64,10 @@
       "out/**/*",
       "resources/**/*",
       "!resources/demo.db",
-      "package.json"
+      "package.json",
+      "!node_modules/better-sqlite3/deps/**",
+      "!node_modules/better-sqlite3/src/**",
+      "!node_modules/better-sqlite3/prebuilds/!(win32-x64.node)"
     ],
     "asarUnpack": [
       "node_modules/better-sqlite3/**/*"
