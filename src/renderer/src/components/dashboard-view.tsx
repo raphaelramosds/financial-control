@@ -1,11 +1,11 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
-import { ChartCaixinhas, ChartContasReceitas, ChartEvolucaoSaldo, ChartRosca, ChartTransporte, VERDES, VERMELHOS } from './charts'
-import { Card, CardHeader } from './ui'
+import { ChartCaixinhas, ChartContasReceitas, ChartEvolucaoSaldo, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
+import { Card, CardHeader, Dialog, EmptyState } from './ui'
 
 export function StatCard({
   titulo,
@@ -57,10 +57,50 @@ export function Evolucao({ valor, semCor }: { valor: Cents | null; semCor?: bool
   )
 }
 
+/** Porcentagem arredondada; valores pequenos (mas não zero) aparecem como "<1%". */
+function porcentagem(valor: Cents, total: Cents): string {
+  if (!total) return '—'
+  const p = (valor / total) * 100
+  return p > 0 && p < 1 ? '<1%' : `${Math.round(p)}%`
+}
+
+/** Lista dos lançamentos de contas ou receitas fixas, do maior para o menor valor. */
+function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null; d: Dashboard; onFechar: () => void }) {
+  const itens = (tipo === 'contas' ? d.contasFixas : tipo === 'receitas' ? d.receitasFixas : [])
+    .map((x) => ({ id: x.id, nome: x.descricao, valor: x.valor }))
+    .sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome))
+  const total = itens.reduce((s, x) => s + x.valor, 0)
+  const cor = tipo === 'contas' ? VERMELHO : VERDE
+  return (
+    <Dialog open={tipo !== null} onOpenChange={(o) => !o && onFechar()} title={tipo === 'contas' ? 'Contas fixas' : 'Receitas fixas'}>
+      {itens.length === 0 ? (
+        <EmptyState>Nenhum lançamento cadastrado.</EmptyState>
+      ) : (
+        <ul className="divide-y divide-border text-sm">
+          {itens.map((x) => (
+            <li key={x.id} className="flex items-center gap-3 py-2">
+              <span className="min-w-0 flex-1 truncate">{x.nome}</span>
+              <span className="tabular">{formatBRL(x.valor)}</span>
+              <span className="w-12 text-right text-xs tabular text-muted">{porcentagem(x.valor, total)}</span>
+            </li>
+          ))}
+          <li className="flex items-center gap-3 py-2 font-semibold">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: cor }} aria-hidden />
+            <span className="flex-1">Total</span>
+            <span className="tabular">{formatBRL(total)}</span>
+            <span className="w-12" />
+          </li>
+        </ul>
+      )}
+    </Dialog>
+  )
+}
+
 /** Conteúdo do dashboard; usado na tela e no relatório PDF (com animações desligadas). */
 export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boolean }) {
   const { orcamento: o, saldos: s } = d
   const pct = s.evolucao !== null && s.totalAnterior ? (s.evolucao / Math.abs(s.totalAnterior)) * 100 : null
+  const [detalhe, setDetalhe] = useState<TipoLancamento | null>(null)
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 print:grid-cols-3">
@@ -109,30 +149,15 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 print:grid-cols-3">
         <Card className="break-inside-avoid">
-          <CardHeader title="Contas e receitas fixas no mês" />
+          <CardHeader title="Contas e receitas fixas no mês" description={animar ? 'Clique numa barra para ver os lançamentos' : undefined} />
           <div className="p-4">
-            <ChartContasReceitas contas={o.totalContasFixas} receitas={o.totalReceitasFixas} animar={animar} />
+            <ChartContasReceitas contas={o.totalContasFixas} receitas={o.totalReceitasFixas} animar={animar} onSelecionar={animar ? setDetalhe : undefined} />
           </div>
         </Card>
         <Card className="lg:col-span-2 print:col-span-2 break-inside-avoid">
           <CardHeader title="Evolução do saldo total" />
           <div className="p-4">
             <ChartEvolucaoSaldo historico={s.historico} animar={animar} />
-          </div>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 print:grid-cols-2">
-        <Card className="break-inside-avoid">
-          <CardHeader title="Detalhamento das receitas fixas" />
-          <div className="p-4">
-            <ChartRosca itens={d.receitasFixas.map((r) => ({ nome: r.descricao, valor: r.valor }))} paleta={VERDES} animar={animar} altura={180} />
-          </div>
-        </Card>
-        <Card className="break-inside-avoid">
-          <CardHeader title="Detalhamento das contas fixas" />
-          <div className="p-4">
-            <ChartRosca itens={d.contasFixas.map((c) => ({ nome: c.descricao, valor: c.valor }))} paleta={VERMELHOS} animar={animar} altura={180} />
           </div>
         </Card>
       </div>
@@ -146,6 +171,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           />
         </div>
       </Card>
+      <LancamentosDialog tipo={detalhe} d={d} onFechar={() => setDetalhe(null)} />
     </div>
   )
 }

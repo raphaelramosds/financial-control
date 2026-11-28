@@ -3,11 +3,11 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
+  LabelList,
   Legend,
   Line,
   LineChart,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -23,11 +23,8 @@ import { EmptyState } from './ui'
  * Os tons alternam escuro/claro para fatias vizinhas se distinguirem; as legendas sempre trazem
  * nome e valor, então a identificação nunca depende só da cor.
  */
-export const VERDES = ['#1e8e3e', '#81c995', '#137333', '#a8dab5', '#34a853', '#0d652d', '#ceead6']
-export const VERMELHOS = ['#d93025', '#f6aea9', '#8c1007', '#f28b82', '#b3261e', '#fad2cf', '#5c0b05']
-const VERDE = VERDES[0]
-const VERMELHO = VERMELHOS[0]
-const OUTROS = '#94a3b8'
+export const VERDE = '#1e8e3e'
+export const VERMELHO = '#d93025'
 
 /** Cor fixa de cada aplicativo de transporte (a cor acompanha o app, não a posição na legenda). */
 const CORES_APPS: Record<string, string> = { uber: '#3c4043', '99': '#fbbc04' }
@@ -44,9 +41,20 @@ export function corDoApp(app: string): string {
 const TEXTO = '#334155'
 const TEXTO_MUDO = '#64748b'
 const GRADE = '#e2e8f0'
-const MAX_FATIAS = 7
 
 const reais = (c: number) => formatBRL(c)
+
+/**
+ * Rótulo de valor acima de cada coluna. Fica numa linha invisível (e não na barra) porque o
+ * Recharts não desenha rótulos de barras com altura zero; a linha tem um ponto em todos os meses.
+ */
+function rotulosAcima(dataKey: string) {
+  return (
+    <Line dataKey={dataKey} stroke="none" dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false}>
+      <LabelList dataKey={dataKey} position="top" offset={8} formatter={(v: unknown) => reais(Number(v))} fill={TEXTO} fontSize={11} />
+    </Line>
+  )
+}
 const reaisCurto = (c: number) => {
   const v = c / 100
   return Math.abs(v) >= 1000 ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : `R$ ${v.toFixed(0)}`
@@ -67,16 +75,49 @@ interface ChartProps {
   altura?: number
 }
 
+/** Caixa do gráfico de transporte: mês em negrito, valor de cada app e o total do mês. */
+function TooltipTransporte({
+  active,
+  label,
+  payload
+}: {
+  active?: boolean
+  label?: unknown
+  payload?: readonly { name?: unknown; value?: unknown; color?: string; dataKey?: unknown }[]
+}) {
+  if (!active || !payload?.length) return null
+  // ignora a linha invisível dos rótulos (dataKey 'total'); o total é somado a partir dos apps
+  const itens = payload.filter((p) => typeof p.value === 'number' && p.dataKey !== 'total')
+  const total = itens.reduce((s, p) => s + Number(p.value), 0)
+  return (
+    <div className="rounded-md border bg-white px-3 py-2 text-xs shadow-md" style={{ borderColor: GRADE, color: TEXTO }}>
+      <p className="mb-1 font-bold">{String(label)}</p>
+      {itens.map((p) => (
+        <p key={String(p.name)} className="flex items-center gap-2 py-0.5">
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: p.color }} />
+          <span>{String(p.name)}</span>
+          <span className="ml-auto pl-4 tabular">{reais(Number(p.value))}</span>
+        </p>
+      ))}
+      <p className="mt-1 flex justify-between border-t pt-1 font-semibold" style={{ borderColor: GRADE }}>
+        <span>Total</span>
+        <span className="pl-4 tabular">{reais(total)}</span>
+      </p>
+    </div>
+  )
+}
+
 export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: ChartProps & Pick<Dashboard, 'apps'> & { dados: Dashboard['transportePorMes'] }) {
   if (dados.length === 0) return <EmptyState>Nenhum gasto com transporte lançado.</EmptyState>
-  const linhas = dados.map((m) => ({ mes: mesLabel(m.mes), ...m.porApp }))
+  // apps sem lançamento no mês entram com 0, para a pilha (e o rótulo do total no topo) existir em todos os meses
+  const linhas = dados.map((m) => ({ mes: mesLabel(m.mes), total: m.total, ...Object.fromEntries(apps.map((a) => [a, m.porApp[a] ?? 0])) }))
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={linhas} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+      <ComposedChart data={linhas} margin={{ top: 22, right: 8, left: 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRADE} />
         <XAxis dataKey="mes" {...eixo} />
         <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
-        <Tooltip {...tooltip} />
+        <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipTransporte active={p.active} label={p.label} payload={p.payload} />} />
         {apps.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: TEXTO }}>{v}</span>} />}
         {apps.map((app, i) => (
           <Bar
@@ -91,79 +132,48 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
             maxBarSize={40}
           />
         ))}
-      </BarChart>
+        {rotulosAcima('total')}
+      </ComposedChart>
     </ResponsiveContainer>
   )
 }
 
-export function ChartContasReceitas({ contas, receitas, animar = true, altura = 220 }: ChartProps & { contas: Cents; receitas: Cents }) {
-  const dados = [
-    { nome: 'Contas fixas', valor: contas, cor: VERMELHO },
-    { nome: 'Receitas fixas', valor: receitas, cor: VERDE }
+export type TipoLancamento = 'contas' | 'receitas'
+
+export function ChartContasReceitas({
+  contas,
+  receitas,
+  onSelecionar,
+  animar = true,
+  altura = 220
+}: ChartProps & { contas: Cents; receitas: Cents; onSelecionar?: (tipo: TipoLancamento) => void }) {
+  const dados: { nome: string; valor: Cents; cor: string; tipo: TipoLancamento }[] = [
+    { nome: 'Contas fixas', valor: contas, cor: VERMELHO, tipo: 'contas' },
+    { nome: 'Receitas fixas', valor: receitas, cor: VERDE, tipo: 'receitas' }
   ]
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={dados} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+      <ComposedChart data={dados} margin={{ top: 22, right: 8, left: 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRADE} />
         <XAxis dataKey="nome" {...eixo} />
         <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
         <Tooltip {...tooltip} />
-        <Bar dataKey="valor" name="Valor" radius={[4, 4, 0, 0]} maxBarSize={72} isAnimationActive={animar}>
+        <Bar
+          dataKey="valor"
+          name="Valor"
+          radius={[4, 4, 0, 0]}
+          maxBarSize={72}
+          isAnimationActive={animar}
+          cursor={onSelecionar ? 'pointer' : undefined}
+          onClick={(_, i) => onSelecionar?.(dados[i].tipo)}
+        >
           {dados.map((d) => (
             <Cell key={d.nome} fill={d.cor} />
           ))}
         </Bar>
-      </BarChart>
+        {rotulosAcima('valor')}
+      </ComposedChart>
     </ResponsiveContainer>
-  )
-}
-
-/** Rosca com no máximo 7 fatias; o restante é agrupado em "Outros". */
-export function ChartRosca({ itens, paleta, animar = true, altura = 240 }: ChartProps & { itens: { nome: string; valor: Cents }[]; paleta: string[] }) {
-  const positivos = itens.filter((i) => i.valor > 0).sort((a, b) => b.valor - a.valor)
-  if (positivos.length === 0) return <EmptyState>Nada cadastrado ainda.</EmptyState>
-  const principais = positivos.slice(0, positivos.length > MAX_FATIAS ? MAX_FATIAS - 1 : MAX_FATIAS)
-  const resto = positivos.slice(principais.length)
-  const dados = [
-    ...principais.map((p, i) => ({ ...p, cor: paleta[i % paleta.length] })),
-    ...(resto.length ? [{ nome: `Outros (${resto.length})`, valor: resto.reduce((a, b) => a + b.valor, 0), cor: OUTROS }] : [])
-  ]
-  const total = dados.reduce((a, b) => a + b.valor, 0)
-  return (
-    <div className="flex items-center gap-4">
-      <div className="shrink-0" style={{ width: altura, height: altura }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={dados}
-              dataKey="valor"
-              nameKey="nome"
-              innerRadius="58%"
-              outerRadius="92%"
-              paddingAngle={1}
-              stroke="#ffffff"
-              strokeWidth={2}
-              isAnimationActive={animar}
-            >
-              {dados.map((d) => (
-                <Cell key={d.nome} fill={d.cor} />
-              ))}
-            </Pie>
-            <Tooltip formatter={(v) => reais(Number(v))} contentStyle={tooltip.contentStyle} itemStyle={tooltip.itemStyle} labelStyle={tooltip.labelStyle} />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-sm">
-        {dados.map((d) => (
-          <li key={d.nome} className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: d.cor }} />
-            <span className="truncate text-slate-700">{d.nome}</span>
-            <span className="ml-auto tabular text-slate-900">{reais(d.valor)}</span>
-            <span className="w-10 text-right tabular text-xs text-muted">{Math.round((d.valor / total) * 100)}%</span>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
 
