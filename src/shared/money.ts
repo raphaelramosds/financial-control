@@ -12,6 +12,28 @@ export function centsToInput(cents: Cents): string {
   return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
+/** Limite de dígitos da máscara (até R$ 99.999.999.999,99). */
+const MAX_DIGITOS = 13
+
+/**
+ * Máscara de moeda: interpreta o texto do campo como dígitos que entram pela direita
+ * ("1" -> 0,01; "1234" -> 12,34). Com `allowNegative`, cada "-" digitado inverte o sinal.
+ * Retorna null quando não há dígitos (campo vazio).
+ */
+export function mascaraMoeda(texto: string, allowNegative = false): Cents | null {
+  const digitos = texto.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(-MAX_DIGITOS)
+  if (digitos === '') return null
+  const negativo = allowNegative && (texto.match(/-/g)?.length ?? 0) % 2 === 1
+  const cents = Number(digitos)
+  return negativo && cents !== 0 ? -cents : cents
+}
+
+/** Texto exibido no campo com máscara: 123456 -> "1.234,56"; -320 -> "-3,20". */
+export function formatarMascara(cents: Cents | null): string {
+  if (cents === null) return ''
+  return (cents < 0 ? '-' : '') + centsToInput(Math.abs(cents))
+}
+
 /**
  * Converte texto digitado para centavos. Aceita "1.234,56", "1234,56", "1234.56", "R$ 10".
  * Retorna null quando não é um número válido.
