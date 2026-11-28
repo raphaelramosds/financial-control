@@ -1,9 +1,10 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
-import { mesAtual, mesLabel, proximoMes } from '@shared/month'
+import { mesLabel } from '@shared/month'
 import type { CaixinhaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
 import type { Caixinha, ContaFixa, ReceitaFixa } from '@shared/types'
+import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { StatCard } from '@renderer/components/dashboard-view'
 import { CaixinhaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
@@ -212,15 +213,11 @@ function TransporteCard() {
   const upsert = useAcao((mes: string, app: string, valor: Cents) => api.transporte.upsert({ mes, app, valor }))
   const removerMes = useAcao((mes: string) => api.transporte.removeMes(mes), 'Mês removido.')
 
-  const apps = [...new Set([...registros.map((r) => r.app), ...appsExtras])]
-  if (apps.length === 0) apps.push('Uber', '99')
+  // Uber e 99 aparecem sempre; outros apps entram ao serem adicionados ou ao terem lançamentos.
+  const apps = [...new Set(['Uber', '99', ...registros.map((r) => r.app), ...appsExtras])]
   const meses = [...new Set([...registros.map((r) => r.mes), ...mesesExtras])].sort()
   const valor = (mes: string, app: string) => registros.find((r) => r.mes === mes && r.app === app)?.valor ?? 0
 
-  const adicionarMes = () => {
-    const proximo = meses.length ? proximoMes(meses[meses.length - 1]) : mesAtual()
-    setMesesExtras((m) => [...m, proximo])
-  }
   const adicionarApp = () => {
     const nome = novoApp.trim()
     if (nome && !apps.includes(nome)) setAppsExtras((a) => [...a, nome])
@@ -238,14 +235,12 @@ function TransporteCard() {
             <Button size="sm" variant="outline" onClick={adicionarApp} disabled={!novoApp.trim()}>
               Adicionar app
             </Button>
-            <Button size="sm" onClick={adicionarMes}>
-              <Plus className="h-4 w-4" /> Mês
-            </Button>
+            <AdicionarMes meses={meses} onAdicionar={(m) => setMesesExtras((x) => [...x, m])} />
           </>
         }
       />
       {meses.length === 0 ? (
-        <EmptyState>Nenhum mês lançado. Clique em "+ Mês".</EmptyState>
+        <EmptyState>Nenhum mês lançado. Escolha um mês e clique em "Adicionar mês".</EmptyState>
       ) : (
         <Table>
           <thead>

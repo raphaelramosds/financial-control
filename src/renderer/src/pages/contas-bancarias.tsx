@@ -1,9 +1,10 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
-import { mesAtual, mesLabel, proximoMes } from '@shared/month'
+import { mesLabel } from '@shared/month'
 import type { BancoInput } from '@shared/schemas'
 import type { Banco } from '@shared/types'
+import { AdicionarMes } from '@renderer/components/adicionar-mes'
 import { Evolucao, StatCard } from '@renderer/components/dashboard-view'
 import { BancoDialog } from '@renderer/components/forms'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
@@ -93,26 +94,19 @@ function GradeSaldos() {
   const valor = (bancoId: number, mes: string) => saldos.find((s) => s.bancoId === bancoId && s.mes === mes)?.saldo ?? null
   const total = (mes: string) => saldos.filter((s) => s.mes === mes).reduce((a, s) => a + s.saldo, 0)
 
-  const adicionarMes = () => {
-    const proximo = meses.length ? proximoMes(meses[meses.length - 1]) : mesAtual()
-    setMesesExtras((m) => [...m, proximo])
-  }
-
   return (
     <Card>
       <CardHeader
         title="Saldo de fechamento por mês"
         description="Saldo de cada banco no último dia do mês"
         actions={
-          <Button size="sm" onClick={adicionarMes} disabled={linhas.length === 0}>
-            <Plus className="h-4 w-4" /> Mês
-          </Button>
+          <AdicionarMes meses={meses} onAdicionar={(m) => setMesesExtras((x) => [...x, m])} disabled={linhas.length === 0} />
         }
       />
       {linhas.length === 0 ? (
         <EmptyState>Cadastre um banco para lançar saldos.</EmptyState>
       ) : meses.length === 0 ? (
-        <EmptyState>Nenhum mês lançado. Clique em "+ Mês".</EmptyState>
+        <EmptyState>Nenhum mês lançado. Escolha um mês e clique em "Adicionar mês".</EmptyState>
       ) : (
         <Table>
           <thead>
