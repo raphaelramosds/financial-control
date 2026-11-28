@@ -215,10 +215,14 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
           )}
         </div>
         {tipoValor === 'calculado' && (
-          <p className="rounded-md bg-slate-50 px-3 py-2 text-xs text-muted">
-            <strong>Fatura cartão</strong>: assinaturas + maior gasto mensal com transporte. <strong>Contas à vista</strong>: soma das contas fixas
-            "À vista" vinculadas a esta caixinha.
-          </p>
+          <div className="space-y-1 rounded-md bg-slate-50 px-3 py-2 text-xs text-muted">
+            <p>
+              <strong>Fatura cartão</strong>: assinaturas + maior gasto mensal com transporte.
+            </p>
+            <p>
+              <strong>Contas à vista</strong>: soma das contas fixas "À vista" vinculadas a esta caixinha.
+            </p>
+          </div>
         )}
         <Field label="% do CDI" error={errors.percentualCdi?.message}>
           <Controller
