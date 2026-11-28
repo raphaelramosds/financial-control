@@ -18,29 +18,14 @@ export function StatCard({
   valor: ReactNode
   detalhe?: ReactNode
   tom?: 'positivo' | 'negativo'
-  /**
-   * Cartão com fundo colorido (destaque do dashboard): verde ou vermelho com texto branco,
-   * ou laranja claro com texto escuro.
-   */
-  preenchido?: 'verde' | 'vermelho' | 'laranja'
+  /** Cartão com fundo colorido (destaque do dashboard): verde, ou vermelho para valores negativos. */
+  preenchido?: 'verde' | 'vermelho'
 }) {
-  const fundoEscuro = preenchido === 'verde' || preenchido === 'vermelho'
   return (
-    <Card
-      className={cn(
-        'px-5 py-4',
-        preenchido === 'verde' && 'border-transparent bg-[#1e8e3e] text-white',
-        preenchido === 'vermelho' && 'border-transparent bg-[#d93025] text-white',
-        preenchido === 'laranja' && 'border-[#f9cb9c] bg-[#fce5cd] text-[#5f2e02]'
-      )}
-    >
-      <p className={cn('text-xs font-semibold uppercase tracking-wide', fundoEscuro ? 'text-white/85' : preenchido === 'laranja' ? 'text-[#8a4a0b]' : 'text-muted')}>
-        {titulo}
-      </p>
+    <Card className={cn('px-5 py-4', preenchido === 'verde' && 'border-transparent bg-[#1e8e3e] text-white', preenchido === 'vermelho' && 'border-transparent bg-[#d93025] text-white')}>
+      <p className={cn('text-xs font-semibold uppercase tracking-wide', preenchido ? 'text-white/85' : 'text-muted')}>{titulo}</p>
       <p className={cn('mt-1 text-2xl font-semibold tabular', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
-      {detalhe && (
-        <div className={cn('mt-1 text-xs', fundoEscuro ? 'text-white/85' : preenchido === 'laranja' ? 'text-[#8a4a0b]' : 'text-muted')}>{detalhe}</div>
-      )}
+      {detalhe && <div className={cn('mt-1 text-xs', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
     </Card>
   )
 }
@@ -110,6 +95,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           tom={o.salarioLiquido < 0 ? 'negativo' : undefined}
           detalhe="Receitas fixas − contas fixas"
         />
+        <StatCard titulo="Meta reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe="Múltiplo das contas fixas" />
         <StatCard
           titulo="Evolução saldo bancário"
           valor={<Evolucao valor={s.evolucao} semCor={s.evolucao !== null} />}
@@ -120,7 +106,6 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
               : 'Precisa de pelo menos dois meses lançados'
           }
         />
-        <StatCard titulo="Meta reserva de emergência" valor={formatBRL(o.metaReserva)} preenchido="laranja" detalhe="Múltiplo das contas fixas" />
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 print:grid-cols-3">
