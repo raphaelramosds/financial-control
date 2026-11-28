@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { ZodError } from 'zod'
 import { CANAIS } from '@shared/canais'
 import type { Api, IpcResult } from '@shared/types'
@@ -59,6 +59,12 @@ function implementacao(ctx: Contexto): Implementacao {
     },
     relatorio: {
       exportarPdf: (janela, tipo, periodo) => exportarPdf(tipo, janela, periodo)
+    },
+    app: {
+      // Adiado para a resposta do IPC chegar ao renderer antes de as janelas fecharem.
+      sair: () => {
+        setImmediate(() => app.quit())
+      }
     }
   }
 }

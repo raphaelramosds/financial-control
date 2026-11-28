@@ -21,7 +21,8 @@ export const CANAIS = [
   'backup.criar',
   'backup.restaurar',
   'dados.apagarTudo',
-  'relatorio.exportarPdf'
+  'relatorio.exportarPdf',
+  'app.sair'
 ] as const
 
 export type Canal = (typeof CANAIS)[number]

@@ -179,4 +179,8 @@ export interface Api {
   relatorio: {
     exportarPdf(tipo: TipoRelatorio, periodo?: PeriodoInput): Promise<string | null>
   }
+  app: {
+    /** Fecha o aplicativo. */
+    sair(): Promise<void>
+  }
 }
