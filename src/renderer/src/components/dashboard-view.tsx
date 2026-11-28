@@ -107,7 +107,10 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
       <Card className="break-inside-avoid">
         <CardHeader title="Quanto devo guardar nas caixinhas por mês" description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}`} />
         <div className="p-4">
-          <ChartCaixinhas itens={o.caixinhas.map((c) => ({ nome: `${c.nome} (${c.bancoNome})`, valor: c.valor }))} animar={animar} />
+          <ChartCaixinhas
+            itens={o.caixinhas.map((c) => ({ nome: `${c.nome} (${c.bancoNome})`, valor: c.valor, observacoes: c.observacoes }))}
+            animar={animar}
+          />
         </div>
       </Card>
     </div>

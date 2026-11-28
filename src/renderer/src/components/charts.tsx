@@ -144,7 +144,30 @@ export function ChartRosca({ itens, animar = true, altura = 240 }: ChartProps & 
   )
 }
 
-export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: { nome: string; valor: Cents }[] }) {
+interface ItemCaixinha {
+  nome: string
+  valor: Cents
+  observacoes?: string
+}
+
+/** Caixa exibida ao passar o mouse numa barra de caixinha: nome, aporte mensal e observações. */
+function TooltipCaixinha({ active, payload }: { active?: boolean; payload?: readonly { payload?: unknown }[] }) {
+  const item = payload?.[0]?.payload as ItemCaixinha | undefined
+  if (!active || !item) return null
+  return (
+    <div className="max-w-xs rounded-md border bg-white px-3 py-2 text-xs shadow-md" style={{ borderColor: GRADE, color: TEXTO }}>
+      <p className="font-semibold">{item.nome}</p>
+      <p className="mt-0.5 tabular">Aporte mensal: {reais(item.valor)}</p>
+      {item.observacoes?.trim() && (
+        <p className="mt-1.5 whitespace-pre-line border-t pt-1.5" style={{ borderColor: GRADE, color: TEXTO_MUDO }}>
+          {item.observacoes}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: ItemCaixinha[] }) {
   if (itens.length === 0) return <EmptyState>Nenhuma caixinha cadastrada.</EmptyState>
   const altura = Math.max(160, itens.length * 36 + 24)
   return (
@@ -153,7 +176,7 @@ export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: {
         <CartesianGrid horizontal={false} stroke={GRADE} />
         <XAxis type="number" tickFormatter={reaisCurto} {...eixo} />
         <YAxis type="category" dataKey="nome" {...eixo} axisLine={false} width={150} />
-        <Tooltip {...tooltip} />
+        <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipCaixinha active={p.active} payload={p.payload} />} />
         <Bar
           dataKey="valor"
           name="Aporte mensal"
