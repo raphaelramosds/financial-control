@@ -122,10 +122,10 @@ export function ContasBancariasPage() {
             <StatCard titulo="Evolução" valor={<Evolucao valor={r.evolucao} />} />
           </div>
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-4">
+            <BancosCard />
             <div className="xl:col-span-3">
               <GradeSaldos />
             </div>
-            <BancosCard />
           </div>
         </div>
       )}
