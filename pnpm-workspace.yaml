@@ -1,0 +1,7 @@
+nodeLinker: hoisted
+
+allowBuilds:
+  better-sqlite3: true
+  electron: true
+  electron-winstaller: true
+  esbuild: true

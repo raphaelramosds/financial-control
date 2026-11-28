@@ -1,0 +1,75 @@
+import { sql } from 'drizzle-orm'
+import { integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+
+// Valores monetários: INTEGER em centavos. Meses: TEXT 'YYYY-MM'.
+
+export const banco = sqliteTable('banco', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nome: text('nome').notNull(),
+  ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true)
+})
+
+export const categoria = sqliteTable('categoria', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  nome: text('nome').notNull(),
+  tipo: text('tipo', { enum: ['assinatura', 'a_vista', 'outro'] }).notNull()
+})
+
+export const caixinha = sqliteTable('caixinha', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  bancoId: integer('banco_id')
+    .notNull()
+    .references(() => banco.id, { onDelete: 'restrict' }),
+  nome: text('nome').notNull(),
+  percentualCdi: real('percentual_cdi'),
+  observacoes: text('observacoes').notNull().default(''),
+  tipoValor: text('tipo_valor', { enum: ['fixo', 'calculado'] }).notNull(),
+  regraCalculo: text('regra_calculo', { enum: ['fatura_cartao', 'contas_a_vista'] }),
+  valorFixo: integer('valor_fixo')
+})
+
+export const contaFixa = sqliteTable('conta_fixa', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  descricao: text('descricao').notNull(),
+  categoriaId: integer('categoria_id')
+    .notNull()
+    .references(() => categoria.id, { onDelete: 'restrict' }),
+  valor: integer('valor').notNull(),
+  caixinhaDestinoId: integer('caixinha_destino_id').references(() => caixinha.id, { onDelete: 'set null' })
+})
+
+export const receitaFixa = sqliteTable('receita_fixa', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  descricao: text('descricao').notNull(),
+  valor: integer('valor').notNull()
+})
+
+export const transporteMes = sqliteTable(
+  'transporte_mes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mes: text('mes').notNull(),
+    app: text('app').notNull(),
+    valor: integer('valor').notNull()
+  },
+  (t) => [uniqueIndex('transporte_mes_app_idx').on(t.mes, t.app)]
+)
+
+export const saldoBancario = sqliteTable(
+  'saldo_bancario',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bancoId: integer('banco_id')
+      .notNull()
+      .references(() => banco.id, { onDelete: 'cascade' }),
+    mes: text('mes').notNull(),
+    saldo: integer('saldo').notNull()
+  },
+  (t) => [uniqueIndex('saldo_banco_mes_idx').on(t.bancoId, t.mes)]
+)
+
+export const config = sqliteTable('config', {
+  chave: text('chave').primaryKey(),
+  valor: text('valor').notNull(),
+  atualizadoEm: text('atualizado_em').notNull().default(sql`(datetime('now'))`)
+})

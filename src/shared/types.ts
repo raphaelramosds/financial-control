@@ -1,0 +1,162 @@
+import type { Cents } from './money'
+import type { Mes } from './month'
+import type {
+  BancoInput,
+  CaixinhaInput,
+  CategoriaInput,
+  ConfigInput,
+  ContaFixaInput,
+  ReceitaFixaInput,
+  RegraCalculo,
+  SaldoInput,
+  TipoCategoria,
+  TransporteInput
+} from './schemas'
+
+export interface Banco {
+  id: number
+  nome: string
+  ativo: boolean
+}
+
+export interface Categoria {
+  id: number
+  nome: string
+  tipo: TipoCategoria
+}
+
+export interface ContaFixa {
+  id: number
+  descricao: string
+  categoriaId: number
+  valor: Cents
+  caixinhaDestinoId: number | null
+}
+
+export interface ReceitaFixa {
+  id: number
+  descricao: string
+  valor: Cents
+}
+
+export interface TransporteMes {
+  id: number
+  mes: Mes
+  app: string
+  valor: Cents
+}
+
+export interface Caixinha {
+  id: number
+  bancoId: number
+  nome: string
+  percentualCdi: number | null
+  observacoes: string
+  tipoValor: 'fixo' | 'calculado'
+  regraCalculo: RegraCalculo | null
+  valorFixo: Cents | null
+}
+
+export interface SaldoBancario {
+  id: number
+  bancoId: number
+  mes: Mes
+  saldo: Cents
+}
+
+export interface Config {
+  diversao: Cents
+  multiplicadorReserva: number
+  notas: string
+  observacaoDashboard: string
+  pastaBackup: string
+}
+
+export interface CaixinhaComValor extends Caixinha {
+  valor: Cents
+  bancoNome: string
+}
+
+export interface ResumoOrcamento {
+  totalContasFixas: Cents
+  totalReceitasFixas: Cents
+  salarioLiquido: Cents
+  metaReserva: Cents
+  maiorGastoTransporte: Cents
+  caixinhas: CaixinhaComValor[]
+  totalAportes: Cents
+  quantoSobra: Cents
+}
+
+export interface SaldoBancoAtual {
+  bancoId: number
+  bancoNome: string
+  saldo: Cents
+}
+
+export interface ResumoSaldos {
+  mesAtual: Mes | null
+  mesAnterior: Mes | null
+  porBanco: SaldoBancoAtual[]
+  totalAtual: Cents
+  totalAnterior: Cents | null
+  evolucao: Cents | null
+  /** Total por mês, em ordem cronológica. */
+  historico: { mes: Mes; total: Cents }[]
+}
+
+export interface Dashboard {
+  orcamento: ResumoOrcamento
+  saldos: ResumoSaldos
+  contasFixas: ContaFixa[]
+  receitasFixas: ReceitaFixa[]
+  transportePorMes: { mes: Mes; total: Cents; porApp: Record<string, Cents> }[]
+  apps: string[]
+  observacao: string
+}
+
+export type TipoRelatorio = 'dashboard' | 'orcamento' | 'saldos'
+
+export interface Crud<T, I> {
+  list(): Promise<T[]>
+  create(input: I): Promise<T>
+  update(id: number, input: I): Promise<T>
+  remove(id: number): Promise<void>
+}
+
+/** Resultado padronizado de uma chamada IPC. */
+export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: string }
+
+export interface Api {
+  bancos: Crud<Banco, BancoInput>
+  categorias: Crud<Categoria, CategoriaInput>
+  contasFixas: Crud<ContaFixa, ContaFixaInput>
+  receitasFixas: Crud<ReceitaFixa, ReceitaFixaInput>
+  caixinhas: Crud<Caixinha, CaixinhaInput>
+  transporte: {
+    list(): Promise<TransporteMes[]>
+    upsert(input: TransporteInput): Promise<TransporteMes>
+    removeMes(mes: Mes): Promise<void>
+  }
+  saldos: {
+    list(): Promise<SaldoBancario[]>
+    upsert(input: SaldoInput): Promise<SaldoBancario>
+    removeMes(mes: Mes): Promise<void>
+  }
+  config: {
+    get(): Promise<Config>
+    set(input: ConfigInput): Promise<Config>
+  }
+  resumo: {
+    orcamento(): Promise<ResumoOrcamento>
+    saldos(): Promise<ResumoSaldos>
+    dashboard(): Promise<Dashboard>
+  }
+  backup: {
+    criar(): Promise<string | null>
+    restaurar(): Promise<boolean>
+  }
+  relatorio: {
+    exportarPdf(tipo: TipoRelatorio): Promise<string | null>
+  }
+}

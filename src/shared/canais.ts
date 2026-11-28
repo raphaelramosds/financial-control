@@ -1,0 +1,26 @@
+/**
+ * Lista dos métodos expostos pela API (window.api). Cada item 'grupo.metodo' vira um canal IPC
+ * com o mesmo nome; o preload monta window.api a partir desta lista e o main registra um handler
+ * para cada um.
+ */
+export const CANAIS = [
+  ...(['bancos', 'categorias', 'contasFixas', 'receitasFixas', 'caixinhas'] as const).flatMap(
+    (g) => [`${g}.list`, `${g}.create`, `${g}.update`, `${g}.remove`] as const
+  ),
+  'transporte.list',
+  'transporte.upsert',
+  'transporte.removeMes',
+  'saldos.list',
+  'saldos.upsert',
+  'saldos.removeMes',
+  'config.get',
+  'config.set',
+  'resumo.orcamento',
+  'resumo.saldos',
+  'resumo.dashboard',
+  'backup.criar',
+  'backup.restaurar',
+  'relatorio.exportarPdf'
+] as const
+
+export type Canal = (typeof CANAIS)[number]

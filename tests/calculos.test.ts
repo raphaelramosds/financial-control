@@ -1,0 +1,179 @@
+import { describe, expect, it } from 'vitest'
+import {
+  maiorGastoTransporte,
+  metaReserva,
+  quantoSobra,
+  resumoOrcamento,
+  resumoSaldos,
+  salarioLiquido,
+  totalContasFixas,
+  valorContasAVista,
+  valorFaturaCartao
+} from '../src/main/services/calculos'
+import type { Banco, Caixinha, Categoria, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
+
+// ---- Fixture -------------------------------------------------------------
+const categorias: Categoria[] = [
+  { id: 1, nome: 'Assinatura', tipo: 'assinatura' },
+  { id: 2, nome: 'À vista', tipo: 'a_vista' }
+]
+const ASS = 1
+const AV = 2
+const CAIXA_CONTAS_A_VISTA = 5
+
+let nextId = 1
+const conta = (descricao: string, categoriaId: number, valor: number, caixinhaDestinoId: number | null = null): ContaFixa => ({
+  id: nextId++,
+  descricao,
+  categoriaId,
+  valor,
+  caixinhaDestinoId
+})
+
+const contas: ContaFixa[] = [
+  conta('Google Drive', ASS, 450),
+  conta('Parcela financiamento', AV, 85500, CAIXA_CONTAS_A_VISTA),
+  conta('INSS', AV, 9000, CAIXA_CONTAS_A_VISTA),
+  conta('Claro', ASS, 3999),
+  conta('Meli+', ASS, 990),
+  conta('Passagens', AV, 5200, CAIXA_CONTAS_A_VISTA),
+  conta('Amortização', AV, 63000),
+  conta('Youtube Premium', ASS, 1690),
+  conta('Claude Code', ASS, 11800)
+]
+
+const receitas: ReceitaFixa[] = [
+  { id: 1, descricao: 'Salário', valor: 322700 },
+  { id: 2, descricao: 'Aluguel', valor: 63000 }
+]
+
+const transporteBruto: [string, number, number][] = [
+  ['2026-03', 14937, 7200],
+  ['2026-04', 0, 13786],
+  ['2026-05', 8467, 24591],
+  ['2026-06', 0, 19597],
+  ['2026-07', 0, 36376],
+  ['2026-08', 11874, 20003],
+  ['2026-09', 5348, 24998],
+  ['2026-10', 2845, 41308],
+  ['2026-11', 12330, 25771]
+]
+const transporte: TransporteMes[] = transporteBruto.flatMap(([mes, uber, noventaENove], i) => [
+  { id: i * 2 + 1, mes, app: 'Uber', valor: uber },
+  { id: i * 2 + 2, mes, app: '99', valor: noventaENove }
+])
+
+const bancos: Banco[] = [
+  { id: 1, nome: 'Nubank', ativo: true },
+  { id: 2, nome: 'Caixa Econômica', ativo: true },
+  { id: 3, nome: 'Mercado Pago', ativo: true },
+  { id: 4, nome: 'Banco do Brasil', ativo: true }
+]
+
+const caixinha = (id: number, bancoId: number, nome: string, extra: Partial<Caixinha>): Caixinha => ({
+  id,
+  bancoId,
+  nome,
+  percentualCdi: 100,
+  observacoes: '',
+  tipoValor: 'fixo',
+  regraCalculo: null,
+  valorFixo: 0,
+  ...extra
+})
+
+const caixinhas: Caixinha[] = [
+  caixinha(1, 3, 'Fatura cartão', { tipoValor: 'calculado', regraCalculo: 'fatura_cartao', valorFixo: null }),
+  caixinha(2, 1, 'Emergência', { valorFixo: 0 }),
+  caixinha(3, 1, 'Carro', { valorFixo: 0 }),
+  caixinha(4, 1, 'Reserva', { valorFixo: 100000 }),
+  caixinha(CAIXA_CONTAS_A_VISTA, 3, 'Contas à vista', { tipoValor: 'calculado', regraCalculo: 'contas_a_vista', valorFixo: null }),
+  caixinha(6, 1, 'IPTU', { valorFixo: 20000 }),
+  caixinha(7, 1, 'Dívidas cartão', { valorFixo: 27799 })
+]
+
+const DIVERSAO = 12119
+const ctx = { contas, categorias, transporte, diversao: DIVERSAO }
+
+// ---- Testes ---------------------------------------------------------------
+describe('orçamento', () => {
+  it('soma todas as contas fixas, sem exclusões', () => {
+    expect(totalContasFixas(contas)).toBe(181629)
+  })
+
+  it('salário líquido = todas as receitas − todas as contas fixas', () => {
+    expect(salarioLiquido(receitas, contas)).toBe(385700 - 181629)
+  })
+
+  it('meta da reserva = multiplicador × contas fixas', () => {
+    expect(metaReserva(contas, 6)).toBe(1089774)
+  })
+
+  it('maior gasto mensal com transporte soma os aplicativos do mês', () => {
+    expect(maiorGastoTransporte(transporte)).toBe(44153) // out/2026
+    expect(maiorGastoTransporte([])).toBe(0)
+  })
+
+  it('fatura cartão = assinaturas + maior transporte + diversão', () => {
+    expect(valorFaturaCartao(ctx)).toBe(18929 + 44153 + DIVERSAO)
+  })
+
+  it('contas à vista = contas À vista vinculadas à caixinha', () => {
+    expect(valorContasAVista(CAIXA_CONTAS_A_VISTA, ctx)).toBe(99700)
+    expect(valorContasAVista(999, ctx)).toBe(0)
+  })
+
+  it('quanto sobra = receitas − aportes', () => {
+    expect(quantoSobra(receitas, [100, 200])).toBe(385700 - 300)
+  })
+
+  it('resumo completo', () => {
+    const r = resumoOrcamento({ ...ctx, receitas, caixinhas, bancos, multiplicadorReserva: 6 })
+    expect(r.caixinhas.map((c) => c.valor)).toEqual([75201, 0, 0, 100000, 99700, 20000, 27799])
+    expect(r.caixinhas[0].bancoNome).toBe('Mercado Pago')
+    expect(r.totalAportes).toBe(322700)
+    expect(r.quantoSobra).toBe(63000)
+    expect(r.salarioLiquido).toBe(204071)
+  })
+})
+
+describe('saldos bancários', () => {
+  const s = (bancoId: number, mes: string, saldo: number, id: number): SaldoBancario => ({ id, bancoId, mes, saldo })
+  const saldos: SaldoBancario[] = [
+    s(1, '2026-08', 0, 1),
+    s(2, '2026-08', 1414847, 2),
+    s(3, '2026-08', 3856, 3),
+    s(4, '2026-08', 0, 4),
+    s(1, '2026-09', 1329059, 5),
+    s(2, '2026-09', 74840, 6),
+    s(3, '2026-09', 9227, 7),
+    s(4, '2026-09', 0, 8),
+    s(1, '2026-10', 1362334, 9),
+    s(2, '2026-10', 274, 10),
+    s(3, '2026-10', 9266, 11)
+    // Banco do Brasil sem lançamento em out/2026 → conta como 0
+  ]
+
+  it('usa o mês mais recente como saldo atual e calcula a evolução', () => {
+    const r = resumoSaldos(bancos, saldos)
+    expect(r.mesAtual).toBe('2026-10')
+    expect(r.mesAnterior).toBe('2026-09')
+    expect(r.totalAtual).toBe(1371874)
+    expect(r.totalAnterior).toBe(1413126)
+    expect(r.evolucao).toBe(-41252)
+    expect(r.porBanco.map((b) => b.saldo)).toEqual([1362334, 274, 9266, 0])
+    expect(r.historico.map((h) => h.total)).toEqual([1418703, 1413126, 1371874])
+  })
+
+  it('sem lançamentos', () => {
+    const r = resumoSaldos(bancos, [])
+    expect(r.mesAtual).toBeNull()
+    expect(r.totalAtual).toBe(0)
+    expect(r.evolucao).toBeNull()
+  })
+
+  it('banco inativo sem saldo no mês atual não aparece', () => {
+    const r = resumoSaldos([...bancos.slice(0, 3), { ...bancos[3], ativo: false }], saldos)
+    expect(r.porBanco).toHaveLength(3)
+  })
+})

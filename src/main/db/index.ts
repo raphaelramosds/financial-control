@@ -1,0 +1,68 @@
+import Database from 'better-sqlite3'
+import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3'
+import * as schema from './schema'
+
+export type Db = BetterSQLite3Database<typeof schema>
+
+export interface Conexao {
+  sqlite: Database.Database
+  db: Db
+}
+
+// As migrações geradas pelo drizzle-kit são embutidas no bundle (não dependem de arquivos em disco).
+const arquivosSql = import.meta.glob('./migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<
+  string,
+  string
+>
+const journal = import.meta.glob('./migrations/meta/_journal.json', { import: 'default', eager: true }) as Record<
+  string,
+  { entries: { idx: number; tag: string }[] }
+>
+
+export function aplicarMigracoes(sqlite: Database.Database): string[] {
+  sqlite.exec(`CREATE TABLE IF NOT EXISTS _migracoes (
+    tag TEXT PRIMARY KEY,
+    aplicada_em TEXT NOT NULL DEFAULT (datetime('now'))
+  )`)
+  const aplicadas = new Set(
+    (sqlite.prepare('SELECT tag FROM _migracoes').all() as { tag: string }[]).map((r) => r.tag)
+  )
+  const entries = Object.values(journal)[0]?.entries ?? []
+  const novas: string[] = []
+  for (const { tag } of [...entries].sort((a, b) => a.idx - b.idx)) {
+    if (aplicadas.has(tag)) continue
+    const sql = arquivosSql[`./migrations/${tag}.sql`]
+    if (sql === undefined) throw new Error(`Migração não encontrada: ${tag}`)
+    sqlite.transaction(() => {
+      for (const stmt of sql.split('--> statement-breakpoint')) {
+        if (stmt.trim()) sqlite.exec(stmt)
+      }
+      sqlite.prepare('INSERT INTO _migracoes (tag) VALUES (?)').run(tag)
+    })()
+    novas.push(tag)
+  }
+  return novas
+}
+
+function seed(db: Db): void {
+  const existentes = db.select().from(schema.categoria).all()
+  if (existentes.length === 0) {
+    db.insert(schema.categoria)
+      .values([
+        { nome: 'Assinatura', tipo: 'assinatura' },
+        { nome: 'À vista', tipo: 'a_vista' }
+      ])
+      .run()
+  }
+}
+
+/** Abre (ou cria) o banco, aplica migrações pendentes e dados iniciais. Use ':memory:' em testes. */
+export function abrirBanco(caminho: string): Conexao {
+  const sqlite = new Database(caminho)
+  if (caminho !== ':memory:') sqlite.pragma('journal_mode = WAL')
+  sqlite.pragma('foreign_keys = ON')
+  aplicarMigracoes(sqlite)
+  const db = drizzle(sqlite, { schema })
+  seed(db)
+  return { sqlite, db }
+}
