@@ -241,7 +241,12 @@ function CaixinhasCard() {
           <tbody>
             {caixinhas.map((c) => (
               <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.nome)}>
-                <Td className="text-muted">{c.bancoNome}</Td>
+                <Td className="text-muted">
+                  <span className="flex items-center gap-2">
+                    <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: c.bancoCor }} aria-hidden />
+                    {c.bancoNome}
+                  </span>
+                </Td>
                 <Td>
                   {c.nome}
                   {c.tipoValor === 'calculado' && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">calculado</span>}

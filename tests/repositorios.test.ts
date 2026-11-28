@@ -26,6 +26,13 @@ describe('repositórios (SQLite em memória)', () => {
     expect(repos.contasFixas.list()).toHaveLength(0)
   })
 
+  it('salva e altera a cor do banco (null = automática)', () => {
+    const b = repos.bancos.create({ nome: 'Nubank' })
+    expect(b.cor).toBeNull()
+    expect(repos.bancos.update(b.id, { nome: 'Nubank', cor: '#ff0000' }).cor).toBe('#ff0000')
+    expect(() => repos.bancos.update(b.id, { nome: 'Nubank', cor: 'vermelho' })).toThrow()
+  })
+
   it('não remove banco com caixinhas vinculadas', () => {
     const b = repos.bancos.create({ nome: 'Nubank' })
     repos.caixinhas.create({ bancoId: b.id, nome: 'Reserva', tipoValor: 'fixo', valorFixo: 1000 })

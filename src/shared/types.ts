@@ -18,6 +18,8 @@ export interface Banco {
   id: number
   nome: string
   ativo: boolean
+  /** Cor escolhida pelo usuário ('#rrggbb'); null = automática. Use corDoBanco() para exibir. */
+  cor: string | null
 }
 
 export interface Categoria {
@@ -72,6 +74,8 @@ export interface Config {
 export interface CaixinhaComValor extends Caixinha {
   valor: Cents
   bancoNome: string
+  /** Cor do banco da caixinha (já resolvida: escolhida ou automática). */
+  bancoCor: string
 }
 
 export interface ResumoOrcamento {

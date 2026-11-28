@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { formatBRL } from '@shared/money'
+import { corDoBanco } from '@shared/cores'
 import { mesLabel, type Mes } from '@shared/month'
 import type { BancoInput } from '@shared/schemas'
 import type { Banco } from '@shared/types'
@@ -26,7 +27,7 @@ function BancosCard() {
     await api.bancos.remove(id)
     dlg.fechar()
   }, 'Banco excluído.')
-  const inicial: BancoInput = dlg.registro ? { nome: dlg.registro.nome, ativo: dlg.registro.ativo } : { nome: '', ativo: true }
+  const inicial: BancoInput = dlg.registro ? { nome: dlg.registro.nome, ativo: dlg.registro.ativo, cor: dlg.registro.cor } : { nome: '', ativo: true, cor: null }
 
   return (
     <Card>
@@ -44,7 +45,10 @@ function BancosCard() {
         <ul className="divide-y divide-border">
           {bancos.map((b) => (
             <li key={b.id} {...linhaClicavel(() => dlg.editar(b), b.nome, 'flex items-center justify-between px-5 py-2 text-sm')}>
-              <span className={cn(!b.ativo && 'text-muted line-through')}>{b.nome}</span>
+              <span className="flex items-center gap-2">
+                <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: corDoBanco(b) }} aria-hidden />
+                <span className={cn(!b.ativo && 'text-muted line-through')}>{b.nome}</span>
+              </span>
             </li>
           ))}
         </ul>

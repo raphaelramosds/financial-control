@@ -181,6 +181,8 @@ interface ItemCaixinha {
   nome: string
   valor: Cents
   observacoes?: string
+  /** Cor da barra (cor do banco da caixinha). */
+  cor?: string
 }
 
 /** Caixa exibida ao passar o mouse numa barra de caixinha: nome, aporte mensal e observações. */
@@ -218,7 +220,11 @@ export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: I
           maxBarSize={22}
           isAnimationActive={animar}
           label={{ position: 'right', formatter: (v: unknown) => reais(Number(v)), fill: TEXTO, fontSize: 12 }}
-        />
+        >
+          {itens.map((item, i) => (
+            <Cell key={i} fill={item.cor ?? VERDE} />
+          ))}
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   )

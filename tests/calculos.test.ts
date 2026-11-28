@@ -65,10 +65,10 @@ const transporte: TransporteMes[] = transporteBruto.flatMap(([mes, uber, noventa
 ])
 
 const bancos: Banco[] = [
-  { id: 1, nome: 'Nubank', ativo: true },
-  { id: 2, nome: 'Caixa Econômica', ativo: true },
-  { id: 3, nome: 'Mercado Pago', ativo: true },
-  { id: 4, nome: 'Banco do Brasil', ativo: true }
+  { id: 1, nome: 'Nubank', ativo: true, cor: null },
+  { id: 2, nome: 'Caixa Econômica', ativo: true, cor: null },
+  { id: 3, nome: 'Mercado Pago', ativo: true, cor: '#123456' },
+  { id: 4, nome: 'Banco do Brasil', ativo: true, cor: null }
 ]
 
 const caixinha = (id: number, bancoId: number, nome: string, extra: Partial<Caixinha>): Caixinha => ({
@@ -131,6 +131,8 @@ describe('orçamento', () => {
     const r = resumoOrcamento({ ...ctx, receitas, caixinhas, bancos, multiplicadorReserva: 6 })
     expect(r.caixinhas.map((c) => c.valor)).toEqual([63082, 0, 0, 100000, 99700, 20000, 27799])
     expect(r.caixinhas[0].bancoNome).toBe('Mercado Pago')
+    expect(r.caixinhas[0].bancoCor).toBe('#123456') // cor escolhida
+    expect(r.caixinhas[1].bancoCor).toBe('#820ad1') // Nubank sem cor: cor da marca
     expect(r.totalAportes).toBe(310581)
     expect(r.quantoSobra).toBe(385700 - 310581)
     expect(r.salarioLiquido).toBe(204071)

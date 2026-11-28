@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { COR_REGEX } from './cores'
 import { MES_REGEX } from './month'
 
 const id = z.number({ error: 'Escolha uma opção' }).int().positive('Escolha uma opção')
@@ -12,7 +13,9 @@ export const REGRAS_CALCULO = ['fatura_cartao', 'contas_a_vista'] as const
 
 export const bancoInput = z.object({
   nome: texto('Nome'),
-  ativo: z.boolean().default(true)
+  ativo: z.boolean().default(true),
+  /** null = cor automática */
+  cor: z.string().regex(COR_REGEX, 'Cor inválida').nullable().default(null)
 })
 
 export const categoriaInput = z.object({

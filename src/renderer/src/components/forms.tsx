@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Trash2 } from 'lucide-react'
+import { corAutomaticaBanco, CORES_SUGERIDAS } from '@shared/cores'
 import { useEffect } from 'react'
 import { Controller, useForm, type DefaultValues, type FieldValues, type Resolver } from 'react-hook-form'
 import type { z } from 'zod'
@@ -14,6 +15,7 @@ import {
   type ReceitaFixaInput
 } from '@shared/schemas'
 import type { Banco, Caixinha, Categoria } from '@shared/types'
+import { cn } from '@renderer/lib/utils'
 import { Button, Dialog, Field, Input, Select, Textarea } from './ui'
 import { MoneyInput } from './ui/money-input'
 
@@ -242,6 +244,49 @@ export function CaixinhaDialog(props: FormDialogProps<CaixinhaInput> & { bancos:
 }
 
 // ---- Banco --------------------------------------------------------------------
+/** Escolha da cor do banco: automática (marca/nome), uma das sugeridas ou qualquer cor. */
+function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nome: string; onChange: (cor: string | null) => void; erro?: string }) {
+  const automatica = corAutomaticaBanco(nome)
+  const atual = valor ?? automatica
+  const amostra = (cor: string, selecionada: boolean, rotulo: string, aoClicar: () => void) => (
+    <button
+      key={rotulo}
+      type="button"
+      title={rotulo}
+      aria-label={rotulo}
+      aria-pressed={selecionada}
+      onClick={aoClicar}
+      className={cn('h-7 w-7 cursor-pointer rounded-full ring-offset-2 transition', selecionada ? 'ring-2 ring-slate-700' : 'hover:scale-110')}
+      style={{ background: cor }}
+    />
+  )
+  return (
+    <div className="space-y-2 text-sm">
+      <span className="font-medium">Cor</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onChange(null)}
+          aria-pressed={valor === null}
+          className={cn('flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs', valor === null ? 'bg-slate-700 text-white' : 'bg-slate-100 hover:bg-slate-200')}
+        >
+          <span className="h-3.5 w-3.5 rounded-full" style={{ background: automatica }} />
+          Automática
+        </button>
+        {CORES_SUGERIDAS.map((cor) => amostra(cor, valor?.toLowerCase() === cor, cor, () => onChange(cor)))}
+        <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]" title="Outra cor">
+          <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={atual} onChange={(e) => onChange(e.target.value)} aria-label="Outra cor" />
+        </label>
+      </div>
+      <p className="flex items-center gap-2 text-xs text-muted">
+        <span className="h-3 w-3 rounded-sm" style={{ background: atual }} />
+        {valor === null ? 'Cor automática (marca do banco ou derivada do nome).' : `Cor escolhida: ${valor}`}
+      </p>
+      {erro && <span className="text-xs text-negative">{erro}</span>}
+    </div>
+  )
+}
+
 export function BancoDialog(props: FormDialogProps<BancoInput>) {
   const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo } = props
   const form = useFormDialog(bancoInput, inicial, open)
@@ -257,6 +302,11 @@ export function BancoDialog(props: FormDialogProps<BancoInput>) {
         <Field label="Nome" error={errors.nome?.message}>
           <Input autoFocus {...form.register('nome')} />
         </Field>
+        <Controller
+          control={form.control}
+          name="cor"
+          render={({ field }) => <SeletorCor valor={field.value ?? null} nome={form.watch('nome') ?? ''} onChange={field.onChange} erro={errors.cor?.message} />}
+        />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" className="h-4 w-4 accent-primary" {...form.register('ativo')} />
           Ativo (aparece na grade de saldos e na escolha de caixinhas)

@@ -6,7 +6,9 @@ import { integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlit
 export const banco = sqliteTable('banco', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   nome: text('nome').notNull(),
-  ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true)
+  ativo: integer('ativo', { mode: 'boolean' }).notNull().default(true),
+  /** Cor '#rrggbb' escolhida pelo usuário; null = automática (cor da marca ou derivada do nome). */
+  cor: text('cor')
 })
 
 export const categoria = sqliteTable('categoria', {

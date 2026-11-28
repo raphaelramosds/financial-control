@@ -2,6 +2,7 @@
  * Regras de negócio do controle financeiro. Funções puras: recebem os dados e devolvem
  * os valores calculados, sem acesso a banco. Valores sempre em centavos.
  */
+import { corDoBanco } from '@shared/cores'
 import type { Cents } from '@shared/money'
 import type { Mes } from '@shared/month'
 import type {
@@ -105,11 +106,12 @@ export interface DadosOrcamento extends ContextoCaixinha {
 }
 
 export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
-  const nomeBanco = new Map(d.bancos.map((b) => [b.id, b.nome]))
+  const bancoPorId = new Map(d.bancos.map((b) => [b.id, b]))
   const caixinhas: CaixinhaComValor[] = d.caixinhas.map((c) => ({
     ...c,
     valor: valorCaixinha(c, d),
-    bancoNome: nomeBanco.get(c.bancoId) ?? ''
+    bancoNome: bancoPorId.get(c.bancoId)?.nome ?? '',
+    bancoCor: corDoBanco(bancoPorId.get(c.bancoId) ?? { nome: '', cor: null })
   }))
   const aportes = caixinhas.map((c) => c.valor)
   return {

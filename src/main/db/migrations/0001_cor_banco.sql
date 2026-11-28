@@ -1,0 +1,1 @@
+ALTER TABLE `banco` ADD `cor` text;
