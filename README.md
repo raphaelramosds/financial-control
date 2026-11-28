@@ -1,6 +1,6 @@
 # Controle Financeiro
 
-App desktop (Electron + SQLite) para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, caixinhas), saldos bancários mensais e dashboard. Plano completo em [PLANO_IMPLEMENTACAO.md](PLANO_IMPLEMENTACAO.md).
+App desktop (Electron + SQLite) para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, caixinhas), saldos bancários mensais e dashboard. Plano completo em [PLANO.md](PLANO.md).
 
 ## Requisitos
 - Node.js ≥ 22.12
@@ -16,3 +16,6 @@ App desktop (Electron + SQLite) para controle financeiro pessoal: orçamento men
 | `pnpm build` | Build de produção em `out/` |
 | `pnpm dist` | Gera o instalador Windows em `dist/` |
 | `pnpm db:generate --name <nome>` | Gera uma nova migração a partir de `src/main/db/schema.ts` |
+
+## Backup e Recuperação
+Os dados ficam em `%APPDATA%\Controle Financeiro\financeiro.db` (app instalado). O backup é manual, em **Configurações → Backup**. Detalhes de backup, restauração e migração para outro computador em [BACKUP.md](BACKUP.md).

@@ -55,7 +55,7 @@ src/
   renderer/        # React: pages/, components/, hooks/ (useQuery sobre window.api)
 ```
 - `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`; o renderer nunca acessa SQLite direto.
-- Banco em `app.getPath('userData')/financeiro.db`, WAL ligado, backup automático diário (cópia com `db.backup()`) com retenção de N arquivos.
+- Banco em `app.getPath('userData')/financeiro.db`, WAL ligado; backup manual feito com `db.backup()` (sem backup automático).
 - Todos os cálculos ficam em `services/` como funções puras → testáveis e reaproveitadas pelo dashboard.
 
 ---
@@ -74,7 +74,7 @@ caixinha         (id, banco_id, nome, percentual_cdi, observacoes,
                   tipo_valor TEXT,                -- 'fixo' | 'calculado'
                   regra_calculo TEXT NULL,        -- 'fatura_cartao' | 'contas_a_vista'
                   valor_fixo NULL)
-config           (chave PK, valor JSON)           -- diversao, multiplicadorReserva (6), notas, observacaoDashboard, pastaBackup
+config           (chave PK, valor JSON)           -- diversao, multiplicadorReserva (6), notas, observacaoDashboard
 saldo_bancario   (id, banco_id, mes, saldo)       -- UNIQUE(banco_id, mes)
 ```
 Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual**, sem histórico por mês: o usuário atualiza os valores manualmente quando mudarem.
@@ -116,10 +116,10 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
 ### 4.4 Exportação / backup
 - Os dados são lançados manualmente no app.
 - Exportar relatórios em **PDF** (saldos bancários, resumo do orçamento/dashboard), com layout próprio para impressão (A4, cabeçalho com período e data de geração) e diálogo "Salvar como".
-- Backup/restauração manual do arquivo `.db` + backup automático.
+- Backup e restauração manuais do arquivo `.db` (sem backup automático).
 
 ### 4.5 Configurações
-- Multiplicador da reserva (6), valor de diversão, pasta de backup.
+- Multiplicador da reserva (6), valor de diversão e observação do dashboard.
 - Interface somente com **tema claro** (sem tema escuro nem alternância de tema).
 
 ---
