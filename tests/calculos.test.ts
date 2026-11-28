@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  composicaoEconomia,
   maiorGastoTransporte,
   noPeriodo,
   metaReserva,
@@ -122,6 +123,20 @@ describe('orçamento', () => {
   it('contas à vista = contas À vista vinculadas à economia', () => {
     expect(valorContasAVista(ECONOMIA_CONTAS_A_VISTA, ctx)).toBe(99700)
     expect(valorContasAVista(999, ctx)).toBe(0)
+  })
+
+  it('composição das economias calculadas soma o valor da economia', () => {
+    const fatura = composicaoEconomia(economias[0], ctx)!
+    expect(fatura.map((x) => x.descricao)).toEqual(['Google Drive', 'Claro', 'Meli+', 'Youtube Premium', 'Claude Code', 'Transporte por aplicativo (maior mês)'])
+    expect(fatura.at(-1)).toMatchObject({ valor: 44153, mes: '2026-10' })
+    expect(fatura.reduce((s, x) => s + x.valor, 0)).toBe(valorFaturaCartao(ctx))
+
+    const aVista = composicaoEconomia(economias[4], ctx)!
+    expect(aVista.map((x) => x.descricao)).toEqual(['Parcela financiamento', 'INSS', 'Passagens'])
+    expect(aVista.reduce((s, x) => s + x.valor, 0)).toBe(99700)
+
+    expect(composicaoEconomia(economias[3], ctx)).toBeNull() // valor fixo
+    expect(composicaoEconomia(economias[0], { ...ctx, transporte: [] })!.map((x) => x.descricao)).not.toContain('Transporte por aplicativo (maior mês)')
   })
 
   it('quanto sobra = receitas − aportes', () => {

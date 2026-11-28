@@ -4,7 +4,7 @@ import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard, EconomiaComValor } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
-import { ChartEconomias, ChartContasReceitas, ChartEvolucaoSaldo, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
+import { ChartEconomias, ChartContasReceitas, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
 import { Card, CardHeader, Dialog, EmptyState } from './ui'
 
 export function StatCard({
@@ -83,11 +83,52 @@ function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null;
 
 export const DESTINO_LABEL: Record<EconomiaComValor['destino'], string> = { caixinha: 'Caixinha', conta: 'Conta bancária' }
 
+/** O que compõe o valor de uma economia calculada automaticamente (contas fixas e transporte). */
+function ComposicaoDialog({ economia, onFechar }: { economia: EconomiaComValor | null; onFechar: () => void }) {
+  const itens = [...(economia?.composicao ?? [])].sort((a, b) => b.valor - a.valor || a.descricao.localeCompare(b.descricao))
+  const regra = economia?.regraCalculo === 'fatura_cartao' ? 'Assinaturas + maior gasto mensal com transporte' : 'Contas fixas à vista vinculadas a esta economia'
+  return (
+    <Dialog open={economia !== null} onOpenChange={(o) => !o && onFechar()} title={economia?.nome ?? ''}>
+      {economia && (
+        <div className="space-y-3">
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: economia.bancoCor }} aria-hidden />
+            {economia.bancoNome} · {DESTINO_LABEL[economia.destino]} · {regra}
+          </p>
+          {itens.length === 0 ? (
+            <EmptyState>Nenhuma conta somando nesta economia.</EmptyState>
+          ) : (
+            <ul className="divide-y divide-border text-sm">
+              {itens.map((x, i) => (
+                <li key={i} className="flex items-center gap-3 py-2">
+                  <span className="min-w-0 flex-1 truncate">
+                    {x.descricao}
+                    {x.mes && <span className="ml-2 text-xs text-muted">{mesLabel(x.mes)}</span>}
+                  </span>
+                  <span className="tabular">{formatBRL(x.valor)}</span>
+                  <span className="w-12 text-right text-xs tabular text-muted">{porcentagem(x.valor, economia.valor)}</span>
+                </li>
+              ))}
+              <li className="flex items-center gap-3 py-2 font-semibold">
+                <span className="flex-1">Total por mês</span>
+                <span className="tabular">{formatBRL(economia.valor)}</span>
+                <span className="w-12" />
+              </li>
+            </ul>
+          )}
+        </div>
+      )}
+    </Dialog>
+  )
+}
+
 /** Conteúdo do dashboard; usado na tela e no relatório PDF (com animações desligadas). */
 export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boolean }) {
   const { orcamento: o, saldos: s } = d
   const pct = s.evolucao !== null && s.totalAnterior ? (s.evolucao / Math.abs(s.totalAnterior)) * 100 : null
   const [detalhe, setDetalhe] = useState<TipoLancamento | null>(null)
+  const [economiaAberta, setEconomiaAberta] = useState<EconomiaComValor | null>(null)
+  const temCalculada = o.economias.some((e) => e.composicao !== null)
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 print:grid-cols-3">
@@ -110,29 +151,27 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 print:grid-cols-3">
-        <Card className="lg:col-span-2 print:col-span-2 break-inside-avoid">
-          <CardHeader title="Gastos com aplicativos de transporte" />
-          <div className="p-4">
-            <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />
-          </div>
-        </Card>
-        <Card className="break-inside-avoid">
-          <CardHeader title="Saldo das contas bancárias" description={s.mesAtual ? mesLabel(s.mesAtual) : undefined} />
-          <ul className="divide-y divide-border">
-            {s.porBanco.map((b) => (
-              <li key={b.bancoId} className="flex justify-between px-5 py-2 text-sm">
-                <span>{b.bancoNome}</span>
-                <span className="tabular">{formatBRL(b.saldo)}</span>
-              </li>
-            ))}
-            <li className="flex justify-between px-5 py-2 text-sm font-semibold">
-              <span>Total</span>
-              <span className="tabular">{formatBRL(s.totalAtual)}</span>
-            </li>
-          </ul>
-        </Card>
-      </div>
+      <Card className="break-inside-avoid">
+        <CardHeader
+          title="Quanto devo guardar por mês?"
+          description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}${animar && temCalculada ? ' · Clique numa economia calculada para ver o que ela soma' : ''}`}
+        />
+        <div className="p-4">
+          <ChartEconomias
+            itens={o.economias.map((e) => ({
+              nome: e.nome,
+              banco: e.bancoNome,
+              destino: DESTINO_LABEL[e.destino],
+              valor: e.valor,
+              observacoes: e.observacoes,
+              cor: e.bancoCor,
+              clicavel: animar && e.composicao !== null
+            }))}
+            animar={animar}
+            onSelecionar={animar ? (i) => setEconomiaAberta(o.economias[i]) : undefined}
+          />
+        </div>
+      </Card>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 print:grid-cols-3">
         <Card className="break-inside-avoid">
@@ -142,23 +181,15 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           </div>
         </Card>
         <Card className="lg:col-span-2 print:col-span-2 break-inside-avoid">
-          <CardHeader title="Evolução do saldo total" />
+          <CardHeader title="Gastos com aplicativos de transporte" />
           <div className="p-4">
-            <ChartEvolucaoSaldo historico={s.historico} animar={animar} />
+            <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />
           </div>
         </Card>
       </div>
 
-      <Card className="break-inside-avoid">
-        <CardHeader title="Quanto devo guardar nas economias por mês" description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}`} />
-        <div className="p-4">
-          <ChartEconomias
-            itens={o.economias.map((c) => ({ nome: c.nome, banco: c.bancoNome, valor: c.valor, observacoes: c.observacoes, cor: c.bancoCor }))}
-            animar={animar}
-          />
-        </div>
-      </Card>
       <LancamentosDialog tipo={detalhe} d={d} onFechar={() => setDetalhe(null)} />
+      <ComposicaoDialog economia={economiaAberta} onFechar={() => setEconomiaAberta(null)} />
     </div>
   )
 }

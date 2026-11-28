@@ -73,11 +73,21 @@ export interface Config {
   multiplicadorReserva: number
 }
 
+/** Uma parcela do valor de uma economia calculada (ex.: uma conta fixa, ou o maior mês de transporte). */
+export interface ItemComposicao {
+  descricao: string
+  valor: Cents
+  /** Mês de referência (ex.: o mês de maior gasto com transporte). */
+  mes?: Mes
+}
+
 export interface EconomiaComValor extends Economia {
   valor: Cents
   bancoNome: string
   /** Cor do banco da economia (já resolvida: escolhida ou automática). */
   bancoCor: string
+  /** O que compõe o valor, nas economias calculadas automaticamente; null nas de valor fixo. */
+  composicao: ItemComposicao[] | null
 }
 
 export interface ResumoOrcamento {

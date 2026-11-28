@@ -88,14 +88,13 @@ Orçamento (contas fixas, receitas fixas, economias) guarda **só o estado atual
 - Cards: **Salário líquido**, **Meta da reserva de emergência** (multiplicador configurável), **Evolução do saldo bancário** (com seta ↑/↓ e %), **Saldo total atual**.
   - Salário líquido = Σ de **todas** as receitas fixas − Σ de **todas** as contas fixas cadastradas.
   - Meta da reserva = multiplicador × Σ de **todas** as contas fixas.
-- Saldo atual por banco (lista).
 - Gráficos:
   1. Gastos com aplicativos de transporte por mês (barras empilhadas por aplicativo).
   2. Contas fixas × Receitas fixas no mês (barras).
   3. Detalhamento das receitas fixas (rosca).
   4. Detalhamento das contas fixas (rosca).
-  5. Quanto guardar em cada economia por mês (barras).
-  6. Evolução do saldo total por mês (linha).
+  5. **Quanto devo guardar por mês?** (barras, logo abaixo dos cards); ao clicar numa economia calculada, um modal mostra as contas que ela soma.
+  6. Evolução do saldo total por mês (linha) — no relatório de saldos, fora do dashboard.
 
 ### 4.2 Orçamento mensal
 - CRUD de contas fixas, com categoria (*Assinatura*, *À vista*, ...). **Todas as contas cadastradas entram no total.**

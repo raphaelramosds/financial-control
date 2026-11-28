@@ -10,6 +10,7 @@ import type {
   Economia,
   EconomiaComValor,
   Categoria,
+  ItemComposicao,
   ContaFixa,
   ReceitaFixa,
   ResumoOrcamento,
@@ -93,6 +94,28 @@ export function valorEconomia(economia: Economia, ctx: ContextoEconomia): Cents 
   }
 }
 
+/**
+ * O que compõe o valor de uma economia calculada, item a item (a soma dos itens é o valor da
+ * economia). Economias de valor fixo não têm composição (null).
+ */
+export function composicaoEconomia(economia: Economia, ctx: ContextoEconomia): ItemComposicao[] | null {
+  if (economia.tipoValor === 'fixo') return null
+  const daConta = (c: ContaFixa): ItemComposicao => ({ descricao: c.descricao, valor: c.valor })
+  switch (economia.regraCalculo) {
+    case 'fatura_cartao': {
+      const itens = contasDoTipo(ctx, 'assinatura').map(daConta)
+      const maior = transportePorMes(ctx.transporte).reduce<{ mes: Mes; total: Cents } | null>((m, x) => (!m || x.total > m.total ? x : m), null)
+      if (maior && maior.total > 0) itens.push({ descricao: 'Transporte por aplicativo (maior mês)', valor: maior.total, mes: maior.mes })
+      return itens
+    }
+    case 'contas_a_vista':
+      return contasDoTipo(ctx, 'a_vista')
+        .filter((c) => c.economiaDestinoId === economia.id)
+        .map(daConta)
+    default:
+      return []
+  }
+}
 
 /** Quanto sobra = Σ receitas fixas − Σ aportes nas economias. */
 export function quantoSobra(receitas: ReceitaFixa[], aportes: Cents[]): Cents {
@@ -111,6 +134,7 @@ export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
   const economias: EconomiaComValor[] = d.economias.map((c) => ({
     ...c,
     valor: valorEconomia(c, d),
+    composicao: composicaoEconomia(c, d),
     bancoNome: bancoPorId.get(c.bancoId)?.nome ?? '',
     bancoCor: corDoBanco(bancoPorId.get(c.bancoId) ?? { nome: '', cor: null })
   }))

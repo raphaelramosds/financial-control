@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts'
+import { useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard } from '@shared/types'
@@ -185,6 +186,10 @@ interface ItemEconomia {
   banco?: string
   /** Cor da barra (cor do banco da economia). */
   cor?: string
+  /** Onde fica guardada: 'Caixinha' ou 'Conta bancária'. */
+  destino?: string
+  /** A barra abre o detalhe ao clicar (economias calculadas). */
+  clicavel?: boolean
 }
 
 /** Texto escuro ou branco, o que tiver mais contraste com a cor de fundo '#rrggbb'. */
@@ -204,18 +209,32 @@ function TooltipEconomia({ active, payload }: { active?: boolean; payload?: read
   return (
     <div className="max-w-xs rounded-md border bg-white px-3 py-2 text-xs shadow-md" style={{ borderColor: GRADE, color: TEXTO }}>
       <p className="font-semibold">{item.nome}</p>
-      {item.banco && <p className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: TEXTO_MUDO }}>{item.banco}</p>}
-      <p className="mt-0.5 tabular">Aporte mensal: {reais(item.valor)}</p>
+      {item.banco && (
+        <p className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: TEXTO_MUDO }}>
+          {item.banco}
+          {item.destino && ` · ${item.destino}`}
+        </p>
+      )}
+      <p className="mt-0.5 tabular">Guardar por mês: {reais(item.valor)}</p>
       {item.observacoes?.trim() && (
         <p className="mt-1.5 whitespace-pre-line border-t pt-1.5" style={{ borderColor: GRADE, color: TEXTO_MUDO }}>
           {item.observacoes}
         </p>
       )}
+      {item.clicavel && <p className="mt-1.5 text-[10px]" style={{ color: TEXTO_MUDO }}>Clique para ver o que compõe o valor</p>}
     </div>
   )
 }
 
-export function ChartEconomias({ itens, animar = true }: ChartProps & { itens: ItemEconomia[] }) {
+/** Índice da linha sob o mouse (a mesma do tooltip), ou null fora da área do gráfico. */
+const indiceAtivo = (estado: { activeTooltipIndex?: unknown; isTooltipActive?: boolean }): number | null => {
+  const i = Number(estado.activeTooltipIndex)
+  return estado.isTooltipActive && Number.isInteger(i) ? i : null
+}
+
+export function ChartEconomias({ itens, animar = true, onSelecionar }: ChartProps & { itens: ItemEconomia[]; onSelecionar?: (indice: number) => void }) {
+  // linha sob o mouse: o clique vale para toda a faixa da economia (barra, valor, nome do banco e espaço vazio)
+  const [sobMouse, setSobMouse] = useState<number | null>(null)
   if (itens.length === 0) return <EmptyState>Nenhuma economia cadastrada.</EmptyState>
   const altura = Math.max(160, itens.length * 36 + 24)
 
@@ -255,14 +274,29 @@ export function ChartEconomias({ itens, animar = true }: ChartProps & { itens: I
 
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={itens} layout="vertical" margin={{ top: 4, right: 96, left: 8, bottom: 4 }}>
+      <BarChart
+        data={itens}
+        layout="vertical"
+        margin={{ top: 4, right: 96, left: 8, bottom: 4 }}
+        onMouseMove={onSelecionar ? (e) => setSobMouse(indiceAtivo(e)) : undefined}
+        onMouseLeave={() => setSobMouse(null)}
+        onClick={
+          onSelecionar
+            ? (e) => {
+                const i = indiceAtivo(e)
+                if (i !== null && itens[i]?.clicavel) onSelecionar(i)
+              }
+            : undefined
+        }
+        style={sobMouse !== null && itens[sobMouse]?.clicavel ? { cursor: 'pointer' } : undefined}
+      >
         <CartesianGrid horizontal={false} stroke={GRADE} />
         <XAxis type="number" tickFormatter={reaisCurto} {...eixo} />
         <YAxis type="category" dataKey="nome" {...eixo} axisLine={false} width={130} />
         <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipEconomia active={p.active} payload={p.payload} />} />
         <Bar
           dataKey="valor"
-          name="Aporte mensal"
+          name="Guardar por mês"
           fill={VERDE}
           radius={[0, 4, 4, 0]}
           maxBarSize={22}
