@@ -20,7 +20,7 @@ const CADASTROS: ItemNav[] = [
   { to: '/contas-bancarias', label: 'Contas bancárias', icon: Landmark }
 ]
 
-const classeItem = 'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100'
+const classeItem = 'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100'
 
 function LinkNav({ to, label, icon: Icon, sub = false }: ItemNav & { sub?: boolean }) {
   return (
