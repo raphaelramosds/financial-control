@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+    <title>Controle Financeiro</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        /* verde do logo, um pouco mais escuro para o ícone se destacar */
+        background: linear-gradient(135deg, #15803d 0%, #0d652d 100%);
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+        user-select: none;
+        overflow: hidden;
+        /* a janela não tem moldura: permite arrastá-la pela área toda */
+        -webkit-app-region: drag;
+      }
+      main {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      svg {
+        width: 92px;
+        height: 92px;
+        border-radius: 21px;
+        box-shadow:
+          0 0 0 2px rgba(255, 255, 255, 0.28),
+          0 10px 24px rgba(0, 0, 0, 0.28);
+        animation: surgir 300ms ease-out both;
+      }
+      h1 {
+        margin: 6px 0 0;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        animation: surgir 300ms 60ms ease-out both;
+      }
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.82);
+        animation: surgir 300ms 120ms ease-out both;
+      }
+      .spinner {
+        width: 24px;
+        height: 24px;
+        margin-top: 10px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(255, 255, 255, 0.25);
+        border-top-color: #ffffff;
+        animation:
+          girar 0.8s linear infinite,
+          surgir 300ms 180ms ease-out both;
+      }
+      .versao {
+        position: absolute;
+        right: 14px;
+        bottom: 12px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      @keyframes girar {
+        to {
+          rotate: 360deg;
+        }
+      }
+      @keyframes surgir {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        svg,
+        h1,
+        p {
+          animation: none;
+        }
+        .spinner {
+          animation-duration: 2s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- mesmo desenho de build/icon.svg -->
+      <svg viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs>
+          <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#22c55e" />
+            <stop offset="1" stop-color="#15803d" />
+          </linearGradient>
+          <linearGradient id="brilho" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.16" />
+            <stop offset="0.55" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#fundo)" />
+        <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#brilho)" />
+        <g fill="none" stroke="#ffffff" stroke-width="84" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M226 316 V708" />
+          <path d="M226 316 H348 A104 104 0 0 1 348 524 H226" />
+          <path d="M338 524 L436 708" />
+          <path d="M802 408 C778 368 738 352 696 352 C636 352 592 384 592 438 C592 494 642 508 696 518 C754 528 806 546 806 606 C806 662 758 690 696 690 C650 690 618 674 596 642" />
+          <path d="M696 270 V352" />
+          <path d="M696 690 V772" />
+        </g>
+      </svg>
+      <h1>Controle Financeiro</h1>
+      <p>Carregando seus dados…</p>
+      <div class="spinner" role="progressbar" aria-label="Carregando"></div>
+    </main>
+    <span class="versao" id="versao"></span>
+    <script>
+      // versão do app, passada pelo processo principal na URL (?versao=0.1.0)
+      const versao = new URLSearchParams(location.search).get('versao')
+      if (versao) document.getElementById('versao').textContent = 'v' + versao
+    </script>
+  </body>
+</html>
