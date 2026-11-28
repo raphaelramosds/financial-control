@@ -39,8 +39,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button'
 
 // ---- Inputs -----------------------------------------------------------------
+// Campos sem borda e sem contorno de foco: o fundo cinza-claro marca o campo e clareia no foco.
 const campo =
-  'h-9 w-full rounded-md border border-border bg-surface px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50 aria-invalid:border-negative'
+  'h-9 w-full rounded-md border-0 bg-slate-100 px-3 text-sm outline-none ring-0 focus:bg-slate-50 focus:outline-none focus-visible:outline-none disabled:opacity-50 aria-invalid:bg-red-50'
 
 export const Input = forwardRef<HTMLInputElement, ComponentProps<'input'>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(campo, className)} {...props} />
