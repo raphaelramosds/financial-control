@@ -181,9 +181,21 @@ interface ItemCaixinha {
   nome: string
   valor: Cents
   observacoes?: string
+  /** Nome do banco, exibido em caixa alta dentro da barra. */
+  banco?: string
   /** Cor da barra (cor do banco da caixinha). */
   cor?: string
 }
+
+/** Texto escuro ou branco, o que tiver mais contraste com a cor de fundo '#rrggbb'. */
+function corDoTextoSobre(fundo: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(fundo.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  const luminancia = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminancia > 0.4 ? '#1f2937' : '#ffffff'
+}
+
+/** Largura aproximada de um texto em px (para decidir se o nome do banco cabe na barra). */
+const larguraTexto = (texto: string, fonte: number) => texto.length * fonte * 0.62
 
 /** Caixa exibida ao passar o mouse numa barra de caixinha: nome, aporte mensal e observações. */
 function TooltipCaixinha({ active, payload }: { active?: boolean; payload?: readonly { payload?: unknown }[] }) {
@@ -192,6 +204,7 @@ function TooltipCaixinha({ active, payload }: { active?: boolean; payload?: read
   return (
     <div className="max-w-xs rounded-md border bg-white px-3 py-2 text-xs shadow-md" style={{ borderColor: GRADE, color: TEXTO }}>
       <p className="font-semibold">{item.nome}</p>
+      {item.banco && <p className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: TEXTO_MUDO }}>{item.banco}</p>}
       <p className="mt-0.5 tabular">Aporte mensal: {reais(item.valor)}</p>
       {item.observacoes?.trim() && (
         <p className="mt-1.5 whitespace-pre-line border-t pt-1.5" style={{ borderColor: GRADE, color: TEXTO_MUDO }}>
@@ -205,12 +218,47 @@ function TooltipCaixinha({ active, payload }: { active?: boolean; payload?: read
 export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: ItemCaixinha[] }) {
   if (itens.length === 0) return <EmptyState>Nenhuma caixinha cadastrada.</EmptyState>
   const altura = Math.max(160, itens.length * 36 + 24)
+
+  /**
+   * Rótulos de cada barra: o valor logo à direita e o banco em caixa alta, esmaecido, dentro da
+   * barra (ou depois do valor, em cinza, quando a barra é curta demais para o nome caber).
+   */
+  const rotulo = (props: { x?: unknown; y?: unknown; width?: unknown; height?: unknown; index?: number }) => {
+    const item = itens[props.index ?? -1]
+    if (!item) return null
+    const x = Number(props.x)
+    const y = Number(props.y)
+    const largura = Math.max(0, Number(props.width))
+    const meio = y + Number(props.height) / 2
+    const valor = reais(item.valor)
+    const banco = item.banco?.toUpperCase() ?? ''
+    const xValor = x + largura + 6
+    const cabeDentro = banco && larguraTexto(banco, 9.5) + 14 <= largura
+    return (
+      <g>
+        <text x={xValor} y={meio} dominantBaseline="central" fill={TEXTO} fontSize={12}>
+          {valor}
+        </text>
+        {banco && cabeDentro && (
+          <text x={x + 7} y={meio} dominantBaseline="central" fill={corDoTextoSobre(item.cor ?? VERDE)} fillOpacity={0.7} fontSize={9.5} fontWeight={600} letterSpacing={0.6}>
+            {banco}
+          </text>
+        )}
+        {banco && !cabeDentro && (
+          <text x={xValor + larguraTexto(valor, 12) + 8} y={meio} dominantBaseline="central" fill={TEXTO_MUDO} fillOpacity={0.8} fontSize={9.5} fontWeight={600} letterSpacing={0.6}>
+            {banco}
+          </text>
+        )}
+      </g>
+    )
+  }
+
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={itens} layout="vertical" margin={{ top: 4, right: 96, left: 8, bottom: 4 }}>
         <CartesianGrid horizontal={false} stroke={GRADE} />
         <XAxis type="number" tickFormatter={reaisCurto} {...eixo} />
-        <YAxis type="category" dataKey="nome" {...eixo} axisLine={false} width={150} />
+        <YAxis type="category" dataKey="nome" {...eixo} axisLine={false} width={130} />
         <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipCaixinha active={p.active} payload={p.payload} />} />
         <Bar
           dataKey="valor"
@@ -218,12 +266,14 @@ export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: I
           fill={VERDE}
           radius={[0, 4, 4, 0]}
           maxBarSize={22}
+          // caixinhas com valor 0 ainda ganham um filete (o Recharts não desenha barras de tamanho zero, nem seus rótulos)
+          minPointSize={2}
           isAnimationActive={animar}
-          label={{ position: 'right', formatter: (v: unknown) => reais(Number(v)), fill: TEXTO, fontSize: 12 }}
         >
           {itens.map((item, i) => (
             <Cell key={i} fill={item.cor ?? VERDE} />
           ))}
+          <LabelList dataKey="valor" content={rotulo} />
         </Bar>
       </BarChart>
     </ResponsiveContainer>
