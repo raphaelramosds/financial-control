@@ -74,7 +74,7 @@ caixinha         (id, banco_id, nome, percentual_cdi, observacoes,
                   tipo_valor TEXT,                -- 'fixo' | 'calculado'
                   regra_calculo TEXT NULL,        -- 'fatura_cartao' | 'contas_a_vista'
                   valor_fixo NULL)
-config           (chave PK, valor JSON)           -- diversao, multiplicadorReserva (6), notas, observacaoDashboard
+config           (chave PK, valor JSON)           -- diversao, multiplicadorReserva (6), notas
 saldo_bancario   (id, banco_id, mes, saldo)       -- UNIQUE(banco_id, mes)
 ```
 Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual**, sem histórico por mês: o usuário atualiza os valores manualmente quando mudarem.
@@ -95,7 +95,6 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
   4. Detalhamento das contas fixas (rosca).
   5. Quanto guardar em cada caixinha por mês (barras).
   6. Evolução do saldo total por mês (linha).
-- Bloco de observação editável (ex.: prioridade de alocação das sobras: Emergência → Aposentadoria).
 
 ### 4.2 Orçamento mensal
 - CRUD de contas fixas, com categoria (*Assinatura*, *À vista*, ...). **Todas as contas cadastradas entram no total.**
@@ -119,7 +118,7 @@ Orçamento (contas fixas, receitas fixas, caixinhas) guarda **só o estado atual
 - Backup e restauração manuais do arquivo `.db` (sem backup automático).
 
 ### 4.5 Configurações
-- Multiplicador da reserva (6), valor de diversão e observação do dashboard.
+- Multiplicador da reserva (6) e valor de diversão.
 - Interface somente com **tema claro** (sem tema escuro nem alternância de tema).
 
 ---

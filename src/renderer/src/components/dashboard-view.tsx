@@ -110,12 +110,6 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           <ChartCaixinhas itens={o.caixinhas.map((c) => ({ nome: `${c.nome} (${c.bancoNome})`, valor: c.valor }))} animar={animar} />
         </div>
       </Card>
-
-      {d.observacao && (
-        <Card className="border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900 break-inside-avoid">
-          <strong>Obs.:</strong> {d.observacao}
-        </Card>
-      )}
     </div>
   )
 }

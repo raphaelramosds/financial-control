@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { ConfigInput } from '@shared/schemas'
 import { Carregando, Page } from '@renderer/components/page'
 import { useToast } from '@renderer/components/toast'
-import { Button, Card, CardHeader, Field, Input, Textarea } from '@renderer/components/ui'
+import { Button, Card, CardHeader, Field, Input } from '@renderer/components/ui'
 import { api, useAcao, useConfig } from '@renderer/lib/api'
 
 export function ConfiguracoesPage() {
@@ -49,9 +49,6 @@ export function ConfiguracoesPage() {
                 onChange={(e) => set('multiplicadorReserva', Number(e.target.value))}
               />
               <span className="text-xs text-muted">Meta da reserva = multiplicador × total das contas fixas (meses de custo fixo).</span>
-            </Field>
-            <Field label="Observação exibida no dashboard">
-              <Textarea rows={3} value={form.observacaoDashboard} onChange={(e) => set('observacaoDashboard', e.target.value)} />
             </Field>
             <div className="flex justify-end">
               <Button type="submit" disabled={salvar.isPending}>

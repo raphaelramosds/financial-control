@@ -79,9 +79,7 @@ function crud<Row, S extends z.ZodType>(
 export const CONFIG_PADRAO: Config = {
   diversao: 0,
   multiplicadorReserva: 6,
-  notas: '',
-  observacaoDashboard:
-    'Qualquer valor que sobrar, a ordem de prioridade para alocá-lo deve ser: 1º Emergência e 2º Aposentadoria.'
+  notas: ''
 }
 
 export function criarRepositorios(db: Db) {
@@ -150,7 +148,7 @@ export function criarRepositorios(db: Db) {
     config: {
       get: (): Config => {
         const rows = db.select().from(t.config).all()
-        const salvo = Object.fromEntries(rows.map((r) => [r.chave, JSON.parse(r.valor)]))
+        const salvo = Object.fromEntries(rows.filter((r) => r.chave in CONFIG_PADRAO).map((r) => [r.chave, JSON.parse(r.valor)]))
         return { ...CONFIG_PADRAO, ...salvo }
       },
       set: (input: ConfigInput): Config => {

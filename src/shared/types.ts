@@ -68,7 +68,6 @@ export interface Config {
   diversao: Cents
   multiplicadorReserva: number
   notas: string
-  observacaoDashboard: string
 }
 
 export interface CaixinhaComValor extends Caixinha {
@@ -111,7 +110,6 @@ export interface Dashboard {
   receitasFixas: ReceitaFixa[]
   transportePorMes: { mes: Mes; total: Cents; porApp: Record<string, Cents> }[]
   apps: string[]
-  observacao: string
 }
 
 export type TipoRelatorio = 'dashboard' | 'orcamento' | 'saldos'

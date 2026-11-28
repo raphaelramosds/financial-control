@@ -27,8 +27,7 @@ export function criarResumo(repos: Repositorios) {
       contasFixas: repos.contasFixas.list(),
       receitasFixas: repos.receitasFixas.list(),
       transportePorMes: transportePorMes(transporte),
-      apps: [...new Set(transporte.map((x) => x.app))].sort(),
-      observacao: repos.config.get().observacaoDashboard
+      apps: [...new Set(transporte.map((x) => x.app))].sort()
     }
   }
 
