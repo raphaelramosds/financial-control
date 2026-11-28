@@ -83,7 +83,11 @@
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Controle Financeiro"
     },
-    "npmRebuild": false
+    "npmRebuild": false,
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ]
   },
   "author": "Controle Financeiro"
 }
