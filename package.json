@@ -12,7 +12,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "dist": "electron-vite build && electron-builder --win",
-    "postinstall": "install-electron"
+    "postinstall": "install-electron",
+    "icon": "electron scripts/gerar-icone.cjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
@@ -60,6 +61,7 @@
     },
     "files": [
       "out/**/*",
+      "resources/**/*",
       "package.json"
     ],
     "asarUnpack": [
@@ -68,7 +70,8 @@
     "win": {
       "target": [
         "nsis"
-      ]
+      ],
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,

@@ -18,7 +18,10 @@ if (!app.requestSingleInstanceLock()) {
   })
 
   app.whenReady().then(() => {
-    app.setAppUserModelId('br.controlefinanceiro.app')
+    // Só no app instalado: em desenvolvimento (electron.exe) um AppUserModelID sem atalho
+    // registrado faz o Windows mostrar o ícone do Electron na barra de tarefas, em vez do
+    // ícone da janela.
+    if (app.isPackaged) app.setAppUserModelId('br.controlefinanceiro.app')
     ctx = criarContexto(join(app.getPath('userData'), 'financeiro.db'))
     registrarIpc(ctx)
     criarJanela()

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22c55e"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+    <linearGradient id="brilho" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- fundo verde arredondado -->
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#fundo)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#brilho)"/>
+
+  <!-- "R$" desenhado com traços (não depende de fonte) -->
+  <g fill="none" stroke="#ffffff" stroke-width="84" stroke-linecap="round" stroke-linejoin="round">
+    <!-- R -->
+    <path d="M226 316 V708"/>
+    <path d="M226 316 H348 A104 104 0 0 1 348 524 H226"/>
+    <path d="M338 524 L436 708"/>
+    <!-- $ -->
+    <path d="M802 408 C778 368 738 352 696 352 C636 352 592 384 592 438 C592 494 642 508 696 518 C754 528 806 546 806 606 C806 662 758 690 696 690 C650 690 618 674 596 642"/>
+    <path d="M696 270 V352"/>
+    <path d="M696 690 V772"/>
+  </g>
+</svg>

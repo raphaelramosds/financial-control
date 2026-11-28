@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { BrowserWindow, shell } from 'electron'
+import icone from '../../resources/icon.png?asset'
 
 const PRELOAD = join(__dirname, '../preload/index.js')
 
@@ -11,6 +12,7 @@ export function criarJanela(opcoes: { show?: boolean; hash?: string } = {}): Bro
     minHeight: 640,
     show: false,
     title: 'Controle Financeiro',
+    icon: icone,
     backgroundColor: '#f8fafc',
     autoHideMenuBar: true,
     webPreferences: {
