@@ -1,15 +1,15 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { formatBRL, type Cents } from '@shared/money'
-import { mesLabel } from '@shared/month'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { formatBRL } from '@shared/money'
+import type { Mes } from '@shared/month'
 import type { CaixinhaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
 import type { Caixinha, ContaFixa, ReceitaFixa } from '@shared/types'
-import { AdicionarMes } from '@renderer/components/adicionar-mes'
+import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { StatCard } from '@renderer/components/dashboard-view'
 import { CaixinhaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
+import { TransporteMesDialog } from '@renderer/components/mes-dialogs'
 import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
-import { Button, Card, CardHeader, EmptyState, Input, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
-import { MoneyInput } from '@renderer/components/ui/money-input'
+import { Button, Card, CardHeader, EmptyState, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import {
   api,
@@ -175,104 +175,21 @@ function ReceitasFixasCard() {
 }
 
 // ---- Transporte ---------------------------------------------------------------
-function CelulaValor({ valor, onSalvar }: { valor: Cents; onSalvar: (v: Cents) => void }) {
-  const [atual, setAtual] = useState<Cents | null>(valor)
-  useEffect(() => setAtual(valor), [valor])
-  return (
-    <MoneyInput
-      className="h-8"
-      value={atual}
-      onChange={setAtual}
-      onBlur={() => {
-        if (atual !== null && atual !== valor) onSalvar(atual)
-        if (atual === null) setAtual(valor)
-      }}
-    />
-  )
-}
-
 function TransporteCard() {
   const { data: registros = [] } = useTransporte()
-  const [novoApp, setNovoApp] = useState('')
-  const [appsExtras, setAppsExtras] = useState<string[]>([])
-  const [mesesExtras, setMesesExtras] = useState<string[]>([])
-  const upsert = useAcao((mes: string, app: string, valor: Cents) => api.transporte.upsert({ mes, app, valor }))
-  const removerMes = useAcao((mes: string) => api.transporte.removeMes(mes), 'Mês removido.')
-
-  // Uber e 99 aparecem sempre; outros apps entram ao serem adicionados ou ao terem lançamentos.
-  const apps = [...new Set(['Uber', '99', ...registros.map((r) => r.app), ...appsExtras])]
-  const meses = [...new Set([...registros.map((r) => r.mes), ...mesesExtras])].sort()
-  const valor = (mes: string, app: string) => registros.find((r) => r.mes === mes && r.app === app)?.valor ?? 0
-
-  const adicionarApp = () => {
-    const nome = novoApp.trim()
-    if (nome && !apps.includes(nome)) setAppsExtras((a) => [...a, nome])
-    setNovoApp('')
-  }
+  const [mesAberto, setMesAberto] = useState<Mes | null>(null)
+  const meses = [...new Set(registros.map((r) => r.mes))]
+  const totalDoMes = (mes: Mes) => registros.filter((r) => r.mes === mes).reduce((s, r) => s + r.valor, 0)
 
   return (
     <Card>
-      <CardHeader
-        title="Transporte por aplicativo"
-        description="Gasto mensal; o maior mês entra na caixinha Fatura cartão"
-        actions={
-          <>
-            <Input className="h-8 w-36" placeholder="Novo aplicativo" value={novoApp} onChange={(e) => setNovoApp(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && adicionarApp()} />
-            <Button size="sm" variant="outline" onClick={adicionarApp} disabled={!novoApp.trim()}>
-              Adicionar app
-            </Button>
-            <AdicionarMes meses={meses} onAdicionar={(m) => setMesesExtras((x) => [...x, m])} />
-          </>
-        }
+      <CardHeader title="Transporte por aplicativo" description="Clique num mês para lançar ou editar; o maior mês entra na caixinha Fatura cartão" />
+      <CalendarioAnual
+        meses={meses}
+        onSelecionar={setMesAberto}
+        conteudo={(mes) => <span className="text-sm font-semibold tabular text-foreground">{formatBRL(totalDoMes(mes))}</span>}
       />
-      {meses.length === 0 ? (
-        <EmptyState>Nenhum mês lançado. Escolha um mês e clique em "Adicionar mês".</EmptyState>
-      ) : (
-        <Table>
-          <thead>
-            <tr>
-              <Th>Mês</Th>
-              {apps.map((a) => (
-                <Th key={a} className="text-right">
-                  {a}
-                </Th>
-              ))}
-              <Th className="text-right">Total</Th>
-              <Th className="w-12" />
-            </tr>
-          </thead>
-          <tbody>
-            {meses.map((mes) => {
-              const total = apps.reduce((s, a) => s + valor(mes, a), 0)
-              return (
-                <tr key={mes}>
-                  <Td className="font-medium">{mesLabel(mes)}</Td>
-                  {apps.map((a) => (
-                    <Td key={a} className="w-40 py-1">
-                      <CelulaValor valor={valor(mes, a)} onSalvar={(v) => upsert.mutate([mes, a, v])} />
-                    </Td>
-                  ))}
-                  <Td className="text-right font-semibold tabular">{formatBRL(total)}</Td>
-                  <Td>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Remover ${mesLabel(mes)}`}
-                      onClick={() => {
-                        if (!confirmar(`Remover os lançamentos de ${mesLabel(mes)}?`)) return
-                        setMesesExtras((m) => m.filter((x) => x !== mes))
-                        removerMes.mutate([mes])
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4 text-negative" />
-                    </Button>
-                  </Td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </Table>
-      )}
+      <TransporteMesDialog mes={mesAberto} registros={registros} onFechar={() => setMesAberto(null)} />
     </Card>
   )
 }
