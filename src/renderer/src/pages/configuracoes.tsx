@@ -1,9 +1,10 @@
-import { DatabaseBackup, RotateCcw } from 'lucide-react'
+import { DatabaseBackup, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { ConfigInput } from '@shared/schemas'
 import { Carregando, Page } from '@renderer/components/page'
 import { useToast } from '@renderer/components/toast'
-import { Button, Card, CardHeader, Field, Input } from '@renderer/components/ui'
+import { Button, Card, CardHeader, Dialog, Field, Input } from '@renderer/components/ui'
 import { api, useAcao, useConfig } from '@renderer/lib/api'
 
 export function ConfiguracoesPage() {
@@ -69,7 +70,87 @@ export function ConfiguracoesPage() {
             </Button>
           </div>
         </Card>
+
+        <ApagarDadosCard />
       </div>
     </Page>
+  )
+}
+
+const CONFIRMACAO = 'APAGAR'
+
+/** Operação destrutiva: apaga todos os dados (com cópia de segurança automática antes). */
+function ApagarDadosCard() {
+  const toast = useToast()
+  const navegar = useNavigate()
+  const [aberto, setAberto] = useState(false)
+  const [texto, setTexto] = useState('')
+  const apagar = useAcao(async () => {
+    const copia = await api.dados.apagarTudo(texto.trim())
+    setAberto(false)
+    toast.sucesso(`Todos os dados foram apagados. Cópia de segurança salva em ${copia}`)
+    navegar('/dashboard')
+  })
+  const confirmado = texto.trim() === CONFIRMACAO
+
+  return (
+    <Card className="border-red-200">
+      <CardHeader title="Apagar dados" description="Remove todos os dados do aplicativo" />
+      <div className="flex items-center justify-between gap-4 p-5">
+        <p className="text-sm text-muted">Apaga bancos, saldos, contas, receitas, caixinhas, transporte e configurações, deixando o app como recém-instalado.</p>
+        <Button
+          variant="danger"
+          className="shrink-0"
+          onClick={() => {
+            setTexto('')
+            setAberto(true)
+          }}
+        >
+          <Trash2 className="h-4 w-4" /> Apagar dados…
+        </Button>
+      </div>
+      <Dialog
+        open={aberto}
+        onOpenChange={(o) => !apagar.isPending && setAberto(o)}
+        title="Apagar todos os dados?"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAberto(false)} disabled={apagar.isPending}>
+              Cancelar
+            </Button>
+            <Button variant="danger" disabled={!confirmado || apagar.isPending} onClick={() => apagar.mutate([])}>
+              <Trash2 className="h-4 w-4" />
+              {apagar.isPending ? 'Apagando…' : 'Apagar tudo'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4 text-sm">
+          <div className="flex gap-3 rounded-md bg-red-50 px-3 py-2.5 text-red-900">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>Esta operação remove permanentemente todos os dados do aplicativo:</p>
+          </div>
+          <ul className="list-disc space-y-0.5 pl-5 text-muted">
+            <li>bancos e saldos de fechamento</li>
+            <li>contas fixas, receitas fixas e caixinhas</li>
+            <li>gastos com transporte</li>
+            <li>configurações</li>
+          </ul>
+          <p className="text-muted">
+            Antes de apagar, uma cópia de segurança dos dados atuais é salva automaticamente na pasta de dados do app; ela pode ser recuperada em
+            "Restaurar backup…".
+          </p>
+          <Field label={`Digite ${CONFIRMACAO} para confirmar`}>
+            <Input
+              autoFocus
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && confirmado && apagar.mutate([])}
+              aria-label="Confirmação"
+            />
+          </Field>
+        </div>
+      </Dialog>
+    </Card>
   )
 }

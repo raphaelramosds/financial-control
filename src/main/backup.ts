@@ -3,6 +3,11 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { app, dialog, type BrowserWindow } from 'electron'
 import { reabrir, type Contexto } from './contexto'
+import { apagarTodosOsDados } from './db'
+import { ErroNegocio } from './repositories'
+
+/** Texto que o usuário precisa digitar para confirmar "Apagar dados". */
+export const CONFIRMACAO_APAGAR = 'APAGAR'
 
 const PREFIXO = 'financeiro-'
 
@@ -65,4 +70,18 @@ export async function restaurarBackup(ctx: Contexto, janela: BrowserWindow | nul
   copyFileSync(origem, ctx.caminho)
   reabrir(ctx)
   return true
+}
+
+/**
+ * Apaga todos os dados do app. Exige o texto de confirmação (proteção extra além da tela) e,
+ * antes de apagar, salva uma cópia de segurança dos dados atuais. Retorna o caminho dessa cópia.
+ */
+export async function apagarDados(ctx: Contexto, confirmacao: string): Promise<string> {
+  if (confirmacao !== CONFIRMACAO_APAGAR) throw new ErroNegocio(`Digite ${CONFIRMACAO_APAGAR} para confirmar.`)
+  const pasta = pastaSeguranca()
+  mkdirSync(pasta, { recursive: true })
+  const copia = join(pasta, `${PREFIXO}antes-de-apagar-${Date.now()}.db`)
+  await ctx.conexao.sqlite.backup(copia)
+  apagarTodosOsDados(ctx.conexao)
+  return copia
 }

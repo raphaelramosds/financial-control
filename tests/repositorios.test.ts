@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { abrirBanco } from '../src/main/db'
+import { abrirBanco, apagarTodosOsDados, type Conexao } from '../src/main/db'
 import { criarRepositorios, ErroNegocio, type Repositorios } from '../src/main/repositories'
 import { criarResumo } from '../src/main/services/resumo'
 
 let repos: Repositorios
+let conexao: Conexao
 
 beforeEach(() => {
-  repos = criarRepositorios(abrirBanco(':memory:').db)
+  conexao = abrirBanco(':memory:')
+  repos = criarRepositorios(conexao.db)
 })
 
 describe('repositórios (SQLite em memória)', () => {
@@ -93,5 +95,25 @@ describe('repositórios (SQLite em memória)', () => {
     expect(resumo.dashboard({ de: '2026-10', ate: '2026-08' }).periodo).toEqual({ de: '2026-08', ate: '2026-10' })
     expect(resumo.dashboard().transportePorMes).toHaveLength(3)
     expect(() => resumo.dashboard({ de: '2026-13' })).toThrow()
+  })
+
+  it('apagar todos os dados deixa o app como numa instalação nova', () => {
+    const [cat] = repos.categorias.list()
+    const b = repos.bancos.create({ nome: 'Nubank', cor: '#ff0000' })
+    repos.caixinhas.create({ bancoId: b.id, nome: 'Reserva', tipoValor: 'fixo', valorFixo: 1000 })
+    repos.contasFixas.create({ descricao: 'Internet', categoriaId: cat.id, valor: 100 })
+    repos.receitasFixas.create({ descricao: 'Salário', valor: 1000 })
+    repos.transporte.upsert({ mes: '2026-10', app: 'Uber', valor: 10 })
+    repos.saldos.upsert({ bancoId: b.id, mes: '2026-10', saldo: 50 })
+    repos.config.set({ multiplicadorReserva: 12 })
+
+    apagarTodosOsDados(conexao)
+
+    for (const lista of [repos.bancos.list(), repos.caixinhas.list(), repos.contasFixas.list(), repos.receitasFixas.list(), repos.transporte.list(), repos.saldos.list()]) {
+      expect(lista).toHaveLength(0)
+    }
+    expect(repos.config.get().multiplicadorReserva).toBe(6)
+    expect(repos.categorias.list().map((c) => c.tipo).sort()).toEqual(['a_vista', 'assinatura'])
+    expect(repos.bancos.create({ nome: 'Novo' }).id).toBe(1) // ids reiniciados
   })
 })

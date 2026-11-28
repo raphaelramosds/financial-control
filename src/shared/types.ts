@@ -160,6 +160,10 @@ export interface Api {
     criar(): Promise<string | null>
     restaurar(): Promise<boolean>
   }
+  dados: {
+    /** Apaga todos os dados (exige o texto "APAGAR"); retorna o caminho da cópia de segurança. */
+    apagarTudo(confirmacao: string): Promise<string>
+  }
   relatorio: {
     exportarPdf(tipo: TipoRelatorio, periodo?: PeriodoInput): Promise<string | null>
   }

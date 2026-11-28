@@ -20,6 +20,7 @@ export const CANAIS = [
   'resumo.dashboard',
   'backup.criar',
   'backup.restaurar',
+  'dados.apagarTudo',
   'relatorio.exportarPdf'
 ] as const
 

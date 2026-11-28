@@ -56,6 +56,23 @@ function seed(db: Db): void {
   }
 }
 
+/** Tabelas de dados, em ordem segura para apagar (dependentes antes das referenciadas). */
+const TABELAS_DE_DADOS = ['saldo_bancario', 'transporte_mes', 'conta_fixa', 'caixinha', 'receita_fixa', 'banco', 'categoria', 'config'] as const
+
+/**
+ * Apaga todos os dados do usuário numa única transação e recria os dados iniciais (categorias
+ * padrão), deixando o app como numa instalação nova. A estrutura e o histórico de migrações ficam.
+ */
+export function apagarTodosOsDados({ sqlite, db }: Conexao): void {
+  sqlite.transaction(() => {
+    for (const tabela of TABELAS_DE_DADOS) sqlite.exec(`DELETE FROM ${tabela}`)
+    // reinicia os ids (AUTOINCREMENT), como num banco recém-criado
+    const temSequencia = sqlite.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sqlite_sequence'").get()
+    if (temSequencia) sqlite.exec(`DELETE FROM sqlite_sequence WHERE name IN (${TABELAS_DE_DADOS.map((t) => `'${t}'`).join(', ')})`)
+    seed(db)
+  })()
+}
+
 /** Abre (ou cria) o banco, aplica migrações pendentes e dados iniciais. Use ':memory:' em testes. */
 export function abrirBanco(caminho: string): Conexao {
   const sqlite = new Database(caminho)

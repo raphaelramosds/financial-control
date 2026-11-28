@@ -4,7 +4,7 @@ import { CANAIS } from '@shared/canais'
 import type { Api, IpcResult } from '@shared/types'
 import type { Contexto } from '../contexto'
 import { ErroNegocio } from '../repositories'
-import { criarBackupManual, restaurarBackup } from '../backup'
+import { apagarDados, criarBackupManual, restaurarBackup } from '../backup'
 import { exportarPdf } from '../relatorio'
 
 /** Mesma forma da Api do renderer, mas cada método pode responder de forma síncrona. */
@@ -53,6 +53,9 @@ function implementacao(ctx: Contexto): Implementacao {
     backup: {
       criar: (janela) => criarBackupManual(ctx, janela),
       restaurar: (janela) => restaurarBackup(ctx, janela)
+    },
+    dados: {
+      apagarTudo: (_, confirmacao) => apagarDados(ctx, confirmacao)
     },
     relatorio: {
       exportarPdf: (janela, tipo, periodo) => exportarPdf(tipo, janela, periodo)
