@@ -275,16 +275,17 @@ function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nom
   return (
     <div className="space-y-2 text-sm">
       <span className="font-medium">Cor</span>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onChange(null)}
-          aria-pressed={valor === null}
-          className={cn('flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs', valor === null ? 'bg-slate-700 text-white' : 'bg-slate-100 hover:bg-slate-200')}
-        >
-          <span className="h-3.5 w-3.5 rounded-full" style={{ background: automatica }} />
-          Automática
-        </button>
+      <button
+        type="button"
+        onClick={() => onChange(null)}
+        aria-pressed={valor === null}
+        className={cn('flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs', valor === null ? 'bg-slate-700 text-white' : 'bg-slate-100 hover:bg-slate-200')}
+      >
+        <span className="h-3.5 w-3.5 rounded-full" style={{ background: automatica }} />
+        Automática
+      </button>
+      {/* Cores predefinidas e, logo depois, a cor personalizada, todas numa linha só. */}
+      <div className="flex items-center gap-2">
         {CORES_SUGERIDAS.map((cor) => amostra(cor, valor?.toLowerCase() === cor, cor, () => onChange(cor)))}
         <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]" title="Outra cor">
           <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={atual} onChange={(e) => onChange(e.target.value)} aria-label="Outra cor" />
