@@ -4,7 +4,7 @@ import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
-import { ChartCaixinhas, ChartContasReceitas, ChartEvolucaoSaldo, ChartRosca, ChartTransporte } from './charts'
+import { ChartCaixinhas, ChartContasReceitas, ChartEvolucaoSaldo, ChartRosca, ChartTransporte, VERDES, VERMELHOS } from './charts'
 import { Card, CardHeader } from './ui'
 
 export function StatCard({ titulo, valor, detalhe, tom }: { titulo: string; valor: ReactNode; detalhe?: ReactNode; tom?: 'positivo' | 'negativo' }) {
@@ -93,13 +93,13 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
         <Card className="break-inside-avoid">
           <CardHeader title="Detalhamento das receitas fixas" />
           <div className="p-4">
-            <ChartRosca itens={d.receitasFixas.map((r) => ({ nome: r.descricao, valor: r.valor }))} animar={animar} altura={180} />
+            <ChartRosca itens={d.receitasFixas.map((r) => ({ nome: r.descricao, valor: r.valor }))} paleta={VERDES} animar={animar} altura={180} />
           </div>
         </Card>
         <Card className="break-inside-avoid">
           <CardHeader title="Detalhamento das contas fixas" />
           <div className="p-4">
-            <ChartRosca itens={d.contasFixas.map((c) => ({ nome: c.descricao, valor: c.valor }))} animar={animar} altura={180} />
+            <ChartRosca itens={d.contasFixas.map((c) => ({ nome: c.descricao, valor: c.valor }))} paleta={VERMELHOS} animar={animar} altura={180} />
           </div>
         </Card>
       </div>

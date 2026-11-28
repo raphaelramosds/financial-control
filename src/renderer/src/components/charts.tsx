@@ -18,9 +18,29 @@ import { mesLabel } from '@shared/month'
 import type { Dashboard } from '@shared/types'
 import { EmptyState } from './ui'
 
-/** Paleta categórica (ordem fixa, validada para daltonismo). Nunca reciclar cores por posição. */
-export const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948']
+/**
+ * Paleta do app: receitas e valores guardados em tons de verde, despesas em tons de vermelho.
+ * Os tons alternam escuro/claro para fatias vizinhas se distinguirem; as legendas sempre trazem
+ * nome e valor, então a identificação nunca depende só da cor.
+ */
+export const VERDES = ['#1e8e3e', '#81c995', '#137333', '#a8dab5', '#34a853', '#0d652d', '#ceead6']
+export const VERMELHOS = ['#d93025', '#f6aea9', '#8c1007', '#f28b82', '#b3261e', '#fad2cf', '#5c0b05']
+const VERDE = VERDES[0]
+const VERMELHO = VERMELHOS[0]
 const OUTROS = '#94a3b8'
+
+/** Cor fixa de cada aplicativo de transporte (a cor acompanha o app, não a posição na legenda). */
+const CORES_APPS: Record<string, string> = { uber: '#3c4043', '99': '#fbbc04' }
+const CORES_OUTROS_APPS = ['#4285f4', '#a142f4', '#12b5cb', '#fa7b17', '#f538a0', '#5f6368']
+
+export function corDoApp(app: string): string {
+  const chave = app.trim().toLowerCase()
+  if (CORES_APPS[chave]) return CORES_APPS[chave]
+  // apps cadastrados pelo usuário: cor estável derivada do nome
+  let h = 0
+  for (const ch of chave) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return CORES_OUTROS_APPS[h % CORES_OUTROS_APPS.length]
+}
 const TEXTO = '#334155'
 const TEXTO_MUDO = '#64748b'
 const GRADE = '#e2e8f0'
@@ -36,6 +56,9 @@ const eixo = { stroke: GRADE, tick: { fill: TEXTO_MUDO, fontSize: 12 }, tickLine
 const tooltip = {
   formatter: (v: unknown) => reais(Number(v)),
   contentStyle: { borderRadius: 6, borderColor: GRADE, fontSize: 12, color: TEXTO },
+  // texto das linhas na cor padrão (por padrão o Recharts usa a cor da série, ilegível no amarelo do 99)
+  itemStyle: { color: TEXTO },
+  labelStyle: { color: TEXTO },
   cursor: { fill: 'rgba(148,163,184,0.12)' }
 }
 
@@ -54,13 +77,13 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
         <XAxis dataKey="mes" {...eixo} />
         <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
         <Tooltip {...tooltip} />
-        {apps.length > 1 && <Legend wrapperStyle={{ fontSize: 12, color: TEXTO }} />}
+        {apps.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: TEXTO }}>{v}</span>} />}
         {apps.map((app, i) => (
           <Bar
             key={app}
             dataKey={app}
             stackId="t"
-            fill={SERIES[i % SERIES.length]}
+            fill={corDoApp(app)}
             stroke="#ffffff"
             strokeWidth={1}
             radius={i === apps.length - 1 ? [4, 4, 0, 0] : 0}
@@ -75,8 +98,8 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
 
 export function ChartContasReceitas({ contas, receitas, animar = true, altura = 220 }: ChartProps & { contas: Cents; receitas: Cents }) {
   const dados = [
-    { nome: 'Contas fixas', valor: contas, cor: SERIES[1] },
-    { nome: 'Receitas fixas', valor: receitas, cor: SERIES[0] }
+    { nome: 'Contas fixas', valor: contas, cor: VERMELHO },
+    { nome: 'Receitas fixas', valor: receitas, cor: VERDE }
   ]
   return (
     <ResponsiveContainer width="100%" height={altura}>
@@ -96,13 +119,13 @@ export function ChartContasReceitas({ contas, receitas, animar = true, altura = 
 }
 
 /** Rosca com no máximo 7 fatias; o restante é agrupado em "Outros". */
-export function ChartRosca({ itens, animar = true, altura = 240 }: ChartProps & { itens: { nome: string; valor: Cents }[] }) {
+export function ChartRosca({ itens, paleta, animar = true, altura = 240 }: ChartProps & { itens: { nome: string; valor: Cents }[]; paleta: string[] }) {
   const positivos = itens.filter((i) => i.valor > 0).sort((a, b) => b.valor - a.valor)
   if (positivos.length === 0) return <EmptyState>Nada cadastrado ainda.</EmptyState>
   const principais = positivos.slice(0, positivos.length > MAX_FATIAS ? MAX_FATIAS - 1 : MAX_FATIAS)
   const resto = positivos.slice(principais.length)
   const dados = [
-    ...principais.map((p, i) => ({ ...p, cor: SERIES[i] })),
+    ...principais.map((p, i) => ({ ...p, cor: paleta[i % paleta.length] })),
     ...(resto.length ? [{ nome: `Outros (${resto.length})`, valor: resto.reduce((a, b) => a + b.valor, 0), cor: OUTROS }] : [])
   ]
   const total = dados.reduce((a, b) => a + b.valor, 0)
@@ -126,7 +149,7 @@ export function ChartRosca({ itens, animar = true, altura = 240 }: ChartProps & 
                 <Cell key={d.nome} fill={d.cor} />
               ))}
             </Pie>
-            <Tooltip formatter={(v) => reais(Number(v))} contentStyle={tooltip.contentStyle} />
+            <Tooltip formatter={(v) => reais(Number(v))} contentStyle={tooltip.contentStyle} itemStyle={tooltip.itemStyle} labelStyle={tooltip.labelStyle} />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -180,7 +203,7 @@ export function ChartCaixinhas({ itens, animar = true }: ChartProps & { itens: I
         <Bar
           dataKey="valor"
           name="Aporte mensal"
-          fill={SERIES[0]}
+          fill={VERDE}
           radius={[0, 4, 4, 0]}
           maxBarSize={22}
           isAnimationActive={animar}
@@ -200,14 +223,14 @@ export function ChartEvolucaoSaldo({ historico, animar = true, altura = 240 }: C
         <CartesianGrid vertical={false} stroke={GRADE} />
         <XAxis dataKey="mes" {...eixo} />
         <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={80} />
-        <Tooltip formatter={(v) => reais(Number(v))} contentStyle={tooltip.contentStyle} />
+        <Tooltip formatter={(v) => reais(Number(v))} contentStyle={tooltip.contentStyle} itemStyle={tooltip.itemStyle} labelStyle={tooltip.labelStyle} />
         <Line
           type="monotone"
           dataKey="total"
           name="Saldo total"
-          stroke={SERIES[0]}
+          stroke={VERDE}
           strokeWidth={2}
-          dot={{ r: 4, fill: SERIES[0], stroke: '#ffffff', strokeWidth: 2 }}
+          dot={{ r: 4, fill: VERDE, stroke: '#ffffff', strokeWidth: 2 }}
           activeDot={{ r: 6 }}
           isAnimationActive={animar}
         />
