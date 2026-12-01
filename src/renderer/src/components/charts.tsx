@@ -13,6 +13,7 @@ import {
   YAxis
 } from 'recharts'
 import { useState } from 'react'
+import { corDoApp } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import type { Dashboard } from '@shared/types'
@@ -26,18 +27,6 @@ import { EmptyState } from './ui'
 export const VERDE = '#1e8e3e'
 export const VERMELHO = '#d93025'
 
-/** Cor fixa de cada aplicativo de transporte (a cor acompanha o app, não a posição na legenda). */
-const CORES_APPS: Record<string, string> = { uber: '#3c4043', '99': '#fbbc04' }
-const CORES_OUTROS_APPS = ['#4285f4', '#a142f4', '#12b5cb', '#fa7b17', '#f538a0', '#5f6368']
-
-export function corDoApp(app: string): string {
-  const chave = app.trim().toLowerCase()
-  if (CORES_APPS[chave]) return CORES_APPS[chave]
-  // apps cadastrados pelo usuário: cor estável derivada do nome
-  let h = 0
-  for (const ch of chave) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return CORES_OUTROS_APPS[h % CORES_OUTROS_APPS.length]
-}
 const TEXTO = '#334155'
 const TEXTO_MUDO = '#64748b'
 const GRADE = '#e2e8f0'

@@ -5,6 +5,7 @@ import type { Api, IpcResult } from '@shared/types'
 import type { Contexto } from '../contexto'
 import { ErroNegocio } from '../repositories'
 import { apagarDados, criarBackupManual, restaurarBackup } from '../backup'
+import { exportarXlsx } from '../relatorio'
 
 /** Mesma forma da Api do renderer, mas cada método pode responder de forma síncrona. */
 type Implementacao = {
@@ -55,6 +56,9 @@ function implementacao(ctx: Contexto): Implementacao {
     },
     dados: {
       apagarTudo: (_, confirmacao) => apagarDados(ctx, confirmacao)
+    },
+    relatorio: {
+      exportarXlsx: (janela, periodo) => exportarXlsx(ctx, janela, periodo)
     },
     app: {
       // Adiado para a resposta do IPC chegar ao renderer antes de as janelas fecharem.

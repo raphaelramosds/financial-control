@@ -44,3 +44,16 @@ export function corAutomaticaBanco(nome: string): string {
 export function corDoBanco(banco: { nome: string; cor: string | null }): string {
   return banco.cor && COR_REGEX.test(banco.cor) ? banco.cor : corAutomaticaBanco(banco.nome)
 }
+
+/** Cor fixa de cada aplicativo de transporte (a cor acompanha o app, não a posição na legenda). */
+const CORES_APPS: Record<string, string> = { uber: '#3c4043', '99': '#fbbc04' }
+const CORES_OUTROS_APPS = ['#4285f4', '#a142f4', '#12b5cb', '#fa7b17', '#f538a0', '#5f6368']
+
+export function corDoApp(app: string): string {
+  const chave = app.trim().toLowerCase()
+  if (CORES_APPS[chave]) return CORES_APPS[chave]
+  // apps cadastrados pelo usuário: cor estável derivada do nome
+  let h = 0
+  for (const ch of chave) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return CORES_OUTROS_APPS[h % CORES_OUTROS_APPS.length]
+}

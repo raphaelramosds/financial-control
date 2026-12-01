@@ -174,6 +174,10 @@ export interface Api {
     /** Apaga todos os dados (exige o texto "APAGAR"); retorna o caminho da cópia de segurança. */
     apagarTudo(confirmacao: string): Promise<string>
   }
+  relatorio: {
+    /** Planilha com as abas Orçamento e Contas bancárias (tabelas e gráficos). */
+    exportarXlsx(periodo?: PeriodoInput): Promise<string | null>
+  }
   app: {
     /** Fecha o aplicativo. */
     sair(): Promise<void>

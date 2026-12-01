@@ -9,7 +9,7 @@ import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { Evolucao, StatCard } from '@renderer/components/dashboard-view'
 import { BancoDialog } from '@renderer/components/forms'
 import { SaldoMesDialog } from '@renderer/components/mes-dialogs'
-import { Carregando, Page } from '@renderer/components/page'
+import { BotaoXlsx, Carregando, Page } from '@renderer/components/page'
 import { Button, Card, CardHeader, EmptyState, linhaClicavel } from '@renderer/components/ui'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import { api, useAcao, useBancos, useResumoSaldos, useSaldos } from '@renderer/lib/api'
@@ -111,7 +111,7 @@ function GradeSaldos() {
 export function ContasBancariasPage() {
   const { data: r } = useResumoSaldos()
   return (
-    <Page title="Contas bancárias" description="Saldos mensais e evolução">
+    <Page title="Contas bancárias" description="Saldos mensais e evolução" actions={<BotaoXlsx />}>
       {!r ? (
         <Carregando />
       ) : (

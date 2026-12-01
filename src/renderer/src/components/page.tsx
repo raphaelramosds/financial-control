@@ -1,4 +1,8 @@
+import { FileSpreadsheet } from 'lucide-react'
 import type { ReactNode } from 'react'
+import type { PeriodoInput } from '@shared/schemas'
+import { api, useAcao } from '@renderer/lib/api'
+import { Button } from './ui'
 
 export function Page({ title, description, actions, children }: { title: string; description?: string; actions?: ReactNode; children: ReactNode }) {
   return (
@@ -12,6 +16,17 @@ export function Page({ title, description, actions, children }: { title: string;
       </header>
       {children}
     </div>
+  )
+}
+
+/** Exporta a planilha do Excel com as abas Orçamento e Contas bancárias. */
+export function BotaoXlsx({ periodo }: { periodo?: PeriodoInput }) {
+  const exportar = useAcao(async () => api.relatorio.exportarXlsx(periodo))
+  return (
+    <Button variant="outline" disabled={exportar.isPending} onClick={() => exportar.mutate([])}>
+      <FileSpreadsheet className="h-4 w-4" />
+      {exportar.isPending ? 'Gerando planilha…' : 'Exportar planilha'}
+    </Button>
   )
 }
 

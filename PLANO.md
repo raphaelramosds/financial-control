@@ -37,6 +37,7 @@ Aplicativo desktop offline para controle financeiro pessoal, organizado em três
 | Banco | **SQLite** via **better-sqlite3** | Síncrono, rápido, roda só no processo main |
 | ORM/migrações | **Drizzle ORM** + **drizzle-kit** | Schema tipado, migrações versionadas aplicadas no startup |
 | Datas / dinheiro | **date-fns** (locale pt-BR) · valores em **centavos inteiros** · `Intl.NumberFormat('pt-BR', {currency:'BRL'})` | Evita erro de ponto flutuante |
+| Exportação | Planilha **.xlsx** gerada no processo main (gerador próprio em `src/main/xlsx`) | Abas Orçamento e Contas bancárias com tabelas e gráficos nativos do Excel, sem dependência extra |
 | Empacotamento | **electron-builder** (NSIS para Windows), `npmRebuild: false` | O better-sqlite3 13 traz binários N-API prontos que servem para Node e Electron, então não há recompilação nativa (nem Visual Studio) |
 | Testes | **Vitest** (regras de cálculo e repositórios com SQLite em memória) · **Playwright** (E2E Electron) | |
 | Qualidade | ESLint + Prettier + Husky | |
@@ -93,6 +94,7 @@ Orçamento (contas fixas, receitas fixas, economias) guarda **só o estado atual
   3. Detalhamento das receitas fixas (rosca).
   4. Detalhamento das contas fixas (rosca).
   5. **Quanto devo guardar por mês?** (barras, logo abaixo dos cards); ao clicar numa economia calculada, um modal mostra as contas que ela soma.
+  6. Evolução do saldo total por mês (linha) — na planilha exportada (aba Contas bancárias), fora do dashboard.
 
 ### 4.2 Orçamento mensal
 - CRUD de contas fixas, com categoria (*Assinatura*, *À vista*, ...). **Todas as contas cadastradas entram no total.**
@@ -111,6 +113,7 @@ Orçamento (contas fixas, receitas fixas, economias) guarda **só o estado atual
 
 ### 4.4 Exportação / backup
 - Os dados são lançados manualmente no app.
+- Exportar uma **planilha (.xlsx)** com as abas Orçamento e Contas bancárias (tabelas e gráficos), com diálogo "Salvar como".
 - Backup e restauração manuais do arquivo `.db` (sem backup automático).
 
 ### 4.5 Configurações
