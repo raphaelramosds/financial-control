@@ -1,6 +1,21 @@
 # Controle Financeiro
 
-App desktop (Electron + SQLite) para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, economias), saldos bancários mensais e dashboard.
+App desktop para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, economias), saldos bancários mensais e dashboard.
+
+### Dashboard
+Indicadores do mês, quanto guardar em cada economia, contas × receitas fixas e gastos com transporte, com filtro de período e exportação para planilha.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Orçamento mensal
+Contas fixas, receitas fixas e economias mensais, com o cálculo de quanto sobra.
+
+![Orçamento mensal](docs/screenshots/orcamento.png)
+
+### Contas bancárias
+Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em relação ao mês anterior.
+
+![Contas bancárias](docs/screenshots/contas-bancarias.png)
 
 ## Requisitos
 - Node.js ≥ 22.12
