@@ -1,6 +1,6 @@
 # Controle Financeiro
 
-App desktop (Electron + SQLite) para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, economias), saldos bancários mensais e dashboard. Plano completo em [PLANO.md](PLANO.md).
+App desktop (Electron + SQLite) para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, economias), saldos bancários mensais e dashboard.
 
 ## Requisitos
 - Node.js ≥ 22.12
