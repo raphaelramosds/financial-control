@@ -12,6 +12,7 @@ export interface DadosExportacao {
 }
 
 const VERDE = '#1e8e3e'
+const VERMELHO = '#d93025'
 /** Tons de verde (valores guardados) e de vermelho (despesas), alternando escuro/claro. */
 const VERDES = ['#1e8e3e', '#81c995', '#137333', '#a8dab5', '#0d652d', '#5bb974', '#34a853', '#ceead6']
 const VERMELHOS = ['#d93025', '#f28b82', '#a50e0e', '#f6aea9', '#c5221f', '#ee675c', '#fad2cf', '#b31412']
@@ -119,7 +120,7 @@ function nota(d: Dashboard, quando: Date): string {
 }
 
 /** Tabela de transporte por mês (uma coluna por aplicativo) e o gráfico de colunas empilhadas. */
-function secaoTransporte(aba: Aba, linha: number, d: Dashboard): number {
+function secaoTransporte(aba: Aba, linha: number, d: Dashboard, comGrafico: boolean): number {
   linha = secao(aba, linha, 'Gastos com aplicativos de transporte')
   if (d.transportePorMes.length === 0) {
     aba.set(linha, 0, 'Nenhum gasto com transporte lançado no período.', 'nota')
@@ -139,6 +140,7 @@ function secaoTransporte(aba: Aba, linha: number, d: Dashboard): number {
       aba.set(l, t.ultimaCol, { formula: `SUM(${refFaixa({ linha1: l, col1: 1, linha2: l, col2: d.apps.length })})`, valor: v }, 'totalMoeda')
     }
   }
+  if (!comGrafico) return t.fim + 1
   return graficoAoLado(aba, t, {
     tipo: 'colunas',
     titulo: 'Gastos com aplicativos de transporte',
@@ -146,6 +148,100 @@ function secaoTransporte(aba: Aba, linha: number, d: Dashboard): number {
     categorias: coluna(t, 0),
     series: d.apps.map((a, j) => ({ nome: celula(t.cabecalho, j + 1), valores: coluna(t, j + 1), cor: corDoApp(a) }))
   })
+}
+
+function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
+  const d = dados.dashboard
+  const { orcamento: o, saldos: s } = d
+  const aba = new Aba('Dashboard')
+  larguras(aba, [34, 22, 20, 20, 16])
+  let linha = cabecalhoAba(aba, 'Resumo financeiro', nota(d, quando))
+
+  // Indicadores (os cartões do topo do dashboard)
+  linha = secao(aba, linha, 'Indicadores')
+  const pct = s.evolucao !== null && s.totalAnterior ? (s.evolucao / Math.abs(s.totalAnterior)) * 100 : null
+  const ind = tabela(
+    aba,
+    linha,
+    0,
+    [
+      { titulo: 'Indicador', tipo: 'texto' },
+      { titulo: 'Valor', tipo: 'moeda' },
+      { titulo: 'Detalhe', tipo: 'texto' }
+    ],
+    [
+      ['Salário líquido', reais(o.salarioLiquido), 'Receitas fixas − contas fixas'],
+      ['Meta reserva de emergência', reais(o.metaReserva), 'Múltiplo das contas fixas'],
+      ['Saldo bancário atual', reais(s.totalAtual), s.mesAtual ? mesLabel(s.mesAtual) : 'Nenhum saldo lançado'],
+      ['Saldo bancário do mês anterior', s.totalAnterior === null ? null : reais(s.totalAnterior), s.mesAnterior ? mesLabel(s.mesAnterior) : '—'],
+      [
+        'Evolução saldo bancário',
+        s.evolucao === null ? null : reais(s.evolucao),
+        s.mesAtual && s.mesAnterior
+          ? `${mesLabel(s.mesAnterior)} → ${mesLabel(s.mesAtual)}${pct !== null ? ` (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%)` : ''}`
+          : 'Precisa de pelo menos dois meses lançados'
+      ],
+      ['Economias por mês', reais(o.totalAportes), 'Quanto guardar por mês'],
+      ['Quanto sobra', reais(o.quantoSobra), 'Receitas − aportes']
+    ]
+  )
+  linha = ind.fim + 2
+
+  // Quanto devo guardar por mês?
+  linha = secao(aba, linha, 'Quanto devo guardar por mês?')
+  const eco = tabela(
+    aba,
+    linha,
+    0,
+    [
+      { titulo: 'Economia', tipo: 'texto' },
+      { titulo: 'Banco', tipo: 'texto' },
+      { titulo: 'Guardar em', tipo: 'texto' },
+      { titulo: 'Valor', tipo: 'moeda' }
+    ],
+    o.economias.map((e) => [e.nome, e.bancoNome, DESTINO[e.destino] ?? e.destino, reais(e.valor)]),
+    'Total'
+  )
+  linha = graficoAoLado(
+    aba,
+    eco,
+    {
+      tipo: 'barras',
+      titulo: 'Quanto devo guardar por mês?',
+      rotulos: true,
+      legenda: false,
+      categorias: coluna(eco, 0),
+      series: [{ nome: celula(eco.cabecalho, 3), valores: coluna(eco, 3), cor: VERDE, coresPontos: o.economias.map((e) => e.bancoCor) }]
+    },
+    Math.max(ALTURA_GRAFICO, o.economias.length * 2 + 4)
+  )
+
+  // Contas e receitas fixas
+  linha = secao(aba, linha, 'Contas e receitas fixas no mês')
+  const cr = tabela(
+    aba,
+    linha,
+    0,
+    [
+      { titulo: 'Tipo', tipo: 'texto' },
+      { titulo: 'Valor', tipo: 'moeda' }
+    ],
+    [
+      ['Contas fixas', reais(o.totalContasFixas)],
+      ['Receitas fixas', reais(o.totalReceitasFixas)]
+    ]
+  )
+  linha = graficoAoLado(aba, cr, {
+    tipo: 'colunas',
+    titulo: 'Contas e receitas fixas no mês',
+    rotulos: true,
+    legenda: false,
+    categorias: coluna(cr, 0),
+    series: [{ nome: celula(cr.cabecalho, 1), valores: coluna(cr, 1), coresPontos: [VERMELHO, VERDE] }]
+  })
+
+  secaoTransporte(aba, linha, d, true)
+  return aba
 }
 
 function abaOrcamento(dados: DadosExportacao, quando: Date): Aba {
@@ -283,7 +379,7 @@ function abaOrcamento(dados: DadosExportacao, quando: Date): Aba {
     linha += ALTURA_GRAFICO + 2
   }
 
-  secaoTransporte(aba, linha, d)
+  secaoTransporte(aba, linha, d, false)
   return aba
 }
 
@@ -381,7 +477,7 @@ function abaContas(dados: DadosExportacao, quando: Date): Aba {
 
 /** Monta as abas da planilha (função pura, testável sem Electron). */
 export function montarPlanilha(dados: DadosExportacao, quando = new Date()): Buffer {
-  return gerarXlsx([abaOrcamento(dados, quando), abaContas(dados, quando)], {
+  return gerarXlsx([abaDashboard(dados, quando), abaOrcamento(dados, quando), abaContas(dados, quando)], {
     titulo: 'Controle Financeiro',
     autor: 'Controle Financeiro',
     quando

@@ -5,7 +5,7 @@ import { periodoInput, type PeriodoInput } from '@shared/schemas'
 import type { Contexto } from './contexto'
 import { montarPlanilha } from './xlsx/abas'
 
-/** Pergunta onde salvar e grava a planilha com as abas Orçamento e Contas bancárias. */
+/** Pergunta onde salvar e grava a planilha com as abas Dashboard, Orçamento e Contas bancárias. */
 export async function exportarXlsx(ctx: Contexto, pai: BrowserWindow | null, filtro?: PeriodoInput): Promise<string | null> {
   const p = periodoInput.parse(filtro ?? {})
   const data = new Date().toISOString().slice(0, 10)

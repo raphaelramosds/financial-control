@@ -9,7 +9,7 @@ import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { DESTINO_LABEL, StatCard, type SecaoOrcamento } from '@renderer/components/dashboard-view'
 import { EconomiaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { TransporteMesDialog } from '@renderer/components/mes-dialogs'
-import { BotaoXlsx, Carregando, Page } from '@renderer/components/page'
+import { Carregando, Page } from '@renderer/components/page'
 import { Button, Card, CardHeader, EmptyState, linhaClicavel, Table, Td, Th } from '@renderer/components/ui'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import {
@@ -296,7 +296,7 @@ export function OrcamentoPage() {
     if (carregado && secao) document.getElementById(secao)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [carregado, secao])
   return (
-    <Page title="Orçamento mensal" description="Contas, receitas, transporte e economias mensais" actions={<BotaoXlsx />}>
+    <Page title="Orçamento mensal" description="Contas, receitas, transporte e economias mensais">
       {!r ? (
         <Carregando />
       ) : (

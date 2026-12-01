@@ -17,7 +17,6 @@ export type Estilo =
   | 'numero'
   | 'totalTexto'
   | 'totalMoeda'
-  | 'destaqueMoeda'
 
 /** Fórmula com o valor já calculado (o Excel mostra o cache até recalcular). */
 export interface Formula {
@@ -154,21 +153,19 @@ const XF: Record<Estilo, number> = {
   moeda: 7,
   numero: 8,
   totalTexto: 9,
-  totalMoeda: 10,
-  destaqueMoeda: 11
+  totalMoeda: 10
 }
 
 function estilosXml(): string {
   return `${XML}<styleSheet xmlns="${NS_MAIN}">
 <numFmts count="1"><numFmt numFmtId="164" formatCode="${esc(FORMATO_MOEDA)}"/></numFmts>
-<fonts count="7">
+<fonts count="6">
 <font><sz val="11"/><color rgb="FF${COR_TEXTO}"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="18"/><color rgb="FF${COR_PRIMARIA}"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="13"/><color rgb="FF0F172A"/><name val="Calibri"/><family val="2"/></font>
 <font><i/><sz val="9"/><color rgb="FF${COR_MUDO}"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/><family val="2"/></font>
 <font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="Calibri"/><family val="2"/></font>
-<font><b/><sz val="14"/><color rgb="FF0F172A"/><name val="Calibri"/><family val="2"/></font>
 </fonts>
 <fills count="4">
 <fill><patternFill patternType="none"/></fill>
@@ -181,7 +178,7 @@ function estilosXml(): string {
 <border><left/><right/><top/><bottom style="thin"><color rgb="FF${COR_GRADE}"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="12">
+<cellXfs count="11">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
@@ -193,7 +190,6 @@ function estilosXml(): string {
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>
 <xf numFmtId="0" fontId="5" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
 <xf numFmtId="164" fontId="5" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>
-<xf numFmtId="164" fontId="6" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`

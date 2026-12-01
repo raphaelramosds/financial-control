@@ -19,7 +19,7 @@ export function Page({ title, description, actions, children }: { title: string;
   )
 }
 
-/** Exporta a planilha do Excel com as abas Orçamento e Contas bancárias. */
+/** Exporta a planilha do Excel com as abas Dashboard, Orçamento e Contas bancárias. */
 export function BotaoXlsx({ periodo }: { periodo?: PeriodoInput }) {
   const exportar = useAcao(async () => api.relatorio.exportarXlsx(periodo))
   return (

@@ -66,20 +66,21 @@ describe('exportação para Excel', () => {
     expect([0, 25, 26, 27, 701, 702].map(letraColuna)).toEqual(['A', 'Z', 'AA', 'AB', 'ZZ', 'AAA'])
   })
 
-  it('gera as abas Orçamento e Contas bancárias com tabelas e gráficos', () => {
+  it('gera as abas Dashboard, Orçamento e Contas bancárias com tabelas e gráficos', () => {
     const arquivos = lerZip(montarPlanilha(dadosDeExemplo(), new Date(2026, 11, 1, 10, 30)))
     const workbook = arquivos.get('xl/workbook.xml')!
-    expect([...workbook.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(['Orçamento', 'Contas bancárias'])
+    expect([...workbook.matchAll(/<sheet name="([^"]+)"/g)].map((m) => m[1])).toEqual(['Dashboard', 'Orçamento', 'Contas bancárias'])
 
-    const [orc, contas] = [1, 2].map((n) => arquivos.get(`xl/worksheets/sheet${n}.xml`)!)
-    expect(orc).toContain('<v>705.9</v>') // aportes: 500 + 55,90 (assinatura) + 150 (maior mês de transporte)
+    const [dash, orc, contas] = [1, 2, 3].map((n) => arquivos.get(`xl/worksheets/sheet${n}.xml`)!)
+    expect(dash).toContain('Quanto devo guardar por mês?')
+    expect(dash).toContain('<v>705.9</v>') // aportes: 500 + 55,90 (assinatura) + 150 (maior mês de transporte)
     expect(orc).toContain('Aluguel')
     expect(orc).toMatch(/<f>SUM\(B\d+(:B\d+)?\)<\/f><v>8000<\/v>/) // total das receitas fixas
     expect(contas).toContain('Inter &amp; Cia &lt;teste&gt;')
     expect(contas).toMatch(/<f>SUM\(C\d+:C\d+\)<\/f><v>1600<\/v>/) // total de out/2026
 
     const graficos = [...arquivos.keys()].filter((k) => k.startsWith('xl/charts/'))
-    expect(graficos.length).toBe(7)
+    expect(graficos.length).toBe(9)
     const todos = graficos.map((k) => arquivos.get(k)!).join('\n')
     expect(todos).toContain('<c:barDir val="bar"/>')
     expect(todos).toContain('<c:grouping val="stacked"/>')

@@ -175,7 +175,7 @@ export interface Api {
     apagarTudo(confirmacao: string): Promise<string>
   }
   relatorio: {
-    /** Planilha com as abas Orçamento e Contas bancárias (tabelas e gráficos). */
+    /** Planilha com as abas Dashboard, Orçamento e Contas bancárias (tabelas e gráficos). */
     exportarXlsx(periodo?: PeriodoInput): Promise<string | null>
   }
   app: {
