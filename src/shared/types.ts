@@ -131,8 +131,6 @@ export interface Dashboard {
   periodo: { de: Mes | null; ate: Mes | null }
 }
 
-export type TipoRelatorio = 'dashboard' | 'orcamento' | 'saldos'
-
 export interface Crud<T, I> {
   list(): Promise<T[]>
   create(input: I): Promise<T>
@@ -175,9 +173,6 @@ export interface Api {
   dados: {
     /** Apaga todos os dados (exige o texto "APAGAR"); retorna o caminho da cópia de segurança. */
     apagarTudo(confirmacao: string): Promise<string>
-  }
-  relatorio: {
-    exportarPdf(tipo: TipoRelatorio, periodo?: PeriodoInput): Promise<string | null>
   }
   app: {
     /** Fecha o aplicativo. */

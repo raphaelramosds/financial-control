@@ -1,9 +1,4 @@
-import { FileDown } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { PeriodoInput } from '@shared/schemas'
-import type { TipoRelatorio } from '@shared/types'
-import { api, useAcao } from '@renderer/lib/api'
-import { Button } from './ui'
 
 export function Page({ title, description, actions, children }: { title: string; description?: string; actions?: ReactNode; children: ReactNode }) {
   return (
@@ -17,16 +12,6 @@ export function Page({ title, description, actions, children }: { title: string;
       </header>
       {children}
     </div>
-  )
-}
-
-export function BotaoPdf({ tipo, periodo }: { tipo: TipoRelatorio; periodo?: PeriodoInput }) {
-  const exportar = useAcao(async (t: TipoRelatorio) => api.relatorio.exportarPdf(t, periodo))
-  return (
-    <Button variant="outline" disabled={exportar.isPending} onClick={() => exportar.mutate([tipo])}>
-      <FileDown className="h-4 w-4" />
-      {exportar.isPending ? 'Gerando PDF…' : 'Exportar PDF'}
-    </Button>
   )
 }
 

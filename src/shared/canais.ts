@@ -21,7 +21,6 @@ export const CANAIS = [
   'backup.criar',
   'backup.restaurar',
   'dados.apagarTudo',
-  'relatorio.exportarPdf',
   'app.sair'
 ] as const
 

@@ -4,7 +4,7 @@ import icone from '../../resources/icon.png?asset'
 
 const PRELOAD = join(__dirname, '../preload/index.js')
 
-export function criarJanela(opcoes: { show?: boolean; hash?: string } = {}): BrowserWindow {
+export function criarJanela(opcoes: { show?: boolean } = {}): BrowserWindow {
   const janela = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -34,11 +34,10 @@ export function criarJanela(opcoes: { show?: boolean; hash?: string } = {}): Bro
     if (!url.startsWith(process.env.ELECTRON_RENDERER_URL ?? 'file://')) e.preventDefault()
   })
 
-  const hash = opcoes.hash ?? ''
   if (process.env.ELECTRON_RENDERER_URL) {
-    void janela.loadURL(`${process.env.ELECTRON_RENDERER_URL}#${hash}`)
+    void janela.loadURL(process.env.ELECTRON_RENDERER_URL)
   } else {
-    void janela.loadFile(join(__dirname, '../renderer/index.html'), { hash })
+    void janela.loadFile(join(__dirname, '../renderer/index.html'))
   }
   return janela
 }

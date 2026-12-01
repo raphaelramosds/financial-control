@@ -170,7 +170,7 @@ function ComposicaoDialog({ economia, onFechar }: { economia: EconomiaComValor |
   )
 }
 
-/** Conteúdo do dashboard; usado na tela e no relatório PDF (com animações desligadas). */
+/** Conteúdo do dashboard. */
 export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boolean }) {
   const { orcamento: o, saldos: s } = d
   const pct = s.evolucao !== null && s.totalAnterior ? (s.evolucao / Math.abs(s.totalAnterior)) * 100 : null

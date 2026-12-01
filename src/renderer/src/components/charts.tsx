@@ -7,7 +7,6 @@ import {
   LabelList,
   Legend,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -310,31 +309,6 @@ export function ChartEconomias({ itens, animar = true, onSelecionar }: ChartProp
           <LabelList dataKey="valor" content={rotulo} />
         </Bar>
       </BarChart>
-    </ResponsiveContainer>
-  )
-}
-
-export function ChartEvolucaoSaldo({ historico, animar = true, altura = 240 }: ChartProps & { historico: { mes: string; total: Cents }[] }) {
-  if (historico.length === 0) return <EmptyState>Nenhum saldo lançado.</EmptyState>
-  const dados = historico.map((h) => ({ mes: mesLabel(h.mes), total: h.total }))
-  return (
-    <ResponsiveContainer width="100%" height={altura}>
-      <LineChart data={dados} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke={GRADE} />
-        <XAxis dataKey="mes" {...eixo} />
-        <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={80} />
-        <Tooltip formatter={(v) => reais(Number(v))} contentStyle={tooltip.contentStyle} itemStyle={tooltip.itemStyle} labelStyle={tooltip.labelStyle} />
-        <Line
-          type="monotone"
-          dataKey="total"
-          name="Saldo total"
-          stroke={VERDE}
-          strokeWidth={2}
-          dot={{ r: 4, fill: VERDE, stroke: '#ffffff', strokeWidth: 2 }}
-          activeDot={{ r: 6 }}
-          isAnimationActive={animar}
-        />
-      </LineChart>
     </ResponsiveContainer>
   )
 }

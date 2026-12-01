@@ -7,7 +7,6 @@ import { ConfiguracoesPage } from './pages/configuracoes'
 import { ContasBancariasPage } from './pages/contas-bancarias'
 import { DashboardPage } from './pages/dashboard'
 import { OrcamentoPage } from './pages/orcamento'
-import { RelatorioPage } from './pages/relatorio'
 
 interface ItemNav {
   to: string
@@ -91,8 +90,6 @@ function Shell() {
 export function App() {
   return (
     <Routes>
-      {/* Rota usada pela janela oculta que gera os PDFs, sem a barra lateral. */}
-      <Route path="/relatorio/:tipo" element={<RelatorioPage />} />
       <Route path="*" element={<Shell />} />
     </Routes>
   )

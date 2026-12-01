@@ -2,7 +2,7 @@ import { X } from 'lucide-react'
 import { useState } from 'react'
 import { mesAnterior, mesAtual, mesLabel, type Mes } from '@shared/month'
 import { DashboardView } from '@renderer/components/dashboard-view'
-import { BotaoPdf, Carregando, Page } from '@renderer/components/page'
+import { Carregando, Page } from '@renderer/components/page'
 import { Button, Select } from '@renderer/components/ui'
 import { useDashboard } from '@renderer/lib/api'
 
@@ -59,12 +59,7 @@ export function DashboardPage() {
     <Page
       title="Dashboard"
       description="Visão geral do orçamento e dos saldos bancários"
-      actions={
-        <>
-          <FiltroPeriodo meses={data?.mesesDisponiveis ?? []} valor={periodo} onChange={(alteracao) => setPeriodo((p) => ({ ...p, ...alteracao }))} />
-          <BotaoPdf tipo="dashboard" periodo={periodo} />
-        </>
-      }
+      actions={<FiltroPeriodo meses={data?.mesesDisponiveis ?? []} valor={periodo} onChange={(alteracao) => setPeriodo((p) => ({ ...p, ...alteracao }))} />}
     >
       {data ? (
         <>
