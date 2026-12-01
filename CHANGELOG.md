@@ -1,0 +1,71 @@
+# Changelog
+
+Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
+
+## [0.4.1] - 2026-12-01
+
+### Alterado
+- O botão **Exportar planilha** aparece só no Dashboard. O filtro de período (De/Até) vale para a planilha inteira.
+- A planilha voltou a ter a aba **Dashboard**, com os indicadores, as economias (barras na cor de cada banco), contas × receitas fixas e os gastos com transporte, todos com tabela e gráfico. A ordem das abas agora é Dashboard, Orçamento e Contas bancárias.
+- O gráfico de transporte fica só na aba Dashboard. A aba Orçamento mantém apenas a tabela.
+- Os indicadores da planilha usam texto normal, sem negrito.
+- O nome sugerido para o arquivo traz a data e a hora local da exportação: `controle-financeiro-AAAA-MM-DD_HH-MM-SS.xlsx`. O mesmo horário aparece no "Gerado em" de cada aba.
+
+## [0.4.0] - 2026-12-01
+
+### Adicionado
+- Exportação de uma **planilha do Excel (.xlsx)** com as abas **Orçamento** e **Contas bancárias**:
+  - **Orçamento:** resumo, receitas fixas, contas fixas, contas por categoria, economias (com % CDI e observações) e transporte por mês, com gráficos de pizza de receitas, de contas por categoria e da distribuição das economias.
+  - **Contas bancárias:** resumo, saldo por banco no mês atual e saldo de cada banco mês a mês, com gráficos de barras por banco, da evolução do saldo total (linha) e do saldo por banco e mês (colunas empilhadas).
+  - Os gráficos são nativos do Excel e ficam ligados às células. As linhas de total usam fórmulas `SOMA`, e os valores saem formatados em R$.
+- Botão **Exportar planilha** no Dashboard, no Orçamento mensal e em Contas bancárias.
+
+## [0.3.1] - 2026-12-01
+
+### Alterado
+- O cursor vira "mãozinha" sobre os itens da barra lateral.
+
+### Removido
+- Exportação de relatórios em **PDF** (botão "Exportar PDF" no Dashboard, no Orçamento mensal e em Contas bancárias).
+
+## [0.3.0] - 2026-11-28
+
+### Adicionado
+- Botão **Sair da aplicação** no rodapé da barra lateral.
+- Atalhos no Dashboard: o cartão "Evolução saldo bancário" abre Contas bancárias, e os gráficos de economias, contas e receitas e transporte ganham um ícone de configuração que abre o Orçamento mensal já na seção correspondente.
+
+### Alterado
+- Em Contas bancárias, o cartão Bancos aparece antes de "Saldo de fechamento por mês".
+- No formulário do banco, as cores sugeridas e a cor personalizada ficam na mesma linha, e "Automática" ganha uma linha própria.
+
+## [0.2.0] - 2026-11-28
+
+### Alterado
+- **Caixinhas viraram Economias**: a economia é o valor a guardar por mês e pode ficar numa caixinha ou direto na conta bancária ("Guardar em"). Os dados existentes são migrados automaticamente, e backups anteriores continuam podendo ser restaurados.
+- O Dashboard foi reorganizado em torno de **"Quanto devo guardar por mês?"**: o gráfico das economias vem logo abaixo dos cartões, e clicar numa economia calculada mostra o que ela soma (contas fixas e o maior mês de transporte).
+- Os cartões "Saldo das contas bancárias" e "Evolução do saldo total" saíram do Dashboard. O gráfico de transporte ocupa esse espaço.
+- A tela de Configurações usa a largura total da página.
+
+## [0.1.0] - 2026-11-28
+
+Primeira versão do app desktop (Electron + SQLite).
+
+### Adicionado
+- **Orçamento mensal:** contas fixas com categoria (Assinatura, À vista), receitas fixas, gastos com aplicativos de transporte por mês e caixinhas com valor fixo ou calculado ("Fatura cartão" e "Contas à vista"), além do cálculo de "Quanto sobra?".
+- **Contas bancárias:** cadastro de bancos com cor (de marca, automática ou escolhida) e saldo de fechamento por banco e mês.
+- **Lançamentos mensais em calendário anual:** transporte e saldos são lançados num calendário de 12 meses, um formulário por mês.
+- **Dashboard:** cartões de salário líquido, meta da reserva de emergência e evolução do saldo bancário, gráficos de caixinhas (na cor do banco), contas × receitas fixas (clique para ver os lançamentos) e transporte por aplicativo, e filtro de período De/Até.
+- **Relatórios em PDF** do Dashboard, do orçamento e dos saldos.
+- **Backup e restauração** manuais do banco de dados e opção **Apagar dados**, que exige digitar APAGAR e guarda uma cópia de segurança antes.
+- Campos de valor com máscara de moeda, edição ao clicar na linha (com "Excluir" dentro do formulário) e paleta verde/vermelha nos gráficos e no tema.
+- Ícone do app, tela de abertura (splash) e instalador para Windows.
+- Gerador de banco de demonstração (`pnpm demo`).
+
+[0.4.1]: https://github.com/raphaelramosds/financial-control/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/raphaelramosds/financial-control/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/raphaelramosds/financial-control/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/raphaelramosds/financial-control/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/raphaelramosds/financial-control/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/raphaelramosds/financial-control/releases/tag/v0.1.0
