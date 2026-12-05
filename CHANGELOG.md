@@ -4,6 +4,13 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-12-05
+
+### Alterado
+- No formulário de uma economia, o campo **Tipo de valor** (valor fixo / calculado, com as regras "Fatura cartão" e "Contas à vista") deu lugar a uma caixa de seleção das **contas incluídas**: marque as contas fixas que a economia paga e, se quiser, o **maior gasto mensal com transporte**. O valor da economia é a soma das contas marcadas, do transporte e de um **valor fixo por mês** opcional; o formulário mostra o total enquanto você marca.
+- Cada conta fixa é paga por uma economia só: marcar uma conta que está em outra economia a transfere. No formulário da conta fixa, "Pagar pela economia" aparece para qualquer categoria e lista todas as economias.
+- As economias existentes são convertidas automaticamente, mantendo os valores: "Fatura cartão" passa a incluir as assinaturas e o transporte, "Contas à vista" mantém as contas vinculadas e as de valor fixo continuam com o mesmo valor.
+
 ## [0.4.1] - 2026-12-01
 
 ### Alterado
@@ -63,6 +70,7 @@ Primeira versão do app desktop (Electron + SQLite).
 - Ícone do app, tela de abertura (splash) e instalador para Windows.
 - Gerador de banco de demonstração (`pnpm demo`).
 
+[0.5.0]: https://github.com/raphaelramosds/financial-control/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/raphaelramosds/financial-control/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/raphaelramosds/financial-control/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/raphaelramosds/financial-control/compare/v0.3.0...v0.3.1
