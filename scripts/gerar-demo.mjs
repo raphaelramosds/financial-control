@@ -76,22 +76,22 @@ db.transaction(() => {
 
   // economias (destino padrão: caixinha)
   const cx = (banco, nome, extra) =>
-    inserir('economia', { banco_id: bancos[banco], nome, percentual_cdi: 100, observacoes: '', tipo_valor: 'fixo', regra_calculo: null, valor_fixo: null, ...extra })
-  cx('Mercado Pago', 'Fatura cartão', { tipo_valor: 'calculado', regra_calculo: 'fatura_cartao', percentual_cdi: 120, observacoes: 'Separar o valor da fatura assim que o salário cair.' })
-  const contasAVista = cx('Mercado Pago', 'Contas à vista', { tipo_valor: 'calculado', regra_calculo: 'contas_a_vista', percentual_cdi: 120, destino: 'conta' })
+    inserir('economia', { banco_id: bancos[banco], nome, percentual_cdi: 100, observacoes: '', incluir_transporte: 0, valor_fixo: null, ...extra })
+  const faturaCartao = cx('Mercado Pago', 'Fatura cartão', { incluir_transporte: 1, percentual_cdi: 120, observacoes: 'Separar o valor da fatura assim que o salário cair.' })
+  const contasAVista = cx('Mercado Pago', 'Contas à vista', { percentual_cdi: 120, destino: 'conta' })
   cx('Nubank', 'Reserva de emergência', { valor_fixo: redondo(reais(400, 900), 50), observacoes: 'Meta: 6 meses de custo fixo.' })
   cx('Nubank', 'Viagem', { valor_fixo: redondo(reais(150, 400), 50), observacoes: 'Férias de julho.' })
   cx('Inter', 'IPTU', { valor_fixo: redondo(reais(120, 250), 10), percentual_cdi: 105 })
   cx('Nubank', 'Aposentadoria', { valor_fixo: redondo(reais(200, 600), 50) })
   cx('Caixa Econômica', 'Manutenção do carro', { valor_fixo: 0, observacoes: 'Começar a guardar no próximo semestre.' })
 
-  // contas fixas
+  // contas fixas (a economia indicada paga a conta e soma o valor dela)
   const contas = [
-    ['Streaming de vídeo', assinatura, reais(25, 55)],
-    ['Streaming de música', assinatura, reais(12, 25)],
-    ['Armazenamento em nuvem', assinatura, reais(5, 15)],
-    ['Plano de celular', assinatura, reais(40, 90)],
-    ['Academia', assinatura, reais(80, 150)],
+    ['Streaming de vídeo', assinatura, reais(25, 55), faturaCartao],
+    ['Streaming de música', assinatura, reais(12, 25), faturaCartao],
+    ['Armazenamento em nuvem', assinatura, reais(5, 15), faturaCartao],
+    ['Plano de celular', assinatura, reais(40, 90), faturaCartao],
+    ['Academia', assinatura, reais(80, 150), faturaCartao],
     ['Aluguel', aVista, reais(1100, 1900), contasAVista],
     ['Condomínio', aVista, reais(300, 600), contasAVista],
     ['Energia elétrica', aVista, reais(120, 260), contasAVista],

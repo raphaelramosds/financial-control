@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, inArray } from 'drizzle-orm'
 import type { AnySQLiteColumn, AnySQLiteTable } from 'drizzle-orm/sqlite-core'
 import type { z } from 'zod'
 import type { Db } from '../db'
@@ -14,7 +14,8 @@ import {
   receitaFixaInput,
   saldoInput,
   transporteInput,
-  type ConfigInput
+  type ConfigInput,
+  type EconomiaInput
 } from '@shared/schemas'
 import type { Banco, Economia, Categoria, Config, ContaFixa, ReceitaFixa } from '@shared/types'
 
@@ -81,7 +82,21 @@ export const CONFIG_PADRAO: Config = {
 }
 
 export function criarRepositorios(db: Db) {
-  const economias = crud<Economia, typeof economiaInput>(db, t.economia, t.economia.id, economiaInput, 'Não foi possível salvar: banco inválido.')
+  const economiaSemContas = economiaInput.omit({ contaIds: true })
+  const economias = crud<Economia, typeof economiaSemContas>(db, t.economia, t.economia.id, economiaSemContas, 'Não foi possível salvar: banco inválido.')
+  /** Grava a economia e faz das contas escolhidas exatamente as contas vinculadas a ela. */
+  const salvarEconomia = (salvar: (dados: Omit<EconomiaInput, 'contaIds'>) => Economia, input: EconomiaInput): Economia => {
+    const { contaIds, ...dados } = economiaInput.parse(input)
+    return db.transaction((tx) => {
+      const economia = salvar(dados)
+      tx.update(t.contaFixa).set({ economiaDestinoId: null }).where(eq(t.contaFixa.economiaDestinoId, economia.id)).run()
+      if (contaIds.length > 0) {
+        const r = tx.update(t.contaFixa).set({ economiaDestinoId: economia.id }).where(inArray(t.contaFixa.id, contaIds)).run()
+        if (r.changes !== new Set(contaIds).size) throw new ErroNegocio('Uma das contas escolhidas não existe mais.')
+      }
+      return economia
+    })
+  }
   return {
     bancos: crud<Banco, typeof bancoInput>(
       db,
@@ -103,8 +118,8 @@ export function criarRepositorios(db: Db) {
     receitasFixas: crud<ReceitaFixa, typeof receitaFixaInput>(db, t.receitaFixa, t.receitaFixa.id, receitaFixaInput, ''),
     economias: {
       ...economias,
-      create: (input: Parameters<typeof economias.create>[0]) => economias.create(normalizarEconomia(input)),
-      update: (id: number, input: Parameters<typeof economias.update>[1]) => economias.update(id, normalizarEconomia(input))
+      create: (input: EconomiaInput) => salvarEconomia((dados) => economias.create(dados), input),
+      update: (id: number, input: EconomiaInput) => salvarEconomia((dados) => economias.update(id, dados), input)
     },
 
     transporte: {
@@ -164,11 +179,6 @@ export function criarRepositorios(db: Db) {
       }
     }
   }
-}
-
-/** Mantém só o campo relevante para o tipo da economia (valor fixo OU regra de cálculo). */
-function normalizarEconomia<I extends { tipoValor: 'fixo' | 'calculado'; regraCalculo?: unknown; valorFixo?: unknown }>(input: I): I {
-  return input.tipoValor === 'fixo' ? { ...input, regraCalculo: null } : { ...input, valorFixo: null }
 }
 
 export type Repositorios = ReturnType<typeof criarRepositorios>

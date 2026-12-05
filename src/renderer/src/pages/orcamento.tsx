@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import type { Mes } from '@shared/month'
 import type { EconomiaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
-import type { Economia, ContaFixa, ReceitaFixa } from '@shared/types'
+import type { EconomiaComValor, ContaFixa, ReceitaFixa } from '@shared/types'
 import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { DESTINO_LABEL, StatCard, type SecaoOrcamento } from '@renderer/components/dashboard-view'
 import { EconomiaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
@@ -199,7 +199,9 @@ function TransporteCard() {
 function EconomiasCard() {
   const { data: resumo } = useResumoOrcamento()
   const { data: bancos = [] } = useBancos()
-  const dlg = useCrudDialog<Economia>()
+  const { data: contas = [] } = useContasFixas()
+  const { data: categorias = [] } = useCategorias()
+  const dlg = useCrudDialog<EconomiaComValor>()
   const salvar = useAcao(async (v: EconomiaInput) => {
     if (dlg.registro) await api.economias.update(dlg.registro.id, v)
     else await api.economias.create(v)
@@ -212,8 +214,17 @@ function EconomiasCard() {
   const economias = resumo?.economias ?? []
   const r = dlg.registro
   const inicial: EconomiaInput = r
-    ? { bancoId: r.bancoId, destino: r.destino, nome: r.nome, percentualCdi: r.percentualCdi, observacoes: r.observacoes, tipoValor: r.tipoValor, regraCalculo: r.regraCalculo, valorFixo: r.valorFixo }
-    : { bancoId: bancos.find((b) => b.ativo)?.id ?? 0, destino: 'caixinha', nome: '', percentualCdi: 100, observacoes: '', tipoValor: 'fixo', regraCalculo: null, valorFixo: null }
+    ? {
+        bancoId: r.bancoId,
+        destino: r.destino,
+        nome: r.nome,
+        percentualCdi: r.percentualCdi,
+        observacoes: r.observacoes,
+        contaIds: r.contaIds,
+        incluirTransporte: r.incluirTransporte,
+        valorFixo: r.valorFixo
+      }
+    : { bancoId: bancos.find((b) => b.ativo)?.id ?? 0, destino: 'caixinha', nome: '', percentualCdi: 100, observacoes: '', contaIds: [], incluirTransporte: false, valorFixo: null }
 
   return (
     <Card id="economias" className="scroll-mt-5">
@@ -252,7 +263,7 @@ function EconomiasCard() {
                 </Td>
                 <Td>
                   {c.nome}
-                  {c.tipoValor === 'calculado' && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">calculado</span>}
+                  {c.calculada && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">calculado</span>}
                 </Td>
                 <Td className="text-muted">{DESTINO_LABEL[c.destino]}</Td>
                 <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
@@ -282,6 +293,11 @@ function EconomiasCard() {
         onExcluir={() => dlg.registro && confirmar(`Excluir a economia "${dlg.registro.nome}"?`) && remover.mutate([dlg.registro.id])}
         excluindo={remover.isPending}
         bancos={bancos}
+        contas={contas}
+        categorias={categorias}
+        economias={economias}
+        economiaId={r?.id ?? null}
+        maiorGastoTransporte={resumo?.maiorGastoTransporte ?? 0}
       />
     </Card>
   )

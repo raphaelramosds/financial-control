@@ -9,7 +9,6 @@ import type {
   Banco,
   Economia,
   EconomiaComValor,
-  Categoria,
   ItemComposicao,
   ContaFixa,
   ReceitaFixa,
@@ -63,58 +62,34 @@ export function maiorGastoTransporte(registros: TransporteMes[]): Cents {
 
 export interface ContextoEconomia {
   contas: ContaFixa[]
-  categorias: Categoria[]
   transporte: TransporteMes[]
 }
 
-function contasDoTipo(ctx: ContextoEconomia, tipo: Categoria['tipo']): ContaFixa[] {
-  const ids = new Set(ctx.categorias.filter((c) => c.tipo === tipo).map((c) => c.id))
-  return ctx.contas.filter((c) => ids.has(c.categoriaId))
-}
-
-/** Economia "Fatura cartão" = Σ contas fixas da categoria Assinatura + maior gasto mensal com transporte. */
-export function valorFaturaCartao(ctx: ContextoEconomia): Cents {
-  return totalContasFixas(contasDoTipo(ctx, 'assinatura')) + maiorGastoTransporte(ctx.transporte)
-}
-
-/** Economia "Contas à vista" = Σ contas fixas À vista vinculadas a essa economia. */
-export function valorContasAVista(economiaId: number, ctx: ContextoEconomia): Cents {
-  return totalContasFixas(contasDoTipo(ctx, 'a_vista').filter((c) => c.economiaDestinoId === economiaId))
-}
-
-export function valorEconomia(economia: Economia, ctx: ContextoEconomia): Cents {
-  if (economia.tipoValor === 'fixo') return economia.valorFixo ?? 0
-  switch (economia.regraCalculo) {
-    case 'fatura_cartao':
-      return valorFaturaCartao(ctx)
-    case 'contas_a_vista':
-      return valorContasAVista(economia.id, ctx)
-    default:
-      return 0
-  }
+/** Mês de maior gasto com transporte (soma dos aplicativos); null se não houver gasto. */
+function mesMaiorTransporte(transporte: TransporteMes[]): { mes: Mes; total: Cents } | null {
+  const maior = transportePorMes(transporte).reduce<{ mes: Mes; total: Cents } | null>((m, x) => (!m || x.total > m.total ? x : m), null)
+  return maior && maior.total > 0 ? maior : null
 }
 
 /**
- * O que compõe o valor de uma economia calculada, item a item (a soma dos itens é o valor da
- * economia). Economias de valor fixo não têm composição (null).
+ * O que compõe o valor de uma economia, item a item: as contas fixas incluídas nela, o maior
+ * gasto mensal com transporte (se marcado) e o valor fixo (se houver). A soma dos itens é o valor.
  */
-export function composicaoEconomia(economia: Economia, ctx: ContextoEconomia): ItemComposicao[] | null {
-  if (economia.tipoValor === 'fixo') return null
-  const daConta = (c: ContaFixa): ItemComposicao => ({ descricao: c.descricao, valor: c.valor })
-  switch (economia.regraCalculo) {
-    case 'fatura_cartao': {
-      const itens = contasDoTipo(ctx, 'assinatura').map(daConta)
-      const maior = transportePorMes(ctx.transporte).reduce<{ mes: Mes; total: Cents } | null>((m, x) => (!m || x.total > m.total ? x : m), null)
-      if (maior && maior.total > 0) itens.push({ descricao: 'Transporte por aplicativo (maior mês)', valor: maior.total, mes: maior.mes })
-      return itens
-    }
-    case 'contas_a_vista':
-      return contasDoTipo(ctx, 'a_vista')
-        .filter((c) => c.economiaDestinoId === economia.id)
-        .map(daConta)
-    default:
-      return []
+export function composicaoEconomia(economia: Economia, ctx: ContextoEconomia): ItemComposicao[] {
+  const itens: ItemComposicao[] = ctx.contas
+    .filter((c) => c.economiaDestinoId === economia.id)
+    .map((c) => ({ descricao: c.descricao, valor: c.valor }))
+  if (economia.incluirTransporte) {
+    const maior = mesMaiorTransporte(ctx.transporte)
+    if (maior) itens.push({ descricao: 'Transporte por aplicativo (maior mês)', valor: maior.total, mes: maior.mes })
   }
+  if (economia.valorFixo) itens.push({ descricao: 'Valor fixo', valor: economia.valorFixo })
+  return itens
+}
+
+/** Valor da economia = Σ contas fixas incluídas + maior gasto mensal com transporte (se marcado) + valor fixo. */
+export function valorEconomia(economia: Economia, ctx: ContextoEconomia): Cents {
+  return soma(composicaoEconomia(economia, ctx).map((x) => x.valor))
 }
 
 /** Quanto sobra = Σ receitas fixas − Σ aportes nas economias. */
@@ -134,7 +109,9 @@ export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
   const economias: EconomiaComValor[] = d.economias.map((c) => ({
     ...c,
     valor: valorEconomia(c, d),
+    contaIds: d.contas.filter((x) => x.economiaDestinoId === c.id).map((x) => x.id),
     composicao: composicaoEconomia(c, d),
+    calculada: c.incluirTransporte || d.contas.some((x) => x.economiaDestinoId === c.id),
     bancoNome: bancoPorId.get(c.bancoId)?.nome ?? '',
     bancoCor: corDoBanco(bancoPorId.get(c.bancoId) ?? { nome: '', cor: null })
   }))

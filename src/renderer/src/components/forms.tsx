@@ -14,7 +14,8 @@ import {
   type ContaFixaInput,
   type ReceitaFixaInput
 } from '@shared/schemas'
-import type { Banco, Economia, Categoria } from '@shared/types'
+import { formatBRL, type Cents } from '@shared/money'
+import type { Banco, Economia, Categoria, ContaFixa } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
 import { Button, Dialog, Field, Input, Select, Textarea } from './ui'
 import { MoneyInput } from './ui/money-input'
@@ -80,8 +81,6 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
   const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, categorias, economias } = props
   const form = useFormDialog(contaFixaInput, inicial, open)
   const { errors } = form.formState
-  const categoriaId = form.watch('categoriaId')
-  const ehAVista = categorias.find((c) => c.id === Number(categoriaId))?.tipo === 'a_vista'
   return (
     <Dialog
       open={open}
@@ -107,27 +106,23 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
             <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
           </Field>
         </div>
-        {ehAVista && (
-          <Field label="Pagar pela economia" error={errors.economiaDestinoId?.message}>
+        <Field label="Pagar pela economia" error={errors.economiaDestinoId?.message}>
             <Controller
               control={form.control}
               name="economiaDestinoId"
               render={({ field }) => (
                 <Select value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}>
                   <option value="">— Nenhuma —</option>
-                  {economias
-                    .filter((c) => c.regraCalculo === 'contas_a_vista')
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
+                  {economias.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
                 </Select>
               )}
             />
-            <span className="text-xs text-muted">Contas vinculadas somam no valor da economia "Contas à vista".</span>
-          </Field>
-        )}
+          <span className="text-xs text-muted">A conta soma no valor da economia escolhida.</span>
+        </Field>
       </form>
     </Dialog>
   )
@@ -158,11 +153,90 @@ export function ReceitaFixaDialog(props: FormDialogProps<ReceitaFixaInput>) {
 }
 
 // ---- Economia -----------------------------------------------------------------
-export function EconomiaDialog(props: FormDialogProps<EconomiaInput> & { bancos: Banco[] }) {
-  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, bancos } = props
+/** Caixa de seleção das contas fixas (e do transporte) que compõem a economia. */
+function SeletorContas({
+  contas,
+  categorias,
+  economias,
+  economiaId,
+  maiorGastoTransporte,
+  selecionadas,
+  onChange,
+  incluirTransporte,
+  onIncluirTransporte
+}: {
+  contas: ContaFixa[]
+  categorias: Categoria[]
+  economias: Economia[]
+  /** Economia em edição (null = nova). */
+  economiaId: number | null
+  maiorGastoTransporte: Cents
+  selecionadas: number[]
+  onChange: (ids: number[]) => void
+  incluirTransporte: boolean
+  onIncluirTransporte: (incluir: boolean) => void
+}) {
+  const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]))
+  const nomeEconomia = new Map(economias.map((e) => [e.id, e.nome]))
+  const marcadas = new Set(selecionadas)
+  const alternar = (id: number) => onChange(marcadas.has(id) ? selecionadas.filter((x) => x !== id) : [...selecionadas, id])
+  const linha = 'flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50'
+  return (
+    <div className="space-y-1.5 text-sm">
+      <span className="font-medium">Contas incluídas</span>
+      <div className="max-h-60 divide-y divide-slate-100 overflow-y-auto rounded-md border border-slate-200">
+        {contas.length === 0 && <p className="px-3 py-2 text-xs text-muted">Nenhuma conta fixa cadastrada.</p>}
+        {contas.map((c) => {
+          // conta paga por outra economia: marcá-la aqui a transfere para esta
+          const outra = c.economiaDestinoId !== null && c.economiaDestinoId !== economiaId ? nomeEconomia.get(c.economiaDestinoId) : undefined
+          return (
+            <label key={c.id} className={linha}>
+              <input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={marcadas.has(c.id)} onChange={() => alternar(c.id)} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate">{c.descricao}</span>
+                <span className="block truncate text-xs text-muted">
+                  {nomeCategoria.get(c.categoriaId)}
+                  {outra && !marcadas.has(c.id) && ` · em "${outra}"`}
+                </span>
+              </span>
+              <span className="tabular text-muted">{formatBRL(c.valor)}</span>
+            </label>
+          )
+        })}
+        <label className={linha}>
+          <input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={incluirTransporte} onChange={(e) => onIncluirTransporte(e.target.checked)} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate">Transporte por aplicativo</span>
+            <span className="block truncate text-xs text-muted">Maior gasto mensal</span>
+          </span>
+          <span className="tabular text-muted">{formatBRL(maiorGastoTransporte)}</span>
+        </label>
+      </div>
+      <span className="text-xs text-muted">Cada conta é paga por uma economia só: marcar uma conta que está em outra economia a transfere para esta.</span>
+    </div>
+  )
+}
+
+export function EconomiaDialog(
+  props: FormDialogProps<EconomiaInput> & {
+    bancos: Banco[]
+    contas: ContaFixa[]
+    categorias: Categoria[]
+    economias: Economia[]
+    /** Economia em edição (null = nova). */
+    economiaId: number | null
+    maiorGastoTransporte: Cents
+  }
+) {
+  const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, bancos, contas, categorias, economias, economiaId, maiorGastoTransporte } =
+    props
   const form = useFormDialog(economiaInput, inicial, open)
   const { errors } = form.formState
-  const tipoValor = form.watch('tipoValor')
+  const contaIds = form.watch('contaIds') ?? []
+  const incluirTransporte = form.watch('incluirTransporte') ?? false
+  const valorFixo = form.watch('valorFixo') ?? 0
+  const total =
+    contas.filter((c) => contaIds.includes(c.id)).reduce((a, c) => a + c.valor, 0) + (incluirTransporte ? maiorGastoTransporte : 0) + valorFixo
   return (
     <Dialog
       open={open}
@@ -210,43 +284,26 @@ export function EconomiaDialog(props: FormDialogProps<EconomiaInput> & { bancos:
             />
           </Field>
         </div>
+        <SeletorContas
+          contas={contas}
+          categorias={categorias}
+          economias={economias}
+          economiaId={economiaId}
+          maiorGastoTransporte={maiorGastoTransporte}
+          selecionadas={contaIds}
+          onChange={(ids) => form.setValue('contaIds', ids, { shouldDirty: true })}
+          incluirTransporte={incluirTransporte}
+          onIncluirTransporte={(incluir) => form.setValue('incluirTransporte', incluir, { shouldDirty: true })}
+        />
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Tipo de valor">
-            <Select {...form.register('tipoValor')}>
-              <option value="fixo">Valor fixo</option>
-              <option value="calculado">Calculado automaticamente</option>
-            </Select>
+          <Field label="Valor fixo por mês (opcional)" error={errors.valorFixo?.message}>
+            <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
           </Field>
-          {tipoValor === 'fixo' ? (
-            <Field label="Guardar por mês" error={errors.valorFixo?.message}>
-              <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
-            </Field>
-          ) : (
-            <Field label="Regra de cálculo" error={errors.regraCalculo?.message}>
-              <Controller
-                control={form.control}
-                name="regraCalculo"
-                render={({ field }) => (
-                  <Select value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value || null)}>
-                    <option value="">— Escolha —</option>
-                    <option value="fatura_cartao">Fatura cartão</option>
-                    <option value="contas_a_vista">Contas à vista</option>
-                  </Select>
-                )}
-              />
-            </Field>
-          )}
-        </div>
-        {tipoValor === 'calculado' && (
-          <div className="space-y-1 rounded-md bg-slate-50 px-3 py-2 text-xs text-muted">
-            <p>
-              <strong>Fatura cartão</strong>: assinaturas + maior gasto mensal com transporte.
-            </p>
-            <p>
-              <strong>Contas à vista</strong>: soma das contas fixas "À vista" vinculadas a esta economia.
-            </p>
+          <div className="flex flex-col gap-1.5 text-sm">
+            <span className="font-medium">Guardar por mês</span>
+            <span className="flex h-9 items-center text-base font-semibold tabular">{formatBRL(total)}</span>
           </div>
-        )}
+        </div>
         <Field label="Observações" error={errors.observacoes?.message}>
           <Textarea rows={3} {...form.register('observacoes')} />
         </Field>

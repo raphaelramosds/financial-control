@@ -35,10 +35,10 @@ function dadosDeExemplo() {
   const nubank = repos.bancos.create({ nome: 'Nubank' })
   const inter = repos.bancos.create({ nome: 'Inter & Cia <teste>' })
   repos.receitasFixas.create({ descricao: 'Salário', valor: 800000 })
-  repos.contasFixas.create({ descricao: 'Streaming', categoriaId: assinatura.id, valor: 5590 })
+  const streaming = repos.contasFixas.create({ descricao: 'Streaming', categoriaId: assinatura.id, valor: 5590 })
   repos.contasFixas.create({ descricao: 'Aluguel', categoriaId: aVista.id, valor: 200000 })
-  repos.economias.create({ bancoId: nubank.id, nome: 'Reserva', tipoValor: 'fixo', valorFixo: 50000 })
-  repos.economias.create({ bancoId: inter.id, nome: 'Fatura', tipoValor: 'calculado', regraCalculo: 'fatura_cartao' })
+  repos.economias.create({ bancoId: nubank.id, nome: 'Reserva', valorFixo: 50000 })
+  repos.economias.create({ bancoId: inter.id, nome: 'Fatura', contaIds: [streaming.id], incluirTransporte: true })
   for (const [mes, uber, n99] of [
     ['2026-09', 12000, 3000],
     ['2026-10', 9000, 0]

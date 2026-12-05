@@ -8,7 +8,6 @@ import type {
   ContaFixaInput,
   DestinoEconomia,
   ReceitaFixaInput,
-  RegraCalculo,
   SaldoInput,
   PeriodoInput,
   TipoCategoria,
@@ -57,8 +56,9 @@ export interface Economia {
   nome: string
   percentualCdi: number | null
   observacoes: string
-  tipoValor: 'fixo' | 'calculado'
-  regraCalculo: RegraCalculo | null
+  /** Soma o maior gasto mensal com transporte ao valor. */
+  incluirTransporte: boolean
+  /** Valor fixo somado às contas incluídas; null = 0. */
   valorFixo: Cents | null
 }
 
@@ -73,7 +73,7 @@ export interface Config {
   multiplicadorReserva: number
 }
 
-/** Uma parcela do valor de uma economia calculada (ex.: uma conta fixa, ou o maior mês de transporte). */
+/** Uma parcela do valor de uma economia (ex.: uma conta fixa, o maior mês de transporte ou o valor fixo). */
 export interface ItemComposicao {
   descricao: string
   valor: Cents
@@ -86,8 +86,12 @@ export interface EconomiaComValor extends Economia {
   bancoNome: string
   /** Cor do banco da economia (já resolvida: escolhida ou automática). */
   bancoCor: string
-  /** O que compõe o valor, nas economias calculadas automaticamente; null nas de valor fixo. */
-  composicao: ItemComposicao[] | null
+  /** Ids das contas fixas incluídas na economia. */
+  contaIds: number[]
+  /** O que compõe o valor, item a item (a soma é o valor). */
+  composicao: ItemComposicao[]
+  /** A economia inclui contas ou transporte (o valor não é só o valor fixo). */
+  calculada: boolean
 }
 
 export interface ResumoOrcamento {

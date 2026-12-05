@@ -27,8 +27,9 @@ export const economia = sqliteTable('economia', {
   nome: text('nome').notNull(),
   percentualCdi: real('percentual_cdi'),
   observacoes: text('observacoes').notNull().default(''),
-  tipoValor: text('tipo_valor', { enum: ['fixo', 'calculado'] }).notNull(),
-  regraCalculo: text('regra_calculo', { enum: ['fatura_cartao', 'contas_a_vista'] }),
+  /** Soma o maior gasto mensal com transporte por aplicativo ao valor da economia. */
+  incluirTransporte: integer('incluir_transporte', { mode: 'boolean' }).notNull().default(false),
+  /** Valor fixo somado às contas vinculadas (conta_fixa.economia_destino_id); null = 0. */
   valorFixo: integer('valor_fixo')
 })
 

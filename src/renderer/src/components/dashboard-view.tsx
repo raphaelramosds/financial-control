@@ -131,17 +131,16 @@ function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null;
 
 export const DESTINO_LABEL: Record<EconomiaComValor['destino'], string> = { caixinha: 'Caixinha', conta: 'Conta bancária' }
 
-/** O que compõe o valor de uma economia calculada automaticamente (contas fixas e transporte). */
+/** O que compõe o valor de uma economia: contas incluídas, transporte e valor fixo. */
 function ComposicaoDialog({ economia, onFechar }: { economia: EconomiaComValor | null; onFechar: () => void }) {
   const itens = [...(economia?.composicao ?? [])].sort((a, b) => b.valor - a.valor || a.descricao.localeCompare(b.descricao))
-  const regra = economia?.regraCalculo === 'fatura_cartao' ? 'Assinaturas + maior gasto mensal com transporte' : 'Contas fixas à vista vinculadas a esta economia'
   return (
     <Dialog open={economia !== null} onOpenChange={(o) => !o && onFechar()} title={economia?.nome ?? ''}>
       {economia && (
         <div className="space-y-3">
           <p className="flex items-center gap-2 text-xs text-muted">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: economia.bancoCor }} aria-hidden />
-            {economia.bancoNome} · {DESTINO_LABEL[economia.destino]} · {regra}
+            {economia.bancoNome} · {DESTINO_LABEL[economia.destino]}
           </p>
           {itens.length === 0 ? (
             <EmptyState>Nenhuma conta somando nesta economia.</EmptyState>
@@ -176,7 +175,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
   const pct = s.evolucao !== null && s.totalAnterior ? (s.evolucao / Math.abs(s.totalAnterior)) * 100 : null
   const [detalhe, setDetalhe] = useState<TipoLancamento | null>(null)
   const [economiaAberta, setEconomiaAberta] = useState<EconomiaComValor | null>(null)
-  const temCalculada = o.economias.some((e) => e.composicao !== null)
+  const temCalculada = o.economias.some((e) => e.calculada)
   const navegar = useNavigate()
   return (
     <div className="space-y-5">
@@ -217,7 +216,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
               valor: e.valor,
               observacoes: e.observacoes,
               cor: e.bancoCor,
-              clicavel: animar && e.composicao !== null
+              clicavel: animar && e.calculada
             }))}
             animar={animar}
             onSelecionar={animar ? (i) => setEconomiaAberta(o.economias[i]) : undefined}

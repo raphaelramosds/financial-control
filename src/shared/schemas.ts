@@ -9,7 +9,6 @@ const texto = (campo: string) => z.string().trim().min(1, `Preencha o campo ${ca
 const mes = z.string().regex(MES_REGEX, 'Mês inválido (use AAAA-MM)')
 
 export const TIPOS_CATEGORIA = ['assinatura', 'a_vista', 'outro'] as const
-export const REGRAS_CALCULO = ['fatura_cartao', 'contas_a_vista'] as const
 export const DESTINOS_ECONOMIA = ['caixinha', 'conta'] as const
 
 export const bancoInput = z.object({
@@ -42,26 +41,22 @@ export const transporteInput = z.object({
   valor: centsPositivo
 })
 
-export const economiaInput = z
-  .object({
-    bancoId: id,
-    /** Guardar numa caixinha do banco ou na própria conta bancária. */
-    destino: z.enum(DESTINOS_ECONOMIA).default('caixinha'),
-    nome: texto('Nome'),
-    percentualCdi: z.number().min(0).max(1000).nullable().default(null),
-    observacoes: z.string().max(2000).default(''),
-    tipoValor: z.enum(['fixo', 'calculado']),
-    regraCalculo: z.enum(REGRAS_CALCULO).nullable().default(null),
-    valorFixo: centsPositivo.nullable().default(null)
-  })
-  .superRefine((c, ctx) => {
-    if (c.tipoValor === 'fixo' && c.valorFixo === null) {
-      ctx.addIssue({ code: 'custom', path: ['valorFixo'], message: 'Informe o valor' })
-    }
-    if (c.tipoValor === 'calculado' && c.regraCalculo === null) {
-      ctx.addIssue({ code: 'custom', path: ['regraCalculo'], message: 'Escolha a regra de cálculo' })
-    }
-  })
+/**
+ * Valor da economia = Σ contas fixas incluídas + maior gasto mensal com transporte (se marcado)
+ * + valor fixo. As contas incluídas são gravadas em conta_fixa.economia_destino_id.
+ */
+export const economiaInput = z.object({
+  bancoId: id,
+  /** Guardar numa caixinha do banco ou na própria conta bancária. */
+  destino: z.enum(DESTINOS_ECONOMIA).default('caixinha'),
+  nome: texto('Nome'),
+  percentualCdi: z.number().min(0).max(1000).nullable().default(null),
+  observacoes: z.string().max(2000).default(''),
+  /** Contas fixas que compõem a economia (cada conta pertence a uma economia só). */
+  contaIds: z.array(id).default([]),
+  incluirTransporte: z.boolean().default(false),
+  valorFixo: centsPositivo.nullable().default(null)
+})
 
 export const saldoInput = z.object({
   bancoId: id,
@@ -82,7 +77,6 @@ export type EconomiaInput = z.input<typeof economiaInput>
 export type SaldoInput = z.input<typeof saldoInput>
 export type ConfigInput = z.input<typeof configInput>
 export type TipoCategoria = (typeof TIPOS_CATEGORIA)[number]
-export type RegraCalculo = (typeof REGRAS_CALCULO)[number]
 export type DestinoEconomia = (typeof DESTINOS_ECONOMIA)[number]
 
 /** Filtro de período do dashboard: meses inicial e final (inclusive), ambos opcionais. */

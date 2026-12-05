@@ -9,7 +9,6 @@ export function criarResumo(repos: Repositorios) {
     return resumoOrcamento({
       contas: repos.contasFixas.list(),
       receitas: repos.receitasFixas.list(),
-      categorias: repos.categorias.list(),
       transporte: repos.transporte.list(),
       economias: repos.economias.list(),
       bancos: repos.bancos.list(),

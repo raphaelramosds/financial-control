@@ -9,18 +9,14 @@ import {
   resumoSaldos,
   salarioLiquido,
   totalContasFixas,
-  valorContasAVista,
-  valorFaturaCartao
+  valorEconomia
 } from '../src/main/services/calculos'
-import type { Banco, Economia, Categoria, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
+import type { Banco, Economia, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
 
 // ---- Fixture -------------------------------------------------------------
-const categorias: Categoria[] = [
-  { id: 1, nome: 'Assinatura', tipo: 'assinatura' },
-  { id: 2, nome: 'À vista', tipo: 'a_vista' }
-]
 const ASS = 1
 const AV = 2
+const ECONOMIA_FATURA = 1
 const ECONOMIA_CONTAS_A_VISTA = 5
 
 let nextId = 1
@@ -33,15 +29,15 @@ const conta = (descricao: string, categoriaId: number, valor: number, economiaDe
 })
 
 const contas: ContaFixa[] = [
-  conta('Google Drive', ASS, 450),
+  conta('Google Drive', ASS, 450, ECONOMIA_FATURA),
   conta('Parcela financiamento', AV, 85500, ECONOMIA_CONTAS_A_VISTA),
   conta('INSS', AV, 9000, ECONOMIA_CONTAS_A_VISTA),
-  conta('Claro', ASS, 3999),
-  conta('Meli+', ASS, 990),
+  conta('Claro', ASS, 3999, ECONOMIA_FATURA),
+  conta('Meli+', ASS, 990, ECONOMIA_FATURA),
   conta('Passagens', AV, 5200, ECONOMIA_CONTAS_A_VISTA),
   conta('Amortização', AV, 63000),
-  conta('Youtube Premium', ASS, 1690),
-  conta('Claude Code', ASS, 11800)
+  conta('Youtube Premium', ASS, 1690, ECONOMIA_FATURA),
+  conta('Claude Code', ASS, 11800, ECONOMIA_FATURA)
 ]
 
 const receitas: ReceitaFixa[] = [
@@ -79,23 +75,22 @@ const economia = (id: number, bancoId: number, nome: string, extra: Partial<Econ
   nome,
   percentualCdi: 100,
   observacoes: '',
-  tipoValor: 'fixo',
-  regraCalculo: null,
+  incluirTransporte: false,
   valorFixo: 0,
   ...extra
 })
 
 const economias: Economia[] = [
-  economia(1, 3, 'Fatura cartão', { tipoValor: 'calculado', regraCalculo: 'fatura_cartao', valorFixo: null }),
+  economia(ECONOMIA_FATURA, 3, 'Fatura cartão', { incluirTransporte: true, valorFixo: null }),
   economia(2, 1, 'Emergência', { valorFixo: 0 }),
   economia(3, 1, 'Carro', { valorFixo: 0 }),
   economia(4, 1, 'Reserva', { valorFixo: 100000 }),
-  economia(ECONOMIA_CONTAS_A_VISTA, 3, 'Contas à vista', { tipoValor: 'calculado', regraCalculo: 'contas_a_vista', valorFixo: null }),
+  economia(ECONOMIA_CONTAS_A_VISTA, 3, 'Contas à vista', { valorFixo: null }),
   economia(6, 1, 'IPTU', { valorFixo: 20000 }),
   economia(7, 1, 'Dívidas cartão', { valorFixo: 27799 })
 ]
 
-const ctx = { contas, categorias, transporte }
+const ctx = { contas, transporte }
 
 // ---- Testes ---------------------------------------------------------------
 describe('orçamento', () => {
@@ -116,27 +111,26 @@ describe('orçamento', () => {
     expect(maiorGastoTransporte([])).toBe(0)
   })
 
-  it('fatura cartão = assinaturas + maior transporte', () => {
-    expect(valorFaturaCartao(ctx)).toBe(18929 + 44153)
+  it('valor da economia = contas incluídas + maior transporte (se marcado) + valor fixo', () => {
+    expect(valorEconomia(economias[0], ctx)).toBe(18929 + 44153) // assinaturas + transporte
+    expect(valorEconomia(economias[4], ctx)).toBe(99700) // contas à vista vinculadas
+    expect(valorEconomia(economias[3], ctx)).toBe(100000) // só valor fixo
+    expect(valorEconomia({ ...economias[4], incluirTransporte: true, valorFixo: 300 }, ctx)).toBe(99700 + 44153 + 300)
+    expect(valorEconomia({ ...economias[4], id: 999 }, ctx)).toBe(0)
   })
 
-  it('contas à vista = contas À vista vinculadas à economia', () => {
-    expect(valorContasAVista(ECONOMIA_CONTAS_A_VISTA, ctx)).toBe(99700)
-    expect(valorContasAVista(999, ctx)).toBe(0)
-  })
-
-  it('composição das economias calculadas soma o valor da economia', () => {
-    const fatura = composicaoEconomia(economias[0], ctx)!
+  it('composição das economias soma o valor da economia', () => {
+    const fatura = composicaoEconomia(economias[0], ctx)
     expect(fatura.map((x) => x.descricao)).toEqual(['Google Drive', 'Claro', 'Meli+', 'Youtube Premium', 'Claude Code', 'Transporte por aplicativo (maior mês)'])
     expect(fatura.at(-1)).toMatchObject({ valor: 44153, mes: '2026-10' })
-    expect(fatura.reduce((s, x) => s + x.valor, 0)).toBe(valorFaturaCartao(ctx))
+    expect(fatura.reduce((s, x) => s + x.valor, 0)).toBe(valorEconomia(economias[0], ctx))
 
-    const aVista = composicaoEconomia(economias[4], ctx)!
+    const aVista = composicaoEconomia(economias[4], ctx)
     expect(aVista.map((x) => x.descricao)).toEqual(['Parcela financiamento', 'INSS', 'Passagens'])
-    expect(aVista.reduce((s, x) => s + x.valor, 0)).toBe(99700)
 
-    expect(composicaoEconomia(economias[3], ctx)).toBeNull() // valor fixo
-    expect(composicaoEconomia(economias[0], { ...ctx, transporte: [] })!.map((x) => x.descricao)).not.toContain('Transporte por aplicativo (maior mês)')
+    expect(composicaoEconomia(economias[3], ctx)).toEqual([{ descricao: 'Valor fixo', valor: 100000 }])
+    expect(composicaoEconomia(economias[1], ctx)).toEqual([]) // valor fixo 0
+    expect(composicaoEconomia(economias[0], { ...ctx, transporte: [] }).map((x) => x.descricao)).not.toContain('Transporte por aplicativo (maior mês)')
   })
 
   it('quanto sobra = receitas − aportes', () => {

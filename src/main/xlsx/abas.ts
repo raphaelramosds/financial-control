@@ -360,7 +360,7 @@ function abaOrcamento(dados: DadosExportacao, quando: Date): Aba {
       e.bancoNome,
       DESTINO[e.destino] ?? e.destino,
       e.percentualCdi ?? '—',
-      e.tipoValor === 'fixo' ? 'Fixo' : 'Calculado',
+      e.calculada ? 'Calculado' : 'Fixo',
       reais(e.valor),
       e.observacoes
     ]),

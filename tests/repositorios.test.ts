@@ -40,17 +40,37 @@ describe('repositórios (SQLite em memória)', () => {
 
   it('não remove banco com economias vinculadas', () => {
     const b = repos.bancos.create({ nome: 'Nubank' })
-    repos.economias.create({ bancoId: b.id, nome: 'Reserva', tipoValor: 'fixo', valorFixo: 1000 })
+    repos.economias.create({ bancoId: b.id, nome: 'Reserva', valorFixo: 1000 })
     expect(() => repos.bancos.remove(b.id)).toThrow(ErroNegocio)
   })
 
-  it('economia calculada descarta valor fixo e exige regra', () => {
+  it('economia grava as contas escolhidas como vinculadas a ela', () => {
+    const [cat] = repos.categorias.list()
     const b = repos.bancos.create({ nome: 'MP' })
-    const cx = repos.economias.create({ bancoId: b.id, nome: 'Fatura', tipoValor: 'calculado', regraCalculo: 'fatura_cartao', valorFixo: 50 })
-    expect(cx.valorFixo).toBeNull()
-    expect(cx.destino).toBe('caixinha') // padrão
-    expect(repos.economias.update(cx.id, { bancoId: b.id, destino: 'conta', nome: 'Fatura', tipoValor: 'fixo', valorFixo: 10 }).destino).toBe('conta')
-    expect(() => repos.economias.create({ bancoId: b.id, nome: 'X', tipoValor: 'calculado' })).toThrow()
+    const [luz, agua, gas] = ['Luz', 'Água', 'Gás'].map((descricao) => repos.contasFixas.create({ descricao, categoriaId: cat.id, valor: 100 }))
+    const vinculos = () => Object.fromEntries(repos.contasFixas.list().map((c) => [c.descricao, c.economiaDestinoId]))
+
+    const e1 = repos.economias.create({ bancoId: b.id, nome: 'Casa', contaIds: [luz.id, agua.id] })
+    expect(e1).toMatchObject({ destino: 'caixinha', incluirTransporte: false, valorFixo: null })
+    expect(e1).not.toHaveProperty('contaIds')
+    expect(vinculos()).toEqual({ Luz: e1.id, Água: e1.id, Gás: null })
+
+    // marcar uma conta de outra economia a transfere
+    const e2 = repos.economias.create({ bancoId: b.id, nome: 'Outra', contaIds: [agua.id, gas.id] })
+    expect(vinculos()).toEqual({ Luz: e1.id, Água: e2.id, Gás: e2.id })
+
+    // desmarcar desvincula; editar não mexe nas contas de outras economias
+    repos.economias.update(e1.id, { bancoId: b.id, nome: 'Casa', contaIds: [], incluirTransporte: true, valorFixo: 10 })
+    expect(vinculos()).toEqual({ Luz: null, Água: e2.id, Gás: e2.id })
+
+    // conta inexistente: nada é gravado
+    expect(() => repos.economias.update(e2.id, { bancoId: b.id, nome: 'Mudou', contaIds: [gas.id, 999] })).toThrow(ErroNegocio)
+    expect(repos.economias.list().find((e) => e.id === e2.id)?.nome).toBe('Outra')
+    expect(vinculos()).toEqual({ Luz: null, Água: e2.id, Gás: e2.id })
+
+    // excluir a economia libera as contas
+    repos.economias.remove(e2.id)
+    expect(vinculos()).toEqual({ Luz: null, Água: null, Gás: null })
   })
 
   it('upsert de saldo e transporte por mês', () => {
@@ -74,12 +94,12 @@ describe('repositórios (SQLite em memória)', () => {
   it('resumo integra repositórios e cálculos', () => {
     const [ass] = repos.categorias.list().filter((c) => c.tipo === 'assinatura')
     const b = repos.bancos.create({ nome: 'MP' })
-    repos.contasFixas.create({ descricao: 'Streaming', categoriaId: ass.id, valor: 5000 })
+    const streaming = repos.contasFixas.create({ descricao: 'Streaming', categoriaId: ass.id, valor: 5000 })
     repos.receitasFixas.create({ descricao: 'Salário', valor: 300000 })
     repos.transporte.upsert({ mes: '2026-10', app: 'Uber', valor: 1000 })
-    repos.economias.create({ bancoId: b.id, nome: 'Fatura', tipoValor: 'calculado', regraCalculo: 'fatura_cartao' })
+    repos.economias.create({ bancoId: b.id, nome: 'Fatura', contaIds: [streaming.id], incluirTransporte: true })
     const r = criarResumo(repos).orcamento()
-    expect(r.economias[0].valor).toBe(6000)
+    expect(r.economias[0]).toMatchObject({ valor: 6000, contaIds: [streaming.id], calculada: true })
     expect(r.salarioLiquido).toBe(295000)
     expect(r.quantoSobra).toBe(294000)
     expect(r.metaReserva).toBe(30000)
@@ -105,7 +125,7 @@ describe('repositórios (SQLite em memória)', () => {
   it('apagar todos os dados deixa o app como numa instalação nova', () => {
     const [cat] = repos.categorias.list()
     const b = repos.bancos.create({ nome: 'Nubank', cor: '#ff0000' })
-    repos.economias.create({ bancoId: b.id, nome: 'Reserva', tipoValor: 'fixo', valorFixo: 1000 })
+    repos.economias.create({ bancoId: b.id, nome: 'Reserva', valorFixo: 1000 })
     repos.contasFixas.create({ descricao: 'Internet', categoriaId: cat.id, valor: 100 })
     repos.receitasFixas.create({ descricao: 'Salário', valor: 1000 })
     repos.transporte.upsert({ mes: '2026-10', app: 'Uber', valor: 10 })
@@ -144,6 +164,47 @@ describe('repositórios (SQLite em memória)', () => {
     // a chave estrangeira acompanha a tabela renomeada
     sqlite.exec('DELETE FROM economia WHERE id = 7')
     expect(sqlite.prepare('SELECT economia_destino_id AS e FROM conta_fixa').get()).toEqual({ e: null })
+    sqlite.close()
+  })
+
+  it('migração 0003 troca o tipo de valor pelas contas vinculadas, mantendo os valores', () => {
+    const sqlite = new Database(':memory:')
+    sqlite.pragma('foreign_keys = ON')
+    sqlite.exec("CREATE TABLE _migracoes (tag TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL DEFAULT (datetime('now')))")
+    for (const tag of ['0000_inicial', '0001_cor_banco', '0002_economias']) {
+      const sql = readFileSync(join(__dirname, '../src/main/db/migrations', `${tag}.sql`), 'utf8')
+      for (const stmt of sql.split('--> statement-breakpoint')) if (stmt.trim()) sqlite.exec(stmt)
+      sqlite.prepare('INSERT INTO _migracoes (tag) VALUES (?)').run(tag)
+    }
+    sqlite.exec(`
+      INSERT INTO banco (id, nome) VALUES (1, 'MP');
+      INSERT INTO categoria (id, nome, tipo) VALUES (1, 'Assinatura', 'assinatura'), (2, 'À vista', 'a_vista'), (3, 'Outro', 'outro');
+      INSERT INTO economia (id, banco_id, nome, tipo_valor, regra_calculo, valor_fixo) VALUES
+        (1, 1, 'Fatura', 'calculado', 'fatura_cartao', NULL),
+        (2, 1, 'Contas à vista', 'calculado', 'contas_a_vista', NULL),
+        (3, 1, 'Reserva', 'fixo', NULL, 500);
+      INSERT INTO conta_fixa (id, descricao, categoria_id, valor, economia_destino_id) VALUES
+        (1, 'Streaming', 1, 10, NULL),
+        (2, 'Aluguel', 2, 20, 2),
+        (3, 'IPTU', 2, 30, NULL),
+        (4, 'Antiga', 3, 40, 2),
+        (5, 'Música', 1, 50, 3);
+    `)
+
+    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas'])
+    expect(sqlite.prepare('SELECT id, incluir_transporte AS t, valor_fixo AS v FROM economia ORDER BY id').all()).toEqual([
+      { id: 1, t: 1, v: null },
+      { id: 2, t: 0, v: null },
+      { id: 3, t: 0, v: 500 }
+    ])
+    // assinaturas vão para a "Fatura"; só continuam vinculadas as contas que já somavam
+    expect(sqlite.prepare('SELECT id, economia_destino_id AS e FROM conta_fixa ORDER BY id').all()).toEqual([
+      { id: 1, e: 1 },
+      { id: 2, e: 2 },
+      { id: 3, e: null },
+      { id: 4, e: null },
+      { id: 5, e: 1 }
+    ])
     sqlite.close()
   })
 })

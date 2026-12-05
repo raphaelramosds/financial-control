@@ -36,7 +36,7 @@ describe('migração da cor do banco', () => {
     db.prepare("INSERT INTO _migracoes (tag) VALUES ('0000_inicial')").run()
     db.prepare("INSERT INTO banco (nome, ativo) VALUES ('Nubank', 1)").run()
 
-    expect(aplicarMigracoes(db)).toEqual(['0001_cor_banco', '0002_economias'])
+    expect(aplicarMigracoes(db)).toEqual(['0001_cor_banco', '0002_economias', '0003_economia_contas'])
     expect(db.prepare('SELECT nome, ativo, cor FROM banco').all()).toEqual([{ nome: 'Nubank', ativo: 1, cor: null }])
     expect(aplicarMigracoes(db)).toEqual([]) // idempotente
   })
