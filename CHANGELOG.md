@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- **Login opcional com o Google**, pelo navegador. Quem não quiser entrar usa o app **como visitante**, sem Google Drive, e pode entrar depois. A sessão fica salva e, depois do primeiro login, o app funciona sem internet. Cada conta tem o seu banco de dados; os dados que já existem ficam com a primeira conta que entrar.
+- Botão **Sincronizar dados** na barra lateral, que envia o banco de dados para a pasta "Controle Financeiro" do Google Drive do usuário. Se os dados do Drive foram alterados por outro computador, o app pede confirmação antes de substituir.
+- **Recuperar dados (Google Drive)** em Configurações, que substitui os dados locais pelos do Drive e guarda antes uma cópia dos atuais.
+
+### Alterado
+- Restaurar um backup recusa arquivos corrompidos ou de uma versão mais nova do app e, se o novo banco não abrir, mantém os dados anteriores.
+
 ## [0.6.0] - 2026-12-27
 
 ### Adicionado
