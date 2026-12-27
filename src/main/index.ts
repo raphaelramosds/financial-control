@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { pastaSeguranca } from './backup'
 import { app, BrowserWindow } from 'electron'
-import { criarContexto, type Contexto } from './contexto'
+import { criarContexto, type Contexto } from '../core/contexto'
 import { criarGoogle } from './google'
 import { BANCO_PADRAO } from './google/estado'
 import { criarIntegracao } from './google/integracao'

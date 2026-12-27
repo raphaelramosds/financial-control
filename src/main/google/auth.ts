@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { ErroNegocio } from '../repositories'
+import { ErroNegocio } from '../../core/repositories'
 import type { EstadoGoogle } from './estado'
-import { ErroSessao, requisitar, type Buscar } from './http'
+import { ErroSessao, requisitar, type Buscar } from '../../core/google/http'
 
 const URL_LOGIN = 'https://accounts.google.com/o/oauth2/v2/auth'
 const URL_TOKEN = 'https://oauth2.googleapis.com/token'

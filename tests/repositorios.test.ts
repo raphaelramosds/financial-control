@@ -2,9 +2,9 @@ import Database from 'better-sqlite3'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { abrirBanco, aplicarMigracoes, apagarTodosOsDados, type Conexao } from '../src/main/db'
-import { criarRepositorios, ErroNegocio, type Repositorios } from '../src/main/repositories'
-import { criarResumo } from '../src/main/services/resumo'
+import { abrirBanco, aplicarMigracoes, apagarTodosOsDados, type Conexao } from '../src/core/db'
+import { criarRepositorios, ErroNegocio, type Repositorios } from '../src/core/repositories'
+import { criarResumo } from '../src/core/services/resumo'
 
 let repos: Repositorios
 let conexao: Conexao
@@ -167,7 +167,7 @@ describe('repositórios (SQLite em memória)', () => {
     sqlite.pragma('foreign_keys = ON')
     sqlite.exec("CREATE TABLE _migracoes (tag TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL DEFAULT (datetime('now')))")
     for (const tag of ['0000_inicial', '0001_cor_banco']) {
-      const sql = readFileSync(join(__dirname, '../src/main/db/migrations', `${tag}.sql`), 'utf8')
+      const sql = readFileSync(join(__dirname, '../src/core/db/migrations', `${tag}.sql`), 'utf8')
       for (const stmt of sql.split('--> statement-breakpoint')) if (stmt.trim()) sqlite.exec(stmt)
       sqlite.prepare('INSERT INTO _migracoes (tag) VALUES (?)').run(tag)
     }
@@ -192,7 +192,7 @@ describe('repositórios (SQLite em memória)', () => {
     sqlite.pragma('foreign_keys = ON')
     sqlite.exec("CREATE TABLE _migracoes (tag TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL DEFAULT (datetime('now')))")
     for (const tag of ['0000_inicial', '0001_cor_banco', '0002_economias']) {
-      const sql = readFileSync(join(__dirname, '../src/main/db/migrations', `${tag}.sql`), 'utf8')
+      const sql = readFileSync(join(__dirname, '../src/core/db/migrations', `${tag}.sql`), 'utf8')
       for (const stmt of sql.split('--> statement-breakpoint')) if (stmt.trim()) sqlite.exec(stmt)
       sqlite.prepare('INSERT INTO _migracoes (tag) VALUES (?)').run(tag)
     }

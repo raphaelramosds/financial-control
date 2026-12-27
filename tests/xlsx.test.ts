@@ -1,14 +1,15 @@
 import { inflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { abrirBanco } from '../src/main/db'
-import { criarRepositorios } from '../src/main/repositories'
-import { criarResumo } from '../src/main/services/resumo'
-import { montarPlanilha, montarResumoDrive } from '../src/main/xlsx/abas'
-import { letraColuna } from '../src/main/xlsx/planilha'
-import { crc32 } from '../src/main/xlsx/zip'
+import { abrirBanco } from '../src/core/db'
+import { criarRepositorios } from '../src/core/repositories'
+import { criarResumo } from '../src/core/services/resumo'
+import { montarPlanilha, montarResumoDrive } from '../src/core/xlsx/abas'
+import { letraColuna } from '../src/core/xlsx/planilha'
+import { crc32 } from '../src/core/xlsx/zip'
 
 /** Lê as entradas de um ZIP pelo diretório central (o suficiente para conferir o .xlsx gerado). */
-function lerZip(buf: Buffer): Map<string, string> {
+function lerZip(bytes: Uint8Array): Map<string, string> {
+  const buf = Buffer.from(bytes)
   const fim = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]))
   const total = buf.readUInt16LE(fim + 10)
   let p = buf.readUInt32LE(fim + 16)

@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { app, net, safeStorage, shell } from 'electron'
 import { criarAuth } from './auth'
-import { criarDrive } from './drive'
+import { criarDrive } from '../../core/google/drive'
 import { criarEstado } from './estado'
-import type { Buscar } from './http'
+import type { Buscar } from '../../core/google/http'
 import type { Google } from './integracao'
 
 /** Liga a integração ao Electron. Sem credenciais no build (.env), devolve null e o app funciona sem login. */

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..')
-const pastaMigracoes = join(raiz, 'src/main/db/migrations')
+const pastaMigracoes = join(raiz, 'src/core/db/migrations')
 const destino = join(raiz, 'resources/demo.db')
 const MESES_DE_HISTORICO = 14
 
@@ -39,7 +39,7 @@ function ultimosMeses(qtd) {
   return meses
 }
 
-// ---- mesmo processo de migração do app (src/main/db/index.ts) ----------------------
+// ---- mesmo processo de migração do app (src/core/db/index.ts) ----------------------
 function aplicarMigracoes(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS _migracoes (tag TEXT PRIMARY KEY, aplicada_em TEXT NOT NULL DEFAULT (datetime('now')))`)
   const { entries } = JSON.parse(readFileSync(join(pastaMigracoes, 'meta/_journal.json'), 'utf8'))

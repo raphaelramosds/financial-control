@@ -1,9 +1,9 @@
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import Database from 'better-sqlite3'
-import { abrirCaminho, type Contexto } from './contexto'
-import { migracoesConhecidas } from './db'
-import { ErroNegocio } from './repositories'
+import { abrirCaminho, type Contexto } from '../core/contexto'
+import { migracoesConhecidas } from '../core/db'
+import { ErroNegocio } from '../core/repositories'
 
 export const PREFIXO_COPIA = 'financeiro-'
 

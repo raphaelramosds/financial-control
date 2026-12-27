@@ -4,9 +4,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { criarContexto, type Contexto } from '../src/main/contexto'
+import { criarContexto, type Contexto } from '../src/core/contexto'
 import { criarAuth } from '../src/main/google/auth'
-import { criarDrive } from '../src/main/google/drive'
+import { criarDrive } from '../src/core/google/drive'
 import { criarEstado } from '../src/main/google/estado'
 import { criarIntegracao } from '../src/main/google/integracao'
 
@@ -30,7 +30,7 @@ class GoogleFalso {
 
   meta(id: string) {
     const a = this.arquivos.get(id)!
-    return { id, modifiedTime: '2026-12-27T12:00:00.000Z', size: String(a.conteudo.length), md5Checksum: createHash('md5').update(a.conteudo).digest('hex'), headRevisionId: `r${a.revisao}` }
+    return { id, modifiedTime: '2026-12-27T12:00:00.000Z', size: String(a.conteudo.length), sha256Checksum: createHash('sha256').update(a.conteudo).digest('hex'), headRevisionId: `r${a.revisao}` }
   }
   novoAcesso() {
     const token = `acesso-${this.acessos.size + 1}`

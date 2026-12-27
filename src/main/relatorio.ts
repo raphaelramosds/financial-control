@@ -2,8 +2,8 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
 import { periodoInput, type PeriodoInput } from '@shared/schemas'
-import type { Contexto } from './contexto'
-import { montarPlanilha } from './xlsx/abas'
+import type { Contexto } from '../core/contexto'
+import { montarPlanilha } from '../core/xlsx/abas'
 
 /** Data e hora locais para o nome do arquivo, sem caracteres proibidos no Windows: 2026-12-01_14-05-09. */
 function carimbo(d: Date): string {

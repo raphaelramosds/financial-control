@@ -1,9 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, dialog, type BrowserWindow } from 'electron'
-import type { Contexto } from './contexto'
-import { apagarTodosOsDados } from './db'
-import { ErroNegocio } from './repositories'
+import type { Contexto } from '../core/contexto'
+import { apagarTodosOsDados } from '../core/db'
+import { ErroNegocio } from '../core/repositories'
 import { PREFIXO_COPIA as PREFIXO, substituirBanco } from './restauracao'
 
 /** Texto que o usuário precisa digitar para confirmar "Apagar dados". */
