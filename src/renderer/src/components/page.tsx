@@ -11,15 +11,15 @@ export const AbrirMenu = createContext<() => void>(() => {})
 function BotaoVoltar({ pai }: { pai: string }) {
   const voltar = useVoltar(pai)
   return (
-    <Button variant="ghost" size="icon" aria-label="Voltar" onClick={voltar}>
+    <Button variant="ghost" size="icon" className="shrink-0" aria-label="Voltar" onClick={voltar}>
       <ArrowLeft className="h-6 w-6" />
     </Button>
   )
 }
 
 /**
- * Estrutura de uma tela: título com o botão de menu (telas principais) ou de voltar (com `pai`, a
- * tela de cima), conteúdo e botões no rodapé, sempre à vista. É um @container: com largura de sobra
+ * Estrutura de uma tela: título com o botão de menu (no celular) e o de voltar (com `pai`, a tela de
+ * cima), conteúdo e botões no rodapé, sempre à vista. É um @container: com largura de sobra
  * (tablet, notebook, monitor), as telas põem cartões e campos lado a lado.
  */
 export function Page({ title, pai, acao, rodape, children }: { title: string; pai?: string; acao?: ReactNode; rodape?: ReactNode; children: ReactNode }) {
@@ -27,13 +27,10 @@ export function Page({ title, pai, acao, rodape, children }: { title: string; pa
   return (
     <div className="@container mx-auto flex min-h-full max-w-7xl flex-col px-5 desk:px-8">
       <header className="flex min-h-23 shrink-0 items-center gap-1 py-3">
-        {pai ? (
-          <BotaoVoltar pai={pai} />
-        ) : (
-          <Button variant="ghost" size="icon" className="desk:hidden" aria-label="Abrir menu" onClick={abrirMenu}>
-            <Menu className="h-6 w-6" />
-          </Button>
-        )}
+        <Button variant="ghost" size="icon" className="shrink-0 desk:hidden" aria-label="Abrir menu" aria-expanded={false} onClick={abrirMenu}>
+          <Menu className="h-6 w-6" />
+        </Button>
+        {pai && <BotaoVoltar pai={pai} />}
         <h1 className="min-w-0 flex-1 break-words text-lg font-bold">{title}</h1>
         {acao}
       </header>

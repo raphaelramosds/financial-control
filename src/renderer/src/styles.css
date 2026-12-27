@@ -60,6 +60,56 @@ input::-webkit-date-and-time-value {
   font-variant-numeric: tabular-nums;
 }
 
+/* Menu do celular: a gaveta desliza e o fundo escurece, ao abrir e ao fechar. */
+@keyframes gaveta-deslizar {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes gaveta-escurecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gaveta-girar {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+.gaveta {
+  animation: gaveta-deslizar 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.gaveta-fundo {
+  animation: gaveta-escurecer 240ms ease-out;
+}
+.gaveta-icone {
+  animation: gaveta-girar 240ms ease-out;
+}
+/* Ao fechar, os nomes mudam: o navegador não recomeça uma animação que só trocou de direção. */
+@keyframes gaveta-recolher {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes gaveta-clarear {
+  to {
+    opacity: 0;
+  }
+}
+.gaveta[data-state='closed'] {
+  animation: gaveta-recolher 200ms ease-in forwards;
+}
+.gaveta-fundo[data-state='closed'] {
+  animation: gaveta-clarear 200ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gaveta,
+  .gaveta-fundo,
+  .gaveta-icone {
+    animation: none !important;
+  }
+}
+
 @media print {
   @page {
     size: A4;

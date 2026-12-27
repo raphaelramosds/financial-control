@@ -1,9 +1,10 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ChartColumn, House, LogOut, Settings, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChartColumn, House, LogOut, Settings, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { ConflitoDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { AbrirMenu, Carregando } from './components/page'
+import { Button } from './components/ui'
 import { api, web } from './lib/api'
 import { useEntrar, useSessaoGoogle } from './lib/google'
 import { cn } from './lib/utils'
@@ -27,7 +28,9 @@ interface ItemNav {
 }
 
 const PRINCIPAIS: ItemNav[] = [
-  { to: '/inicio', label: 'Início', icon: House, telas: ['/inicio', '/contas', '/receitas'] },
+  { to: '/inicio', label: 'Início', icon: House, telas: ['/inicio'] },
+  { to: '/contas', label: 'Contas', icon: ArrowUpRight, telas: ['/contas'] },
+  { to: '/receitas', label: 'Receitas', icon: ArrowDownLeft, telas: ['/receitas'] },
   { to: '/economias', label: 'Economias', icon: Wallet, telas: ['/economias', '/bancos'] }
 ]
 const OUTROS: ItemNav[] = [
@@ -37,29 +40,29 @@ const OUTROS: ItemNav[] = [
 
 const classeItem = 'flex h-12 w-full cursor-pointer items-center gap-3 rounded-campo px-4 text-left text-base hover:bg-slate-100'
 
-function LinkNav({ to, label, icon: Icon, telas }: ItemNav) {
+function LinkNav({ to, label, icon: Icon, telas, aoNavegar }: ItemNav & { aoNavegar?: () => void }) {
   const { pathname } = useLocation()
   const ativo = telas.some((t) => pathname.startsWith(t))
   return (
-    <Link to={to} aria-current={ativo ? 'page' : undefined} className={cn(classeItem, ativo && 'bg-tint font-semibold text-primary hover:bg-tint')}>
+    <Link to={to} onClick={aoNavegar} aria-current={ativo ? 'page' : undefined} className={cn(classeItem, ativo && 'bg-tint font-semibold text-primary hover:bg-tint')}>
       <Icon className={cn('h-6 w-6', !ativo && 'text-muted')} />
       {label}
     </Link>
   )
 }
 
-/** Conteúdo do menu: na barra lateral ou, no celular, na gaveta. */
-function ConteudoMenu({ titulo, sincronizacao }: { titulo: ReactNode; sincronizacao: ReactNode }) {
+/** Conteúdo do menu: na barra lateral ou, no celular, na gaveta (que fecha com `aoNavegar`). */
+function ConteudoMenu({ titulo, sincronizacao, aoNavegar }: { titulo: ReactNode; sincronizacao: ReactNode; aoNavegar?: () => void }) {
   return (
     <div className="flex h-full flex-col overflow-y-auto px-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="flex min-h-23 shrink-0 items-center px-3 text-lg font-bold">{titulo}</div>
+      <div className="flex min-h-23 shrink-0 items-center gap-1 px-2 text-lg font-bold desk:px-3">{titulo}</div>
       <nav className="flex flex-1 flex-col gap-2">
         {PRINCIPAIS.map((i) => (
-          <LinkNav key={i.to} {...i} />
+          <LinkNav key={i.to} {...i} aoNavegar={aoNavegar} />
         ))}
         <div className="mt-auto pt-6" />
         {OUTROS.map((i) => (
-          <LinkNav key={i.to} {...i} />
+          <LinkNav key={i.to} {...i} aoNavegar={aoNavegar} />
         ))}
       </nav>
       <div className="mt-3 shrink-0 space-y-3 border-t border-border pt-4">
@@ -93,6 +96,13 @@ function Shell() {
   const [menuAberto, setMenuAberto] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => setMenuAberto(false), [pathname])
+  // a janela cresceu (ou o tablet girou) e a barra lateral apareceu: a gaveta escondida bloquearia a tela
+  useEffect(() => {
+    const comBarraLateral = window.matchMedia('(width >= 56rem)')
+    const fechar = () => setMenuAberto(false)
+    comBarraLateral.addEventListener('change', fechar)
+    return () => comBarraLateral.removeEventListener('change', fechar)
+  }, [])
   // ficam aqui, e não no menu, para continuarem se a gaveta do celular for fechada no meio
   const entrar = useEntrar()
   const sincronizar = useSincronizar()
@@ -126,9 +136,23 @@ function Shell() {
       </div>
       <DialogPrimitive.Root open={menuAberto} onOpenChange={setMenuAberto}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-30 bg-foreground/45 desk:hidden" />
-          <DialogPrimitive.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-30 w-[min(74vw,20rem)] bg-surface pt-[env(safe-area-inset-top)] outline-none desk:hidden">
-            <ConteudoMenu titulo={<DialogPrimitive.Title>Controle Financeiro</DialogPrimitive.Title>} sincronizacao={sincronizacao} />
+          <DialogPrimitive.Overlay className="gaveta-fundo fixed inset-0 z-30 bg-foreground/45 desk:hidden" />
+          <DialogPrimitive.Content aria-describedby={undefined} className="gaveta fixed inset-y-0 left-0 z-30 w-[min(74vw,20rem)] bg-surface pt-[env(safe-area-inset-top)] outline-none desk:hidden">
+            <ConteudoMenu
+              titulo={
+                <>
+                  {/* no mesmo lugar do botão que abre o menu, para um segundo toque fechá-lo */}
+                  <DialogPrimitive.Close asChild>
+                    <Button variant="ghost" size="icon" className="shrink-0" aria-label="Fechar menu" aria-expanded>
+                      <X className="gaveta-icone h-6 w-6" />
+                    </Button>
+                  </DialogPrimitive.Close>
+                  <DialogPrimitive.Title>Controle Financeiro</DialogPrimitive.Title>
+                </>
+              }
+              sincronizacao={sincronizacao}
+              aoNavegar={() => setMenuAberto(false)}
+            />
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>

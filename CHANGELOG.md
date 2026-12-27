@@ -7,7 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Alterado
-- **Visual e navegação novos.** O menu tem **Início** e **Economias**, com **Relatórios** e **Configurações** no fim. No celular ele abre pelo botão do topo; no computador fica sempre à esquerda. Os cadastros abrem em telas próprias, no lugar das janelas. Em tablets, notebooks e monitores, as telas usam a largura disponível, com cartões e campos lado a lado.
+- **Visual e navegação novos.** O menu tem **Início**, **Contas**, **Receitas** e **Economias**, com **Relatórios** e **Configurações** no fim. No celular ele abre e fecha pelo botão do topo, presente em todas as telas; no computador fica sempre à esquerda. Os cadastros abrem em telas próprias, no lugar das janelas. Em tablets, notebooks e monitores, as telas usam a largura disponível, com cartões e campos lado a lado.
 - **Contas** mostra o que há para pagar em cada mês. O cadastro fica em **Controle** e, nas contas parceladas, pede o **valor da parcela** no lugar do valor total.
 - **Economias** agrupa as economias por banco, com o saldo de cada um, e lista as contas que nenhuma economia paga.
 - **"Quanto sobra?"** desconta todas as contas do mês. Antes, as contas mensais sem economia ficavam de fora, então o valor pode diminuir. A planilha acompanha a mudança.
