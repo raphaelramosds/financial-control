@@ -5,7 +5,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { receitaFixaInput, type ReceitaFixaInput } from '@shared/schemas'
 import type { ReceitaFixa } from '@shared/types'
-import { Carregando, classeFormulario, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario } from '@renderer/components/page'
 import { Button, Destaque, EmptyState, Field, Input, Linha, Lista } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useReceitasFixas } from '@renderer/lib/api'
@@ -73,10 +73,11 @@ function Formulario({ registro }: { registro: ReceitaFixa | null }) {
       }
     >
       <form id="form-receita" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
-        <Field label="Descrição" error={errors.descricao?.message}>
+        <LegendaObrigatorio />
+        <Field label="Descrição" obrigatorio error={errors.descricao?.message}>
           <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Salário" {...form.register('descricao')} />
         </Field>
-        <Field label="Valor por mês" error={errors.valor?.message}>
+        <Field label="Valor por mês" obrigatorio error={errors.valor?.message}>
           <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
         </Field>
       </form>

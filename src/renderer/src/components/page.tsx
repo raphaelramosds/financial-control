@@ -63,13 +63,12 @@ export function RodapeFormulario({ form, salvando, excluir }: { form: string; sa
   )
 }
 
-/** Campos pouco usados de um formulário, recolhidos; `aberto` os mostra quando um deles tem erro. */
-export function MaisOpcoes({ aberto, children }: { aberto: boolean; children: ReactNode }) {
+/** Legenda do asterisco, no começo do formulário. */
+export function LegendaObrigatorio() {
   return (
-    <details className={LINHA_INTEIRA} open={aberto || undefined}>
-      <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-primary">Mais opções</summary>
-      <div className={`mt-4 ${classeFormulario}`}>{children}</div>
-    </details>
+    <p className={`${LINHA_INTEIRA} -mb-2 text-sm text-muted`} aria-hidden>
+      <span className="text-negative">*</span> Campo obrigatório
+    </p>
   )
 }
 

@@ -62,10 +62,25 @@ export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<'textarea
 ))
 Textarea.displayName = 'Textarea'
 
-export function Field({ label, error, children, className }: { label: string; error?: string; children: ReactNode; className?: string }) {
+/** Asterisco dos campos obrigatórios. */
+function Obrigatorio() {
+  return (
+    <>
+      <span className="text-negative" aria-hidden>
+        {' *'}
+      </span>
+      <span className="sr-only"> (obrigatório)</span>
+    </>
+  )
+}
+
+export function Field({ label, obrigatorio, error, children, className }: { label: string; obrigatorio?: boolean; error?: string; children: ReactNode; className?: string }) {
   return (
     <label className={cn('flex flex-col gap-2 text-sm', className)}>
-      <span className="font-medium">{label}</span>
+      <span className="font-medium">
+        {label}
+        {obrigatorio && <Obrigatorio />}
+      </span>
       {children}
       {error && <span className="text-xs text-negative">{error}</span>}
     </label>
@@ -129,10 +144,13 @@ export function Dialog({
 }
 
 // ---- Escolha entre duas opções ----------------------------------------------
-export function Segmentado<T extends string>({ rotulo, valor, opcoes, onChange }: { rotulo: string; valor: T; opcoes: { valor: T; rotulo: string }[]; onChange: (valor: T) => void }) {
+export function Segmentado<T extends string>({ rotulo, obrigatorio, valor, opcoes, onChange }: { rotulo: string; obrigatorio?: boolean; valor: T; opcoes: { valor: T; rotulo: string }[]; onChange: (valor: T) => void }) {
   return (
     <fieldset className="text-sm">
-      <legend className="mb-2 font-medium">{rotulo}</legend>
+      <legend className="mb-2 font-medium">
+        {rotulo}
+        {obrigatorio && <Obrigatorio />}
+      </legend>
       <div className="flex rounded-campo border border-border bg-surface">
         {opcoes.map((o) => (
           <label

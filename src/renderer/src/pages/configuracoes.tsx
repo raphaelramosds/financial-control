@@ -45,7 +45,7 @@ export function ConfiguracoesPage() {
               salvar.mutate([form])
             }}
           >
-            <Field label="Multiplicador da reserva de emergência">
+            <Field label="Multiplicador da reserva de emergência" obrigatorio>
               <Input
                 type="number"
                 min={1}

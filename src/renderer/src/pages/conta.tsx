@@ -7,7 +7,7 @@ import { mesLabel } from '@shared/month'
 import { ehAPrazo, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
 import type { Categoria, ContaFixa, Economia } from '@shared/types'
-import { Carregando, classeFormulario, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario } from '@renderer/components/page'
 import { Field, Input, Segmentado, Select } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
@@ -103,14 +103,16 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
       }
     >
       <form id="form-conta" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
-        <Field label="Descrição" error={errors.descricao?.message}>
+        <LegendaObrigatorio />
+        <Field label="Descrição" obrigatorio error={errors.descricao?.message}>
           <Input autoFocus={!TOQUE && !registro} placeholder={parcelada ? 'Ex.: Geladeira' : 'Ex.: Internet'} {...form.register('descricao')} />
         </Field>
-        <Field label={parcelada ? 'Valor da parcela' : 'Valor'} error={errors.valor?.message}>
+        <Field label={parcelada ? 'Valor da parcela' : 'Valor'} obrigatorio error={errors.valor?.message}>
           <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
         </Field>
         <Segmentado
           rotulo="Repetição"
+          obrigatorio
           valor={parcelada ? 'parcelada' : 'mensal'}
           opcoes={[
             { valor: 'mensal', rotulo: 'Todo mês' },
@@ -123,13 +125,13 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
         />
         {parcelada ? (
           <>
-            <Field label="Primeiro vencimento" error={errors.primeiroVencimento?.message}>
+            <Field label="Primeiro vencimento" obrigatorio error={errors.primeiroVencimento?.message}>
               <Input type="date" min="2000-01-01" max="2999-12-31" {...form.register('primeiroVencimento')} />
               {registro?.mesInicio && registro.diaVencimento === null && !atual.primeiroVencimento && (
                 <span className="text-muted">Começa em {mesLabel(registro.mesInicio)}. Informe a data completa.</span>
               )}
             </Field>
-            <Field label="Número de parcelas" error={errors.parcelas?.message}>
+            <Field label="Número de parcelas" obrigatorio error={errors.parcelas?.message}>
               <Controller
                 control={form.control}
                 name="parcelas"
@@ -139,12 +141,25 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
             </Field>
           </>
         ) : (
-          <Field label="Dia do vencimento" error={errors.diaVencimento?.message}>
+          <Field label="Dia do vencimento" obrigatorio error={errors.diaVencimento?.message}>
             <Controller
               control={form.control}
               name="diaVencimento"
               render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={31} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
             />
+          </Field>
+        )}
+        {!parcelada && (
+          <Field label="Categoria" obrigatorio error={errors.categoriaId?.message}>
+            <Select {...form.register('categoriaId', { valueAsNumber: true })}>
+              {categorias
+                .filter((c) => c.tipo !== 'a_prazo')
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+            </Select>
           </Field>
         )}
         {registro && (
@@ -163,19 +178,6 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
                 </Select>
               )}
             />
-          </Field>
-        )}
-        {!parcelada && (
-          <Field label="Categoria" error={errors.categoriaId?.message}>
-            <Select {...form.register('categoriaId', { valueAsNumber: true })}>
-              {categorias
-                .filter((c) => c.tipo !== 'a_prazo')
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-            </Select>
           </Field>
         )}
       </form>

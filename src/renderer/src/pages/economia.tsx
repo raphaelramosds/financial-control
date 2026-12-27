@@ -7,7 +7,7 @@ import { mesAtual } from '@shared/month'
 import { valorNoMes } from '@shared/parcelas'
 import { economiaInput, type DestinoEconomia, type EconomiaInput } from '@shared/schemas'
 import type { Banco, ContaFixa, EconomiaComValor } from '@shared/types'
-import { Carregando, classeFormulario, LINHA_INTEIRA, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, LINHA_INTEIRA, Page, RodapeFormulario } from '@renderer/components/page'
 import { Button, CaixaMarcacao, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Linha, Lista, Segmentado, Select, Textarea } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
@@ -155,7 +155,7 @@ function Formulario({
   const transporte = incluirTransporte ? maiorGastoTransporte : 0
   const bancosDisponiveis = bancos.filter((b) => b.ativo || b.id === registro?.bancoId)
   const campoNome = (
-    <Field label="Nome" error={errors.nome?.message}>
+    <Field label="Nome" obrigatorio error={errors.nome?.message}>
       <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Viagem" {...form.register('nome')} />
     </Field>
   )
@@ -163,6 +163,15 @@ function Formulario({
     <Field label={rotulo} error={errors.valorFixo?.message}>
       <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
     </Field>
+  )
+  const campoTransporte = (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+      <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('incluirTransporte')} />
+      <span>
+        Somar o transporte por aplicativo
+        <span className="block text-sm text-muted">Maior gasto mensal: {formatBRL(maiorGastoTransporte)}</span>
+      </span>
+    </label>
   )
 
   return (
@@ -182,6 +191,7 @@ function Formulario({
       }
     >
       <form id="form-economia" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
+        <LegendaObrigatorio />
         {registro ? (
           <>
             <div className={LINHA_INTEIRA}>
@@ -191,7 +201,8 @@ function Formulario({
                 detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de aporte extra`}
               />
             </div>
-            <Field label="Onde guardar" error={errors.bancoId?.message}>
+            {campoNome}
+            <Field label="Onde guardar" obrigatorio error={errors.bancoId?.message}>
               <Select
                 value={`${destino}:${bancoId}`}
                 onChange={(e) => {
@@ -207,6 +218,7 @@ function Formulario({
               </Select>
             </Field>
             {campoAporte('Aporte extra por mês')}
+            {campoTransporte}
             <section className={LINHA_INTEIRA}>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <h2 className="font-bold">Contas pagas</h2>
@@ -225,7 +237,7 @@ function Formulario({
         ) : (
           <>
             {campoNome}
-            <Field label="Banco" error={errors.bancoId?.message}>
+            <Field label="Banco" obrigatorio error={errors.bancoId?.message}>
               <Select {...form.register('bancoId', { valueAsNumber: true })}>
                 {bancosDisponiveis.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -236,6 +248,7 @@ function Formulario({
             </Field>
             <Segmentado
               rotulo="Onde guardar"
+              obrigatorio
               valor={destino}
               opcoes={[
                 { valor: 'caixinha', rotulo: DESTINO_LABEL.caixinha },
@@ -249,30 +262,21 @@ function Formulario({
                 {pagas.length === 0 ? 'Nenhuma conta vinculada' : detalhes(plural(pagas.length, 'conta', 'contas'), formatBRL(totalContas))}
               </button>
             </Field>
+            {campoTransporte}
           </>
         )}
-        <MaisOpcoes aberto={!!((registro && errors.nome) || errors.percentualCdi || errors.observacoes)}>
-          {registro && campoNome}
-          <label className="flex min-h-11 cursor-pointer items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('incluirTransporte')} />
-            <span>
-              Somar o transporte por aplicativo
-              <span className="block text-sm text-muted">Maior gasto mensal: {formatBRL(maiorGastoTransporte)}</span>
-            </span>
-          </label>
-          <Field label="% do CDI" error={errors.percentualCdi?.message}>
-            <Controller
-              control={form.control}
-              name="percentualCdi"
-              render={({ field }) => (
-                <Input type="number" inputMode="decimal" min={0} step="any" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
-              )}
-            />
-          </Field>
-          <Field label="Observações" error={errors.observacoes?.message}>
-            <Textarea rows={3} {...form.register('observacoes')} />
-          </Field>
-        </MaisOpcoes>
+        <Field label="% do CDI" error={errors.percentualCdi?.message}>
+          <Controller
+            control={form.control}
+            name="percentualCdi"
+            render={({ field }) => (
+              <Input type="number" inputMode="decimal" min={0} step="any" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
+            )}
+          />
+        </Field>
+        <Field label="Observações" error={errors.observacoes?.message}>
+          <Textarea rows={3} {...form.register('observacoes')} />
+        </Field>
       </form>
     </Page>
   )

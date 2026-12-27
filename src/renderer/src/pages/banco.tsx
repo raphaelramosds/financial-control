@@ -7,7 +7,7 @@ import type { Cents } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import { bancoInput, type BancoInput } from '@shared/schemas'
 import type { Banco, SaldoBancario } from '@shared/types'
-import { Carregando, classeFormulario, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario } from '@renderer/components/page'
 import { Field, Input } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useSaldos } from '@renderer/lib/api'
@@ -99,26 +99,25 @@ function Formulario({ registro, saldos }: { registro: Banco | null; saldos: Sald
       }
     >
       <form id="form-banco" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
-        <Field label="Nome" error={errors.nome?.message}>
+        <LegendaObrigatorio />
+        <Field label="Nome" obrigatorio error={errors.nome?.message}>
           <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Conta principal" {...form.register('nome')} />
         </Field>
-        <Field label={registro ? `Saldo no fim de ${mesLabel(mes).replace('/', ' ')}` : 'Saldo no fim do mês'}>
+        <Field label={`Saldo no fim ${registro ? `de ${mesLabel(mes).replace('/', ' ')}` : 'do mês'} (opcional)`}>
           <MoneyInput allowNegative value={saldo} onChange={setSaldo} />
         </Field>
-        <MaisOpcoes aberto={!!errors.cor}>
-          <Controller
-            control={form.control}
-            name="cor"
-            render={({ field }) => <SeletorCor valor={field.value ?? null} nome={form.watch('nome') ?? ''} onChange={field.onChange} erro={errors.cor?.message} />}
-          />
-          <label className="flex min-h-11 cursor-pointer items-center gap-3">
-            <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('ativo')} />
-            <span>
-              Banco ativo
-              <span className="block text-sm text-muted">Aparece nos saldos por mês e na escolha do banco das economias</span>
-            </span>
-          </label>
-        </MaisOpcoes>
+        <Controller
+          control={form.control}
+          name="cor"
+          render={({ field }) => <SeletorCor valor={field.value ?? null} nome={form.watch('nome') ?? ''} onChange={field.onChange} erro={errors.cor?.message} />}
+        />
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('ativo')} />
+          <span>
+            Banco ativo
+            <span className="block text-sm text-muted">Aparece nos saldos por mês e na escolha do banco das economias</span>
+          </span>
+        </label>
       </form>
     </Page>
   )
