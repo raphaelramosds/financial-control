@@ -4,6 +4,11 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- **Sincronizar dados** envia também a planilha **Resumo financeiro.xlsx** para a pasta "Controle Financeiro" do Google Drive, com quanto sobra, receitas, gastos por categoria e um resumo das contas a prazo. Só valores, sem gráficos. Cada sincronização substitui a planilha anterior.
+
 ## [1.0.1] - 2026-12-27
 
 ### Alterado

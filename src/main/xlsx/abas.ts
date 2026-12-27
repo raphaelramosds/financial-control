@@ -114,10 +114,14 @@ function textoPeriodo(d: Dashboard): string {
   return ` · Período: ${de ? mesLabel(de) : 'início'} a ${ate ? mesLabel(ate) : 'hoje'}`
 }
 
-function nota(d: Dashboard, quando: Date): string {
+function geradoEm(quando: Date): string {
   const data = quando.toLocaleDateString('pt-BR')
   const hora = quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-  return `Gerado em ${data} às ${hora}${textoPeriodo(d)}${d.saldos.mesAtual ? ` · Saldos até ${mesLabel(d.saldos.mesAtual)}` : ''}`
+  return `Gerado em ${data} às ${hora}`
+}
+
+function nota(d: Dashboard, quando: Date): string {
+  return `${geradoEm(quando)}${textoPeriodo(d)}${d.saldos.mesAtual ? ` · Saldos até ${mesLabel(d.saldos.mesAtual)}` : ''}`
 }
 
 /** Tabela de transporte por mês (uma coluna por aplicativo) e o gráfico de colunas empilhadas. */
@@ -501,6 +505,111 @@ function abaContas(dados: DadosExportacao, quando: Date): Aba {
     })
   }
   return aba
+}
+
+/** Tabela só com valores: o total é um número, não uma fórmula. Devolve a linha da próxima seção. */
+function tabelaDeValores(aba: Aba, linha: number, colunas: { titulo: string; tipo: TipoColuna }[], linhas: Valor[][]): number {
+  const t = tabela(aba, linha, 0, colunas, linhas)
+  colunas.forEach((c, j) => {
+    if (c.tipo === 'moeda') aba.set(t.fim, j, linhas.reduce((s, l) => s + (l[j] as number), 0), 'totalMoeda')
+    else aba.set(t.fim, j, j === 0 ? 'Total' : null, 'totalTexto')
+  })
+  return t.fim + 3
+}
+
+/** Gastos do mês: as contas fixas, na ordem das categorias, e o transporte (o maior mês, como no orçamento). */
+function gastosPorCategoria(d: Dashboard, categorias: Categoria[]): { nome: string; itens: { descricao: string; valor: Cents }[] }[] {
+  const mes = d.orcamento.mes
+  const grupos = categorias.map((cat) => ({
+    nome: cat.nome,
+    itens: d.contasFixas
+      .filter((c) => c.categoriaId === cat.id)
+      .map((c) => {
+        const parcela = andamentoParcelas(c, mes, mesLabel)
+        return { descricao: parcela ? `${c.descricao} (${parcela})` : c.descricao, valor: valorNoMes(c, mes) }
+      })
+  }))
+  const maior = d.transportePorMes.reduce<Dashboard['transportePorMes'][number] | null>((m, x) => (!m || x.total > m.total ? x : m), null)
+  if (maior) {
+    grupos.push({
+      nome: `Transporte por aplicativo (maior mês: ${mesLabel(maior.mes)})`,
+      itens: d.apps.map((app) => ({ descricao: app, valor: maior.porApp[app] ?? 0 }))
+    })
+  }
+  return grupos.map((g) => ({ ...g, itens: g.itens.filter((i) => i.valor > 0) })).filter((g) => g.itens.length > 0)
+}
+
+/** Contas a prazo ainda não quitadas; o que falta pagar inclui a parcela do mês de referência. */
+function resumoContasAPrazo(d: Dashboard): Valor[][] {
+  const mes = d.orcamento.mes
+  return d.contasFixas.flatMap((c) => {
+    const restantes = d.parcelasPorMes.flatMap((m) => m.itens.filter((i) => i.contaId === c.id).map((i) => ({ mes: m.mes, valor: i.valor })))
+    if (restantes.length === 0) return []
+    const falta = restantes.reduce((s, r) => s + r.valor, 0)
+    return [[c.descricao, andamentoParcelas(c, mes, mesLabel), mesLabel(restantes.at(-1)!.mes), reais(valorNoMes(c, mes)), reais(c.valor), reais(falta)]]
+  })
+}
+
+/**
+ * Planilha enviada ao Google Drive na sincronização: quanto sobra, receitas, gastos por categoria
+ * e contas a prazo. Uma aba só, com valores (sem fórmulas nem gráficos).
+ */
+export function montarResumoDrive(dados: Pick<DadosExportacao, 'dashboard' | 'categorias'>, quando = new Date()): Buffer {
+  const d = dados.dashboard
+  const o = d.orcamento
+  const aba = new Aba('Resumo')
+  larguras(aba, [48, 48, 18, 18, 18, 18])
+  let linha = cabecalhoAba(aba, 'Resumo financeiro', `${geradoEm(quando)} · Mês de referência: ${mesLabel(o.mes)}`)
+  const valor = { titulo: 'Valor', tipo: 'moeda' as const }
+
+  linha = secao(aba, linha, 'Quanto sobra')
+  const sobra = tabela(aba, linha, 0, [{ titulo: 'Item', tipo: 'texto' }, valor], [
+    ['Receitas fixas', reais(o.totalReceitasFixas)],
+    ['Economias por mês', reais(-o.totalAportes)],
+    ['Parcelas a prazo fora das economias', reais(-o.parcelasAvulsas)]
+  ])
+  aba.set(sobra.fim, 0, 'Quanto sobra', 'totalTexto')
+  aba.set(sobra.fim, 1, reais(o.quantoSobra), 'totalMoeda')
+  linha = sobra.fim + 3
+
+  linha = secao(aba, linha, 'Receitas')
+  linha = tabelaDeValores(aba, linha, [{ titulo: 'Descrição', tipo: 'texto' }, valor], d.receitasFixas.map((r) => [r.descricao, reais(r.valor)]))
+
+  const gastos = gastosPorCategoria(d, dados.categorias)
+  linha = secao(aba, linha, 'Gastos por categoria')
+  linha = tabelaDeValores(
+    aba,
+    linha,
+    [{ titulo: 'Categoria', tipo: 'texto' }, valor],
+    gastos.map((g) => [g.nome, reais(g.itens.reduce((s, i) => s + i.valor, 0))])
+  )
+  linha = secao(aba, linha, 'Gastos detalhados')
+  linha = tabelaDeValores(
+    aba,
+    linha,
+    [{ titulo: 'Categoria', tipo: 'texto' }, { titulo: 'Descrição', tipo: 'texto' }, valor],
+    gastos.flatMap((g) => g.itens.map((i) => [g.nome, i.descricao, reais(i.valor)]))
+  )
+
+  linha = secao(aba, linha, 'Contas a prazo', 'O que falta pagar inclui a parcela do mês de referência.')
+  const aPrazo = resumoContasAPrazo(d)
+  if (aPrazo.length === 0) aba.set(linha, 0, 'Nenhuma conta a prazo em aberto.', 'nota')
+  else {
+    tabelaDeValores(
+      aba,
+      linha,
+      [
+        { titulo: 'Conta', tipo: 'texto' },
+        { titulo: 'Parcela', tipo: 'texto' },
+        { titulo: 'Termina em', tipo: 'texto' },
+        { titulo: 'Parcela do mês', tipo: 'moeda' },
+        { titulo: 'Valor total', tipo: 'moeda' },
+        { titulo: 'Falta pagar', tipo: 'moeda' }
+      ],
+      aPrazo
+    )
+  }
+  return gerarXlsx([aba], { titulo: 'Resumo financeiro', autor: 'Controle Financeiro', quando })
 }
 
 /** Monta as abas da planilha (função pura, testável sem Electron). */
