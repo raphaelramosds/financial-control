@@ -2,6 +2,7 @@ import { DatabaseBackup, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ConfigInput } from '@shared/schemas'
+import { GoogleDriveCard } from '@renderer/components/google-drive'
 import { Carregando, Page } from '@renderer/components/page'
 import { useToast } from '@renderer/components/toast'
 import { Button, Card, CardHeader, Dialog, Field, Input } from '@renderer/components/ui'
@@ -60,7 +61,7 @@ export function ConfiguracoesPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Backup" description="Os dados ficam num arquivo SQLite local" />
+          <CardHeader title="Backup" description="Cópias dos dados num arquivo deste computador" />
           <div className="flex gap-3 p-5">
             <Button variant="outline" onClick={() => backup.mutate([])} disabled={backup.isPending}>
               <DatabaseBackup className="h-4 w-4" /> Fazer backup agora
@@ -70,6 +71,8 @@ export function ConfiguracoesPage() {
             </Button>
           </div>
         </Card>
+
+        <GoogleDriveCard />
 
         <ApagarDadosCard />
       </div>

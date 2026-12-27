@@ -1,11 +1,15 @@
 import { ChevronDown, FolderOpen, Landmark, LayoutDashboard, LogOut, Settings, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { SincronizarDados } from './components/google-drive'
+import { Carregando } from './components/page'
 import { api } from './lib/api'
+import { useSessaoGoogle } from './lib/google'
 import { cn } from './lib/utils'
 import { ConfiguracoesPage } from './pages/configuracoes'
 import { ContasBancariasPage } from './pages/contas-bancarias'
 import { DashboardPage } from './pages/dashboard'
+import { EntrarPage } from './pages/entrar'
 import { OrcamentoPage } from './pages/orcamento'
 
 interface ItemNav {
@@ -67,7 +71,9 @@ function Shell() {
           <GrupoCadastros />
           <LinkNav to="/configuracoes" label="Configurações" icon={Settings} />
         </nav>
-        <div className="mt-auto border-t border-border px-3 py-3">
+        <div className="mt-auto" />
+        <SincronizarDados />
+        <div className="border-t border-border px-3 py-3">
           <button type="button" onClick={() => void api.app.sair()} className={cn(classeItem, 'w-full text-left text-slate-500 hover:text-slate-700')}>
             <LogOut className="h-4 w-4" />
             Sair da aplicação
@@ -88,6 +94,9 @@ function Shell() {
 }
 
 export function App() {
+  const { data: sessao } = useSessaoGoogle()
+  if (!sessao) return <Carregando />
+  if (sessao.configurado && !sessao.email && !sessao.visitante) return <EntrarPage />
   return (
     <Routes>
       <Route path="*" element={<Shell />} />
