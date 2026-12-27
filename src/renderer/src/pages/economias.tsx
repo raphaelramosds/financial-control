@@ -61,7 +61,7 @@ export function EconomiasPage() {
     <Page
       title="Economias"
       rodape={
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 @2xl:flex">
           <Button asChild size="grande" variant={podeCriar ? 'tint' : 'default'} className="px-2">
             <Link to="/bancos/novo">Novo banco</Link>
           </Button>
@@ -88,11 +88,13 @@ export function EconomiasPage() {
             </Card>
           )}
           {/* os inativos ficam por último */}
-          {[...bancos]
-            .sort((a, b) => Number(b.ativo) - Number(a.ativo))
-            .map((b) => (
-              <BancoCard key={b.id} banco={b} economias={resumo.economias.filter((e) => e.bancoId === b.id)} contas={contas} saldos={saldos} />
-            ))}
+          <div className="grid grid-cols-1 items-start gap-5 @3xl:grid-cols-2">
+            {[...bancos]
+              .sort((a, b) => Number(b.ativo) - Number(a.ativo))
+              .map((b) => (
+                <BancoCard key={b.id} banco={b} economias={resumo.economias.filter((e) => e.bancoId === b.id)} contas={contas} saldos={saldos} />
+              ))}
+          </div>
           {semEconomia.length > 0 && (
             <section>
               <h2 className="mb-2 font-bold">Contas sem economia</h2>

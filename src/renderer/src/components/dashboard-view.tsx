@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus, Settings } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus, Settings } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatBRL, type Cents } from '@shared/money'
@@ -53,7 +53,10 @@ export function StatCard({
         preenchido === 'verde' && 'border-transparent bg-primary text-white', preenchido === 'vermelho' && 'border-transparent bg-negative text-white'
       )}
     >
-      <p className={cn('text-sm', preenchido ? 'text-white/85' : 'text-muted')}>{titulo}</p>
+      <p className={cn('flex items-center justify-between gap-2 text-sm', preenchido ? 'text-white/85' : 'text-muted')}>
+        {titulo}
+        {onClick && <ChevronRight className="-mr-1 h-5 w-5 shrink-0" aria-hidden />}
+      </p>
       <p className={cn('mt-1 text-base font-bold tabular @[8rem]:text-lg @[10rem]:text-2xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
       {detalhe && <div className={cn('mt-1 text-sm', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
     </Card>

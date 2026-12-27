@@ -7,7 +7,7 @@ import type { Cents } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import { bancoInput, type BancoInput } from '@shared/schemas'
 import type { Banco, SaldoBancario } from '@shared/types'
-import { Carregando, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
 import { Field, Input } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useSaldos } from '@renderer/lib/api'
@@ -98,7 +98,7 @@ function Formulario({ registro, saldos }: { registro: Banco | null; saldos: Sald
         />
       }
     >
-      <form id="form-banco" noValidate className="space-y-6" onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
+      <form id="form-banco" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
         <Field label="Nome" error={errors.nome?.message}>
           <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Conta principal" {...form.register('nome')} />
         </Field>

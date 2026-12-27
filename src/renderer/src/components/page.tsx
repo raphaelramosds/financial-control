@@ -3,7 +3,6 @@ import { createContext, useContext, type ReactNode } from 'react'
 import type { PeriodoInput } from '@shared/schemas'
 import { api, useAcao } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
-import { cn } from '@renderer/lib/utils'
 import { Button } from './ui'
 
 /** Abre o menu do celular (no desktop ele fica sempre à vista). */
@@ -20,12 +19,13 @@ function BotaoVoltar({ pai }: { pai: string }) {
 
 /**
  * Estrutura de uma tela: título com o botão de menu (telas principais) ou de voltar (com `pai`, a
- * tela de cima), conteúdo e botões no rodapé, sempre à vista.
+ * tela de cima), conteúdo e botões no rodapé, sempre à vista. É um @container: com largura de sobra
+ * (tablet, notebook, monitor), as telas põem cartões e campos lado a lado.
  */
-export function Page({ title, pai, acao, rodape, larga, children }: { title: string; pai?: string; acao?: ReactNode; rodape?: ReactNode; larga?: boolean; children: ReactNode }) {
+export function Page({ title, pai, acao, rodape, children }: { title: string; pai?: string; acao?: ReactNode; rodape?: ReactNode; children: ReactNode }) {
   const abrirMenu = useContext(AbrirMenu)
   return (
-    <div className={cn('mx-auto flex min-h-full flex-col px-5', larga ? 'max-w-6xl' : 'max-w-xl')}>
+    <div className="@container mx-auto flex min-h-full max-w-7xl flex-col px-5 desk:px-8">
       <header className="flex min-h-23 shrink-0 items-center gap-1 py-3">
         {pai ? (
           <BotaoVoltar pai={pai} />
@@ -39,13 +39,18 @@ export function Page({ title, pai, acao, rodape, larga, children }: { title: str
       </header>
       <div className="flex-1 pb-6">{children}</div>
       {rodape && (
-        <div className="no-print sticky bottom-0 flex shrink-0 flex-col gap-3 bg-background pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] [@media(height<30rem)]:static">
+        <div className="no-print sticky bottom-0 flex shrink-0 flex-col gap-3 bg-background pt-3 @2xl:flex-row-reverse pb-[max(1.5rem,env(safe-area-inset-bottom))] [@media(height<30rem)]:static">
           {rodape}
         </div>
       )}
     </div>
   )
 }
+
+/** Campos de um formulário: em duas colunas quando a tela é larga. */
+export const classeFormulario = 'grid grid-cols-1 items-start gap-6 *:min-w-0 @2xl:grid-cols-2'
+/** Ocupa as duas colunas do formulário. */
+export const LINHA_INTEIRA = 'col-span-full'
 
 /** Rodapé dos formulários: "Salvar" e, na edição, "Excluir". */
 export function RodapeFormulario({ form, salvando, excluir }: { form: string; salvando: boolean; excluir?: { rotulo: string; excluindo: boolean; onClick: () => void } }) {
@@ -66,9 +71,9 @@ export function RodapeFormulario({ form, salvando, excluir }: { form: string; sa
 /** Campos pouco usados de um formulário, recolhidos; `aberto` os mostra quando um deles tem erro. */
 export function MaisOpcoes({ aberto, children }: { aberto: boolean; children: ReactNode }) {
   return (
-    <details open={aberto || undefined}>
+    <details className={LINHA_INTEIRA} open={aberto || undefined}>
       <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-primary">Mais opções</summary>
-      <div className="mt-4 space-y-6">{children}</div>
+      <div className={`mt-4 ${classeFormulario}`}>{children}</div>
     </details>
   )
 }

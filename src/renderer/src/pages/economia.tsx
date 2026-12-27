@@ -8,7 +8,7 @@ import { mesAtual } from '@shared/month'
 import { valorNoMes } from '@shared/parcelas'
 import { economiaInput, type DestinoEconomia, type EconomiaInput } from '@shared/schemas'
 import type { Banco, ContaFixa, EconomiaComValor } from '@shared/types'
-import { Carregando, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, LINHA_INTEIRA, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
 import { Button, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Linha, Lista, Segmentado, Select, Textarea } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
@@ -190,14 +190,16 @@ function Formulario({
         />
       }
     >
-      <form id="form-economia" noValidate className="space-y-6" onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
+      <form id="form-economia" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
         {registro ? (
           <>
-            <Destaque
-              rotulo="Guardar por mês"
-              valor={formatBRL(totalContas + transporte + (valorFixo ?? 0))}
-              detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de aporte extra`}
-            />
+            <div className={LINHA_INTEIRA}>
+              <Destaque
+                rotulo="Guardar por mês"
+                valor={formatBRL(totalContas + transporte + (valorFixo ?? 0))}
+                detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de aporte extra`}
+              />
+            </div>
             <Field label="Onde guardar" error={errors.bancoId?.message}>
               <Select
                 value={`${destino}:${bancoId}`}
@@ -214,7 +216,7 @@ function Formulario({
               </Select>
             </Field>
             {campoAporte('Aporte extra por mês')}
-            <section>
+            <section className={LINHA_INTEIRA}>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <h2 className="font-bold">Contas pagas</h2>
                 <Button variant="tint" onClick={vincular}>

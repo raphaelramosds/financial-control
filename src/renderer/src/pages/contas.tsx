@@ -17,7 +17,7 @@ function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void 
   const [antes, depois] = [mesAnterior(mes), proximoMes(mes)]
   const classe = 'px-2 text-base font-normal text-muted'
   return (
-    <div className="mb-4 flex items-center justify-between">
+    <div className="mb-4 flex items-center justify-between @2xl:justify-start @2xl:gap-3">
       <Button variant="ghost" className={classe} aria-label={`Mês anterior: ${mesLabel(antes)}`} onClick={() => onChange(antes)}>
         <ChevronLeft className="h-6 w-6 text-foreground" /> {nomeCurto(antes)}
       </Button>
@@ -105,7 +105,7 @@ export function ControleContasPage() {
       ) : contas.length === 0 ? (
         <EmptyState>Nenhuma conta cadastrada.</EmptyState>
       ) : (
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 items-start gap-6 *:only:col-span-full @3xl:grid-cols-2">
           <Grupo titulo="Todo mês" contas={contas.filter((c) => !ehAPrazo(c))} detalhe={(c) => diaLabel(c) ?? 'Sem dia de vencimento'} />
           <Grupo titulo="Parceladas" contas={parceladas} detalhe={(c) => detalhes(diaLabel(c), plural(c.parcelas ?? 0, 'parcela', 'parcelas'), foraDoPrazo(c))} />
         </div>

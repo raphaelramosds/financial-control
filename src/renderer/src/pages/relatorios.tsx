@@ -6,7 +6,7 @@ import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { DashboardView, Evolucao, StatCard } from '@renderer/components/dashboard-view'
 import { SaldoMesDialog, TransporteMesDialog } from '@renderer/components/mes-dialogs'
 import { BotaoXlsx, Carregando, Page } from '@renderer/components/page'
-import { Button, Card, CardHeader, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
+import { Button, Card, CardHeader, EmptyState, Select } from '@renderer/components/ui'
 import { useBancos, useDashboard, useResumoSaldos, useSaldos, useTransporte } from '@renderer/lib/api'
 import { CLIQUE } from '@renderer/lib/utils'
 
@@ -57,17 +57,13 @@ function ultimosSeisMeses(): Periodo {
   return { de, ate: null }
 }
 
-/** Gráficos, planilha e os lançamentos mensais de transporte e saldos. */
+/** Gráficos e planilha. O gráfico de transporte e o cartão de evolução dos saldos levam aos lançamentos mensais. */
 export function RelatoriosPage() {
   const [periodo, setPeriodo] = useState<Periodo>(ultimosSeisMeses)
   const { data } = useDashboard(periodo)
   return (
-    <Page title="Relatórios" larga>
+    <Page title="Relatórios">
       <div className="space-y-5">
-        <Lista>
-          <Linha para="/relatorios/transporte" titulo="Transporte por aplicativo" detalhe="Lançar os gastos de cada mês" />
-          <Linha para="/relatorios/saldos" titulo="Saldos por mês" detalhe="Lançar os saldos dos bancos e ver a evolução" />
-        </Lista>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <FiltroPeriodo meses={data?.mesesDisponiveis ?? []} valor={periodo} onChange={(alteracao) => setPeriodo((p) => ({ ...p, ...alteracao }))} />
           <BotaoXlsx periodo={periodo} />
@@ -87,7 +83,7 @@ export function TransportePage() {
   if (!registros) return <Carregando />
   const totalDoMes = (mes: Mes) => registros.filter((r) => r.mes === mes).reduce((s, r) => s + r.valor, 0)
   return (
-    <Page title="Transporte por aplicativo" pai="/relatorios" larga>
+    <Page title="Transporte por aplicativo" pai="/relatorios">
       <Card>
         <CardHeader title="Gastos por mês" description={`${CLIQUE} num mês para lançar ou editar. O maior mês entra nas economias que somam o transporte.`} />
         <CalendarioAnual
@@ -110,7 +106,7 @@ export function SaldosPage() {
   const meses = [...new Set(saldos.map((s) => s.mes))].sort()
   const total = (mes: Mes) => saldos.filter((s) => s.mes === mes).reduce((a, s) => a + s.saldo, 0)
   return (
-    <Page title="Saldos por mês" pai="/relatorios" larga>
+    <Page title="Saldos por mês" pai="/relatorios">
       <div className="space-y-5">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <StatCard titulo="Saldo total atual" valor={formatBRL(r.totalAtual)} detalhe={r.mesAtual ? mesLabel(r.mesAtual) : 'Nenhum saldo lançado'} />

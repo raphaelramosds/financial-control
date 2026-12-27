@@ -7,7 +7,7 @@ import { mesLabel } from '@shared/month'
 import { ehAPrazo, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
 import type { Categoria, ContaFixa, Economia } from '@shared/types'
-import { Carregando, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
 import { Field, Input, Segmentado, Select } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
@@ -102,7 +102,7 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
         />
       }
     >
-      <form id="form-conta" noValidate className="space-y-6" onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
+      <form id="form-conta" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
         <Field label="Descrição" error={errors.descricao?.message}>
           <Input autoFocus={!TOQUE && !registro} placeholder={parcelada ? 'Ex.: Geladeira' : 'Ex.: Internet'} {...form.register('descricao')} />
         </Field>
