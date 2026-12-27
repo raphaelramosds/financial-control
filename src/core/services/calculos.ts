@@ -101,12 +101,15 @@ export function contasDoMes(contas: ContaFixa[], mes: Mes): ContaFixa[] {
   return contas.map((c) => ({ ...c, valor: valorNoMes(c, mes) })).filter((c) => !ehAPrazo(c) || c.valor > 0)
 }
 
-/** Σ das contas a prazo que nenhuma economia paga (as demais já estão nos aportes). */
-export function parcelasAvulsas(contasNoMes: ContaFixa[]): Cents {
-  return soma(contasNoMes.filter((c) => ehAPrazo(c) && c.economiaDestinoId === null).map((c) => c.valor))
+/** Σ das contas do mês que nenhuma economia paga (as demais já estão nos aportes). */
+export function contasAvulsas(contasNoMes: ContaFixa[]): Cents {
+  return soma(contasNoMes.filter((c) => c.economiaDestinoId === null).map((c) => c.valor))
 }
 
-/** Quanto sobra = Σ receitas fixas − Σ aportes nas economias − parcelas a prazo fora das economias. */
+/**
+ * Quanto sobra = receitas − contas − dinheiro guardado. Os aportes já incluem as contas pagas pelas
+ * economias, então só as contas avulsas são descontadas à parte.
+ */
 export function quantoSobra(receitas: ReceitaFixa[], aportes: Cents[], avulsas: Cents = 0): Cents {
   return totalReceitasFixas(receitas) - soma(aportes) - avulsas
 }
@@ -134,7 +137,7 @@ export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
     bancoCor: corDoBanco(bancoPorId.get(c.bancoId) ?? { nome: '', cor: null })
   }))
   const aportes = economias.map((c) => c.valor)
-  const avulsas = parcelasAvulsas(contas)
+  const avulsas = contasAvulsas(contas)
   return {
     mes: d.mes,
     totalContasFixas: totalContasFixas(contas),
@@ -144,7 +147,7 @@ export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
     maiorGastoTransporte: maiorGastoTransporte(d.transporte),
     economias,
     totalAportes: soma(aportes),
-    parcelasAvulsas: avulsas,
+    contasAvulsas: avulsas,
     quantoSobra: quantoSobra(d.receitas, aportes, avulsas)
   }
 }

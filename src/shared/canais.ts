@@ -7,6 +7,8 @@ export const CANAIS = [
   ...(['bancos', 'categorias', 'contasFixas', 'receitasFixas', 'economias'] as const).flatMap(
     (g) => [`${g}.list`, `${g}.create`, `${g}.update`, `${g}.remove`] as const
   ),
+  'contasPagas.list',
+  'contasPagas.marcar',
   'transporte.list',
   'transporte.upsert',
   'transporte.removeMes',

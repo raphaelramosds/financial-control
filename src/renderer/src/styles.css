@@ -2,6 +2,14 @@
 /* A versão web tem outra raiz (src/web), então a busca de classes aqui precisa ser explícita. */
 @source '.';
 
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
+
 /* Tema claro (único tema do app). */
 @theme {
   /* Abaixo disto o app usa o layout de celular. A janela do desktop nunca fica tão estreita (mínimo de 960px, com a moldura). */
@@ -11,11 +19,17 @@
   --color-border: #e2e8f0;
   --color-foreground: #0f172a;
   --color-muted: #64748b;
-  --color-primary: #188038;
+  --color-primary: #15803d;
   --color-primary-foreground: #ffffff;
-  --color-positive: #188038;
-  --color-negative: #d93025;
-  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* Fundo dos botões secundários e do cabeçalho dos bancos. */
+  --color-tint: #e3f3e8;
+  /* Fundo do menu: mais escuro que o verde dos botões, para não se confundir com eles. */
+  --color-menu: #14532d;
+  --color-menu-ativo: #052e16;
+  --color-positive: #15803d;
+  --color-negative: #b91c1c;
+  --radius-campo: 10px;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 html,
@@ -31,8 +45,72 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Seta dos campos de escolha: a do navegador fica colada na borda. */
+select.campo-escolha {
+  appearance: none;
+  background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
+}
+
+/* O iPhone centraliza e encolhe os campos de data. */
+input[type='date'] {
+  appearance: none;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Menu do celular: a gaveta desliza e o fundo escurece, ao abrir e ao fechar. */
+@keyframes gaveta-deslizar {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes gaveta-escurecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gaveta-girar {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+.gaveta {
+  animation: gaveta-deslizar 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.gaveta-fundo {
+  animation: gaveta-escurecer 240ms ease-out;
+}
+.gaveta-icone {
+  animation: gaveta-girar 240ms ease-out;
+}
+/* Ao fechar, os nomes mudam: o navegador não recomeça uma animação que só trocou de direção. */
+@keyframes gaveta-recolher {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes gaveta-clarear {
+  to {
+    opacity: 0;
+  }
+}
+.gaveta[data-state='closed'] {
+  animation: gaveta-recolher 200ms ease-in forwards;
+}
+.gaveta-fundo[data-state='closed'] {
+  animation: gaveta-clarear 200ms ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gaveta,
+  .gaveta-fundo,
+  .gaveta-icone {
+    animation: none !important;
+  }
 }
 
 @media print {

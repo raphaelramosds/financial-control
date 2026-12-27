@@ -38,12 +38,21 @@ export const contaFixaInput = z
       .max(480, 'Máximo de 480 parcelas')
       .nullable()
       .default(null),
-    mesInicio: mes.nullable().default(null)
+    mesInicio: mes.nullable().default(null),
+    /** Obrigatório no formulário; null só nas contas gravadas antes de o campo existir. */
+    diaVencimento: z.number({ error: 'Informe um dia de 1 a 31' }).int('Informe um dia de 1 a 31').min(1, 'Informe um dia de 1 a 31').max(31, 'Informe um dia de 1 a 31').nullable().default(null)
   })
   .superRefine((c, ctx) => {
     if (c.mesInicio !== null && c.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
     if (c.parcelas !== null && c.mesInicio === null) ctx.addIssue({ code: 'custom', path: ['mesInicio'], message: 'Informe o mês em que começou' })
   })
+
+/** Marca (ou desmarca) uma conta como paga num mês. */
+export const contaPagaInput = z.object({
+  contaId: id,
+  mes,
+  paga: z.boolean()
+})
 
 export const receitaFixaInput = z.object({
   descricao: texto('Descrição'),
@@ -86,6 +95,7 @@ export const configInput = z.object({
 export type BancoInput = z.input<typeof bancoInput>
 export type CategoriaInput = z.input<typeof categoriaInput>
 export type ContaFixaInput = z.input<typeof contaFixaInput>
+export type ContaPagaInput = z.input<typeof contaPagaInput>
 export type ReceitaFixaInput = z.input<typeof receitaFixaInput>
 export type TransporteInput = z.input<typeof transporteInput>
 export type EconomiaInput = z.input<typeof economiaInput>

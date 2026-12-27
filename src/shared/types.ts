@@ -7,6 +7,7 @@ import type {
   CategoriaInput,
   ConfigInput,
   ContaFixaInput,
+  ContaPagaInput,
   DestinoEconomia,
   ReceitaFixaInput,
   SaldoInput,
@@ -39,6 +40,14 @@ export interface ContaFixa {
   /** Número de parcelas e mês da primeira; null se a conta não é a prazo. */
   parcelas: number | null
   mesInicio: Mes | null
+  /** Dia do vencimento (1 a 31); null = não informado. */
+  diaVencimento: number | null
+}
+
+/** Uma conta marcada como paga num mês. */
+export interface ContaPaga {
+  contaId: number
+  mes: Mes
 }
 
 export interface ReceitaFixa {
@@ -109,8 +118,8 @@ export interface ResumoOrcamento {
   maiorGastoTransporte: Cents
   economias: EconomiaComValor[]
   totalAportes: Cents
-  /** Parcelas do mês das contas a prazo que nenhuma economia paga (descontadas à parte de "Quanto sobra?"). */
-  parcelasAvulsas: Cents
+  /** Contas do mês que nenhuma economia paga (descontadas à parte de "Quanto sobra?"). */
+  contasAvulsas: Cents
   quantoSobra: Cents
 }
 
@@ -206,6 +215,10 @@ export interface Api {
   bancos: Crud<Banco, BancoInput>
   categorias: Crud<Categoria, CategoriaInput>
   contasFixas: Crud<ContaFixa, ContaFixaInput>
+  contasPagas: {
+    list(): Promise<ContaPaga[]>
+    marcar(input: ContaPagaInput): Promise<void>
+  }
   receitasFixas: Crud<ReceitaFixa, ReceitaFixaInput>
   economias: Crud<Economia, EconomiaInput>
   transporte: {

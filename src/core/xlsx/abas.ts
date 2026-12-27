@@ -1,4 +1,4 @@
-import { corDoApp, corDoBanco } from '@shared/cores'
+import { corDoApp, corDoBanco, VERMELHO } from '@shared/cores'
 import type { Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { andamentoParcelas, valorNoMes } from '@shared/parcelas'
@@ -13,7 +13,6 @@ export interface DadosExportacao {
 }
 
 const VERDE = '#1e8e3e'
-const VERMELHO = '#d93025'
 /** Tons de verde (valores guardados) e de vermelho (despesas), alternando escuro/claro. */
 const VERDES = ['#1e8e3e', '#81c995', '#137333', '#a8dab5', '#0d652d', '#5bb974', '#34a853', '#ceead6']
 const VERMELHOS = ['#d93025', '#f28b82', '#a50e0e', '#f6aea9', '#c5221f', '#ee675c', '#fad2cf', '#b31412']
@@ -151,7 +150,7 @@ function secaoTransporte(aba: Aba, linha: number, d: Dashboard, comGrafico: bool
     titulo: 'Gastos com aplicativos de transporte',
     empilhado: true,
     categorias: coluna(t, 0),
-    series: d.apps.map((a, j) => ({ nome: celula(t.cabecalho, j + 1), valores: coluna(t, j + 1), cor: corDoApp(a) }))
+    series: d.apps.map((a, j) => ({ nome: celula(t.cabecalho, j + 1), valores: coluna(t, j + 1), cor: corDoApp(a, d.apps) }))
   })
 }
 
@@ -211,7 +210,7 @@ function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
           : 'Precisa de pelo menos dois meses lançados'
       ],
       ['Economias por mês', reais(o.totalAportes), 'Quanto guardar por mês'],
-      ['Quanto sobra', reais(o.quantoSobra), o.parcelasAvulsas > 0 ? 'Receitas − aportes − parcelas a prazo' : 'Receitas − aportes']
+      ['Quanto sobra', reais(o.quantoSobra), 'Receitas − contas − dinheiro guardado']
     ]
   )
   linha = ind.fim + 2
@@ -566,7 +565,7 @@ export function montarResumoDrive(dados: Pick<DadosExportacao, 'dashboard' | 'ca
   const sobra = tabela(aba, linha, 0, [{ titulo: 'Item', tipo: 'texto' }, valor], [
     ['Receitas fixas', reais(o.totalReceitasFixas)],
     ['Economias por mês', reais(-o.totalAportes)],
-    ['Parcelas a prazo fora das economias', reais(-o.parcelasAvulsas)]
+    ['Contas fora das economias', reais(-o.contasAvulsas)]
   ])
   aba.set(sobra.fim, 0, 'Quanto sobra', 'totalTexto')
   aba.set(sobra.fim, 1, reais(o.quantoSobra), 'totalMoeda')

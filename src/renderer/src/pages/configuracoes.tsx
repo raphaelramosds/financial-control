@@ -34,7 +34,7 @@ export function ConfiguracoesPage() {
   const set = <K extends keyof ConfigInput>(k: K, v: ConfigInput[K]) => setForm((f) => (f ? { ...f, [k]: v } : f))
 
   return (
-    <Page title="Configurações" description="Reserva de emergência, backup e dados">
+    <Page title="Configurações">
       <div className="grid gap-5">
         <Card>
           <CardHeader title="Cálculos" />
@@ -45,7 +45,7 @@ export function ConfiguracoesPage() {
               salvar.mutate([form])
             }}
           >
-            <Field label="Multiplicador da reserva de emergência">
+            <Field label="Multiplicador da reserva de emergência" obrigatorio>
               <Input
                 type="number"
                 min={1}
@@ -125,7 +125,7 @@ function ApagarDadosCard() {
     const copia = await api.dados.apagarTudo(texto.trim())
     setAberto(false)
     toast.sucesso(`Todos os dados foram apagados. ${web ? 'Há uma cópia de segurança em Configurações → Backup.' : `Cópia de segurança salva em ${copia}`}`)
-    navegar('/dashboard')
+    navegar('/inicio')
   })
   const confirmado = texto.trim() === CONFIRMACAO
 
@@ -162,7 +162,7 @@ function ApagarDadosCard() {
         }
       >
         <div className="space-y-4 text-sm">
-          <div className="flex gap-3 rounded-md bg-red-50 px-3 py-2.5 text-red-900">
+          <div className="flex gap-3 rounded-campo bg-red-50 px-3 py-2.5 text-red-900">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <p>Esta operação remove permanentemente todos os dados do aplicativo:</p>
           </div>

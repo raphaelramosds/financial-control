@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
-import { corAutomaticaBanco, corDoBanco, CORES_AUTOMATICAS } from '@shared/cores'
+import { corAutomaticaBanco, corDoApp, corDoBanco, CORES_AUTOMATICAS, TONS_DESPESA } from '@shared/cores'
 import { aplicarMigracoes } from '../src/core/db'
 import inicial from '../src/core/db/migrations/0000_inicial.sql?raw'
 
@@ -27,6 +27,16 @@ describe('cor dos bancos', () => {
   })
 })
 
+describe('cor dos aplicativos de transporte', () => {
+  it('usa tons de vermelho distintos, também com mais apps do que tons', () => {
+    expect(corDoApp('Uber', ['99', 'Uber'])).toBe(TONS_DESPESA[0])
+    const apps = ['99', 'Cabify', 'InDrive', 'Uber']
+    expect(new Set(apps.map((a) => corDoApp(a, apps))).size).toBe(4)
+    const muitos = Array.from({ length: 9 }, (_, i) => `App ${i}`)
+    for (const a of muitos) expect(TONS_DESPESA).toContain(corDoApp(a, muitos))
+  })
+})
+
 describe('migração da cor do banco', () => {
   it('banco criado na versão anterior ganha a coluna sem perder dados', () => {
     const db = new Database(':memory:')
@@ -36,7 +46,7 @@ describe('migração da cor do banco', () => {
     db.prepare("INSERT INTO _migracoes (tag) VALUES ('0000_inicial')").run()
     db.prepare("INSERT INTO banco (nome, ativo) VALUES ('Nubank', 1)").run()
 
-    expect(aplicarMigracoes(db)).toEqual(['0001_cor_banco', '0002_economias', '0003_economia_contas', '0004_contas_a_prazo'])
+    expect(aplicarMigracoes(db)).toEqual(['0001_cor_banco', '0002_economias', '0003_economia_contas', '0004_contas_a_prazo', '0005_dia_vencimento', '0006_contas_pagas'])
     expect(db.prepare('SELECT nome, ativo, cor FROM banco').all()).toEqual([{ nome: 'Nubank', ativo: 1, cor: null }])
     expect(aplicarMigracoes(db)).toEqual([]) // idempotente
   })

@@ -1,5 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { PeriodoInput } from '@shared/schemas'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@renderer/components/toast'
 
 export const api = window.api
@@ -13,6 +12,7 @@ export const q = {
   bancos: ['bancos'],
   categorias: ['categorias'],
   contasFixas: ['contasFixas'],
+  contasPagas: ['contasPagas'],
   receitasFixas: ['receitasFixas'],
   economias: ['economias'],
   transporte: ['transporte'],
@@ -26,6 +26,7 @@ export const q = {
 export const useBancos = () => useQuery({ queryKey: q.bancos, queryFn: () => api.bancos.list() })
 export const useCategorias = () => useQuery({ queryKey: q.categorias, queryFn: () => api.categorias.list() })
 export const useContasFixas = () => useQuery({ queryKey: q.contasFixas, queryFn: () => api.contasFixas.list() })
+export const useContasPagas = () => useQuery({ queryKey: q.contasPagas, queryFn: () => api.contasPagas.list() })
 export const useReceitasFixas = () => useQuery({ queryKey: q.receitasFixas, queryFn: () => api.receitasFixas.list() })
 export const useEconomias = () => useQuery({ queryKey: q.economias, queryFn: () => api.economias.list() })
 export const useTransporte = () => useQuery({ queryKey: q.transporte, queryFn: () => api.transporte.list() })
@@ -33,13 +34,7 @@ export const useSaldos = () => useQuery({ queryKey: q.saldos, queryFn: () => api
 export const useConfig = () => useQuery({ queryKey: q.config, queryFn: () => api.config.get() })
 export const useResumoOrcamento = () => useQuery({ queryKey: q.resumoOrcamento, queryFn: () => api.resumo.orcamento() })
 export const useResumoSaldos = () => useQuery({ queryKey: q.resumoSaldos, queryFn: () => api.resumo.saldos() })
-/** Dashboard por período; ao trocar o filtro, mantém os dados anteriores na tela até os novos chegarem. */
-export const useDashboard = (periodo: PeriodoInput = {}) =>
-  useQuery({
-    queryKey: [...q.dashboard, periodo.de ?? null, periodo.ate ?? null],
-    queryFn: () => api.resumo.dashboard(periodo),
-    placeholderData: keepPreviousData
-  })
+export const useDashboard = () => useQuery({ queryKey: q.dashboard, queryFn: () => api.resumo.dashboard() })
 
 /** Mutação que mostra toast de erro/sucesso e invalida todas as queries ao terminar. */
 export function useAcao<A extends unknown[], R>(fn: (...args: A) => Promise<R>, mensagemSucesso?: string) {

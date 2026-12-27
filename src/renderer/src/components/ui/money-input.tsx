@@ -18,12 +18,12 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
 export const MoneyInput = forwardRef<HTMLInputElement, Props>(({ value, onChange, allowNegative, className, placeholder, ...props }, ref) => {
   const campo = (
     <div className="relative min-w-0 flex-1">
-      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">R$</span>
+      <span className={cn('pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base', value === null && 'text-muted')}>R$</span>
       <Input
         ref={ref}
         inputMode="numeric"
         autoComplete="off"
-        className={cn('pl-9 text-right tabular', className)}
+        className={cn('pl-[2.65rem]', className)}
         placeholder={placeholder ?? '0,00'}
         value={formatarMascara(value)}
         onChange={(e) => onChange(mascaraMoeda(e.target.value, allowNegative))}

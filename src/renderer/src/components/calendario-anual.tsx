@@ -60,7 +60,7 @@ export function CalendarioAnual({
               onClick={() => onSelecionar(mes)}
               title={lancado ? `Editar ${nome}/${ano}` : `Lançar ${nome}/${ano}`}
               className={cn(
-                'flex min-h-16 sm:min-h-20 cursor-pointer flex-col items-start justify-between rounded-md px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                'flex min-h-16 sm:min-h-20 cursor-pointer flex-col items-start justify-between rounded-campo px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 lancado ? 'bg-primary/10 hover:bg-primary/15' : 'bg-slate-50 hover:bg-slate-100',
                 mes === hoje && 'ring-2 ring-primary/40'
               )}

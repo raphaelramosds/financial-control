@@ -1,119 +1,161 @@
-import { ChevronDown, FolderOpen, Landmark, LayoutDashboard, LogOut, Settings, Wallet, type LucideIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { SincronizarDados } from './components/google-drive'
-import { Carregando } from './components/page'
+import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { ArrowDownLeft, ArrowUpRight, House, LogOut, Settings, Wallet, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { ConflitoDialog, SincronizarDados, useSincronizar } from './components/google-drive'
+import { AbrirMenu, Carregando } from './components/page'
+import { Button } from './components/ui'
 import { api, web } from './lib/api'
-import { useSessaoGoogle } from './lib/google'
+import { useEntrar, useSessaoGoogle } from './lib/google'
 import { cn } from './lib/utils'
 import { ConfiguracoesPage } from './pages/configuracoes'
-import { ContasBancariasPage } from './pages/contas-bancarias'
-import { DashboardPage } from './pages/dashboard'
+import { BancoPage } from './pages/banco'
+import { ContaPage } from './pages/conta'
+import { ContasPage } from './pages/contas'
+import { EconomiaPage } from './pages/economia'
+import { EconomiasPage, QuemPagaPage } from './pages/economias'
 import { EntrarPage } from './pages/entrar'
-import { OrcamentoPage } from './pages/orcamento'
+import { InicioPage } from './pages/inicio'
+import { ReceitaPage, ReceitasPage } from './pages/receitas'
+import { SaldosPage, TransportePage } from './pages/lancamentos'
 
 interface ItemNav {
   to: string
   label: string
   icon: LucideIcon
+  /** Começo do endereço das telas que pertencem ao item. */
+  telas: string[]
 }
 
-const CADASTROS: ItemNav[] = [
-  { to: '/orcamento', label: 'Orçamento mensal', icon: Wallet },
-  { to: '/contas-bancarias', label: 'Contas bancárias', icon: Landmark }
+const PRINCIPAIS: ItemNav[] = [
+  { to: '/inicio', label: 'Início', icon: House, telas: ['/inicio', '/transporte', '/saldos'] },
+  { to: '/contas', label: 'Contas', icon: ArrowUpRight, telas: ['/contas'] },
+  { to: '/receitas', label: 'Receitas', icon: ArrowDownLeft, telas: ['/receitas'] },
+  { to: '/economias', label: 'Economias', icon: Wallet, telas: ['/economias', '/bancos'] }
+]
+const OUTROS: ItemNav[] = [
+  { to: '/configuracoes', label: 'Configurações', icon: Settings, telas: ['/configuracoes'] }
 ]
 
-const classeItem = 'flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100'
+const classeItem = 'flex h-12 w-full cursor-pointer items-center gap-3 rounded-campo px-4 text-left text-base hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white'
 
-function LinkNav({ to, label, icon: Icon, sub = false }: ItemNav & { sub?: boolean }) {
+function LinkNav({ to, label, icon: Icon, telas, aoNavegar }: ItemNav & { aoNavegar?: () => void }) {
+  const { pathname } = useLocation()
+  const ativo = telas.some((t) => pathname.startsWith(t))
   return (
-    <NavLink to={to} className={({ isActive }) => cn(classeItem, sub && 'pl-9', isActive && 'bg-primary/10 text-primary hover:bg-primary/10')}>
-      <Icon className="h-4 w-4" />
+    <Link to={to} onClick={aoNavegar} aria-current={ativo ? 'page' : undefined} className={cn(classeItem, ativo && 'bg-menu-ativo font-semibold hover:bg-menu-ativo')}>
+      <Icon className={cn('h-6 w-6', !ativo && 'text-white/75')} />
       {label}
-    </NavLink>
+    </Link>
   )
 }
 
-/** Grupo "Cadastros": fica aberto nas páginas dele e fecha ao navegar para outro item. */
-function GrupoCadastros() {
-  const { pathname } = useLocation()
-  const ativo = CADASTROS.some((i) => pathname.startsWith(i.to))
-  const [aberto, setAberto] = useState(ativo)
-  useEffect(() => setAberto(ativo), [pathname, ativo])
-  const expandido = aberto
+/** Conteúdo do menu: na barra lateral ou, no celular, na gaveta (que fecha com `aoNavegar`). */
+function ConteudoMenu({ titulo, sincronizacao, aoNavegar }: { titulo: ReactNode; sincronizacao: ReactNode; aoNavegar?: () => void }) {
   return (
-    <div className="flex flex-col gap-1">
-      <button
-        type="button"
-        aria-expanded={expandido}
-        onClick={() => setAberto(!expandido)}
-        className={cn(classeItem, 'w-full text-left', ativo && 'text-primary')}
-      >
-        <FolderOpen className="h-4 w-4" />
-        <span className="flex-1">Cadastros</span>
-        <ChevronDown className={cn('h-4 w-4 transition-transform', !expandido && '-rotate-90')} />
-      </button>
-      {expandido && CADASTROS.map((item) => <LinkNav key={item.to} {...item} sub />)}
+    <div className="flex h-full flex-col overflow-y-auto px-3 text-white pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="flex min-h-23 shrink-0 items-center gap-1 px-2 text-lg font-bold desk:px-3">{titulo}</div>
+      <nav className="flex flex-1 flex-col gap-2">
+        {PRINCIPAIS.map((i) => (
+          <LinkNav key={i.to} {...i} aoNavegar={aoNavegar} />
+        ))}
+        <div className="mt-auto pt-6" />
+        {OUTROS.map((i) => (
+          <LinkNav key={i.to} {...i} aoNavegar={aoNavegar} />
+        ))}
+      </nav>
+      <div className="mt-3 shrink-0 space-y-3 border-t border-white/20 pt-4">
+        {sincronizacao}
+        {!web && (
+          <button type="button" onClick={() => void api.app.sair()} className={classeItem}>
+            <LogOut className="h-6 w-6 text-white/75" />
+            Sair da aplicação
+          </button>
+        )}
+      </div>
     </div>
   )
 }
 
-/** Navegação do celular: tudo a um toque, sem o grupo "Cadastros". */
-function BarraInferior() {
-  const itens: ItemNav[] = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { to: '/orcamento', label: 'Orçamento', icon: Wallet },
-    { to: '/contas-bancarias', label: 'Contas', icon: Landmark },
-    { to: '/configuracoes', label: 'Configurações', icon: Settings }
-  ]
-  return (
-    <nav className="no-print grid shrink-0 grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] desk:hidden">
-      {itens.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} className={({ isActive }) => cn('flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600', isActive && 'text-primary')}>
-          <Icon className="h-5 w-5" />
-          {label}
-        </NavLink>
-      ))}
-    </nav>
-  )
+/** Telas novas abrem no topo; ao voltar, a lista reaparece onde estava. */
+function useRolagem() {
+  const ref = useRef<HTMLElement>(null)
+  const posicoes = useRef(new Map<string, number>())
+  const { key } = useLocation()
+  const tipo = useNavigationType()
+  useLayoutEffect(() => {
+    if (tipo !== 'REPLACE') ref.current?.scrollTo(0, tipo === 'POP' ? (posicoes.current.get(key) ?? 0) : 0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return { ref, onScroll: () => void posicoes.current.set(key, ref.current?.scrollTop ?? 0) }
 }
 
 function Shell() {
+  const rolagem = useRolagem()
+  const [menuAberto, setMenuAberto] = useState(false)
+  const { pathname } = useLocation()
+  useEffect(() => setMenuAberto(false), [pathname])
+  // a janela cresceu (ou o tablet girou) e a barra lateral apareceu: a gaveta escondida bloquearia a tela
+  useEffect(() => {
+    const comBarraLateral = window.matchMedia('(width >= 56rem)')
+    const fechar = () => setMenuAberto(false)
+    comBarraLateral.addEventListener('change', fechar)
+    return () => comBarraLateral.removeEventListener('change', fechar)
+  }, [])
+  // ficam aqui, e não no menu, para continuarem se a gaveta do celular for fechada no meio
+  const entrar = useEntrar()
+  const sincronizar = useSincronizar()
+  const sincronizacao = <SincronizarDados entrar={entrar} sincronizar={sincronizar} />
   return (
-    <div className="flex h-dvh flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] desk:flex-row">
-      <aside className="no-print hidden w-60 shrink-0 flex-col border-r border-border bg-surface desk:flex">
-        <div className="px-5 py-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Controle</p>
-          <p className="text-lg font-semibold leading-tight">Financeiro</p>
-        </div>
-        <nav className="flex flex-col gap-1 px-3">
-          <LinkNav to="/dashboard" label="Dashboard" icon={LayoutDashboard} />
-          <GrupoCadastros />
-          <LinkNav to="/configuracoes" label="Configurações" icon={Settings} />
-        </nav>
-        <div className="mt-auto" />
-        <SincronizarDados />
-        {!web && (
-          <div className="border-t border-border px-3 py-3">
-            <button type="button" onClick={() => void api.app.sair()} className={cn(classeItem, 'w-full text-left text-slate-500 hover:text-slate-700')}>
-              <LogOut className="h-4 w-4" />
-              Sair da aplicação
-            </button>
-          </div>
-        )}
-      </aside>
-      <SincronizarDados noTopo />
-      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-        <Routes>
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/orcamento" element={<OrcamentoPage />} />
-          <Route path="/contas-bancarias" element={<ContasBancariasPage />} />
-          <Route path="/configuracoes" element={<ConfiguracoesPage />} />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
-      </main>
-      <BarraInferior />
-    </div>
+    <AbrirMenu.Provider value={() => setMenuAberto(true)}>
+      {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé dos formulários ficar à vista */}
+      <div className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
+        {/* as margens negativas levam o verde até a borda da tela, por baixo do relógio e do recorte da câmera */}
+        <aside className="no-print -mt-[env(safe-area-inset-top)] -ml-[env(safe-area-inset-left)] hidden w-[calc(18rem+env(safe-area-inset-left))] shrink-0 bg-menu pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] desk:block">
+          <ConteudoMenu titulo="Controle Financeiro" sincronizacao={sincronizacao} />
+        </aside>
+        <main {...rolagem} className="min-w-0 flex-1 overflow-y-auto">
+          <Routes>
+            <Route path="/inicio" element={<InicioPage />} />
+            <Route path="/contas" element={<ContasPage />} />
+            <Route path="/contas/:id" element={<ContaPage />} />
+            <Route path="/receitas" element={<ReceitasPage />} />
+            <Route path="/receitas/:id" element={<ReceitaPage />} />
+            <Route path="/economias" element={<EconomiasPage />} />
+            <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
+            <Route path="/economias/:id" element={<EconomiaPage />} />
+            <Route path="/bancos/:id" element={<BancoPage />} />
+            <Route path="/transporte" element={<TransportePage />} />
+            <Route path="/saldos" element={<SaldosPage />} />
+            <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+            <Route path="*" element={<Navigate to="/inicio" replace />} />
+          </Routes>
+        </main>
+      </div>
+      <DialogPrimitive.Root open={menuAberto} onOpenChange={setMenuAberto}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="gaveta-fundo fixed inset-0 z-30 bg-foreground/45 desk:hidden" />
+          <DialogPrimitive.Content aria-describedby={undefined} className="gaveta fixed inset-y-0 left-0 z-30 w-[min(74vw,20rem)] bg-menu pt-[env(safe-area-inset-top)] outline-none desk:hidden">
+            <ConteudoMenu
+              titulo={
+                <>
+                  {/* no mesmo lugar do botão que abre o menu, para um segundo toque fechá-lo */}
+                  <DialogPrimitive.Close asChild>
+                    <Button variant="ghost" size="icon" className="shrink-0 hover:bg-white/10 focus-visible:outline-white" aria-label="Fechar menu" aria-expanded>
+                      <X className="gaveta-icone h-6 w-6" />
+                    </Button>
+                  </DialogPrimitive.Close>
+                  <DialogPrimitive.Title>Controle Financeiro</DialogPrimitive.Title>
+                </>
+              }
+              sincronizacao={sincronizacao}
+              aoNavegar={() => setMenuAberto(false)}
+            />
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+      <ConflitoDialog sincronizar={sincronizar} />
+    </AbrirMenu.Provider>
   )
 }
 
@@ -121,9 +163,5 @@ export function App() {
   const { data: sessao } = useSessaoGoogle()
   if (!sessao) return <Carregando />
   if (sessao.configurado && !sessao.email && !sessao.visitante) return <EntrarPage />
-  return (
-    <Routes>
-      <Route path="*" element={<Shell />} />
-    </Routes>
-  )
+  return <Shell />
 }

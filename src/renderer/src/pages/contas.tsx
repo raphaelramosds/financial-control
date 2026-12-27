@@ -1,0 +1,123 @@
+import { CalendarX, Check, ChevronLeft, ChevronRight, Clock, Plus } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { formatBRL } from '@shared/money'
+import { MES_REGEX, mesAnterior, mesAtual, mesLabel, proximoMes, type Mes } from '@shared/month'
+import { situacaoConta, valorNoMes } from '@shared/parcelas'
+import type { ContaFixa } from '@shared/types'
+import { Carregando, Page } from '@renderer/components/page'
+import { Button, classeLinha, ConteudoLinha, Destaque, EmptyState, Lista } from '@renderer/components/ui'
+import { api, useAcao, useContasFixas, useContasPagas } from '@renderer/lib/api'
+import { cobradaNoMes, detalhes, diaLabel, porVencimento, repeticao } from '@renderer/lib/contas'
+import { CLIQUE, cn } from '@renderer/lib/utils'
+
+const maiuscula = (s: string): string => s[0].toUpperCase() + s.slice(1)
+const nomeCurto = (mes: Mes): string => maiuscula(mesLabel(mes).slice(0, 3))
+
+function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void }) {
+  const [antes, depois] = [mesAnterior(mes), proximoMes(mes)]
+  const atual = mesAtual()
+  const classe = 'px-2 text-base font-normal text-muted'
+  return (
+    <div className="mb-4 flex flex-col gap-2 @2xl:flex-row @2xl:items-center @2xl:gap-3">
+      <div className="flex items-center justify-between @2xl:justify-start @2xl:gap-3">
+        <Button variant="ghost" className={classe} aria-label={`Mês anterior: ${mesLabel(antes)}`} onClick={() => onChange(antes)}>
+          <ChevronLeft className="h-6 w-6 text-foreground" /> {nomeCurto(antes)}
+        </Button>
+        <span className="flex h-10 items-center rounded-campo bg-tint px-4 font-semibold text-primary" aria-live="polite">
+          {maiuscula(mesLabel(mes).replace('/', ' '))}
+        </span>
+        <Button variant="ghost" className={classe} aria-label={`Próximo mês: ${mesLabel(depois)}`} onClick={() => onChange(depois)}>
+          {nomeCurto(depois)} <ChevronRight className="h-6 w-6 text-foreground" />
+        </Button>
+      </div>
+      {mes !== atual && (
+        <Button variant="outline" size="sm" className="self-center" onClick={() => onChange(atual)}>
+          Mês atual
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** O círculo de cada situação. */
+const SITUACAO = {
+  paga: { icone: Check, cor: 'border-primary text-primary', rotulo: 'Paga' },
+  a_vencer: { icone: Clock, cor: 'border-muted text-muted', rotulo: 'A vencer' },
+  vencida: { icone: CalendarX, cor: 'border-negative text-negative', rotulo: 'Vencida e não paga' }
+}
+
+/** Conta do mês: o círculo mostra a situação e, ao clicar, marca ou desmarca como paga; o resto da linha abre a conta. */
+function LinhaConta({ conta, mes, paga, onMarcar }: { conta: ContaFixa; mes: Mes; paga: boolean; onMarcar: (paga: boolean) => void }) {
+  const { icone: Icone, cor, rotulo } = SITUACAO[situacaoConta(conta, mes, paga)]
+  return (
+    <li className="flex items-stretch">
+      <label className="relative flex cursor-pointer items-center pl-4 pr-3 hover:bg-slate-50" title={`${rotulo}. ${paga ? 'Marcar como não paga' : 'Marcar como paga'}`}>
+        <input type="checkbox" className="peer sr-only" checked={paga} onChange={(e) => onMarcar(e.target.checked)} aria-label={`${conta.descricao}: paga`} />
+        <span
+          className={cn(
+            'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
+            cor
+          )}
+          aria-hidden
+        >
+          <Icone className="h-5 w-5" />
+        </span>
+      </label>
+      <Link to={`/contas/${conta.id}`} className={cn(classeLinha, 'min-w-0 flex-1 pl-1 hover:bg-slate-50 focus-visible:bg-slate-100 focus-visible:outline-none')}>
+        <ConteudoLinha titulo={conta.descricao} detalhe={detalhes(diaLabel(conta) ?? 'Informe o vencimento', repeticao(conta, mes))}>
+          <span className={cn('shrink-0 text-base font-semibold tabular', paga && 'text-muted')}>{formatBRL(valorNoMes(conta, mes))}</span>
+          <ChevronRight className="-mr-1 h-6 w-6 shrink-0 text-muted" aria-hidden />
+        </ConteudoLinha>
+      </Link>
+    </li>
+  )
+}
+
+/** Contas a pagar em cada mês. É também o cadastro: cada conta abre para editar ou excluir. */
+export function ContasPage() {
+  const { data } = useContasFixas()
+  const { data: pagas } = useContasPagas()
+  const [params, setParams] = useSearchParams()
+  const pedido = params.get('mes')
+  const mes = pedido && MES_REGEX.test(pedido) ? pedido : mesAtual()
+  const contas = porVencimento((data ?? []).filter((c) => cobradaNoMes(c, mes)))
+  const idsPagos = new Set((pagas ?? []).filter((p) => p.mes === mes).map((p) => p.contaId))
+  const somar = (lista: ContaFixa[]) => lista.reduce((s, c) => s + valorNoMes(c, mes), 0)
+  const total = somar(contas)
+  const pago = somar(contas.filter((c) => idsPagos.has(c.id)))
+  const todasPagas = contas.length > 0 && contas.every((c) => idsPagos.has(c.id))
+  const marcar = useAcao((contaId: number, paga: boolean) => api.contasPagas.marcar({ contaId, mes, paga }))
+  return (
+    <Page
+      title="Contas"
+      pai="/inicio"
+      acao={
+        <Button asChild>
+          <Link to="/contas/nova">
+            {/* só o ícone nas telas muito estreitas, para o título caber */}
+            <Plus className="h-5 w-5" /> <span className="@max-xs:sr-only">Nova conta</span>
+          </Link>
+        </Button>
+      }
+    >
+      <SeletorMes mes={mes} onChange={(m) => setParams({ mes: m }, { replace: true })} />
+      {!data || !pagas ? (
+        <Carregando />
+      ) : (
+        <div className="space-y-4">
+          <Destaque
+            rotulo="Total do mês"
+            valor={formatBRL(total)}
+            detalhe={contas.length === 0 ? undefined : todasPagas ? 'Todas as contas estão pagas' : `Pago: ${formatBRL(pago)} · Falta pagar: ${formatBRL(total - pago)}`}
+          />
+          <Lista>
+            {contas.length === 0 && <EmptyState>{data.length === 0 ? `Nenhuma conta cadastrada. ${CLIQUE} em "Nova conta" para criar a primeira.` : 'Nenhuma conta neste mês.'}</EmptyState>}
+            {contas.map((c) => (
+              <LinhaConta key={c.id} conta={c} mes={mes} paga={idsPagos.has(c.id)} onMarcar={(paga) => marcar.mutate([c.id, paga])} />
+            ))}
+          </Lista>
+        </div>
+      )}
+    </Page>
+  )
+}
