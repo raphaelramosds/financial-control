@@ -4,7 +4,7 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.0.0] - 2026-12-27
 
 ### Alterado
 - **Visual e navegação novos.** O menu tem **Início**, **Contas**, **Receitas** e **Economias**, com **Configurações** no fim. No celular ele abre e fecha pelo botão do topo, presente em todas as telas, com o de voltar em destaque no lado direito; no computador fica sempre à esquerda. O fundo verde-escuro o separa do conteúdo. Os cadastros abrem em telas próprias, no lugar das janelas. Em tablets, notebooks e monitores, as telas usam a largura disponível, com cartões e campos lado a lado.
@@ -115,6 +115,7 @@ Primeira versão do app desktop (Electron + SQLite).
 - Ícone do app, tela de abertura (splash) e instalador para Windows.
 - Gerador de banco de demonstração (`pnpm demo`).
 
+[2.0.0]: https://github.com/raphaelramosds/financial-control/compare/v1.2.0...v2.0.0
 [1.1.0]: https://github.com/raphaelramosds/financial-control/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/raphaelramosds/financial-control/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/raphaelramosds/financial-control/compare/v0.6.0...v1.0.0
