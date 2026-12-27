@@ -11,7 +11,7 @@ interface Periodo {
   ate: Mes | null
 }
 
-/** Filtro De/Até com os meses que têm algum lançamento (transporte ou saldo). */
+/** Filtro De/Até com os meses que têm algum lançamento (transporte, saldo ou parcela). */
 function FiltroPeriodo({ meses, valor, onChange }: { meses: Mes[]; valor: Periodo; onChange: (alteracao: Partial<Periodo>) => void }) {
   // Garante que o mês selecionado aparece mesmo sem lançamentos (ex.: o padrão dos últimos seis meses).
   const todos = [...new Set([...meses, valor.de, valor.ate].filter((m): m is Mes => m !== null))].sort()

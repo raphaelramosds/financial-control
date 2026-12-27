@@ -8,7 +8,7 @@ const centsPositivo = cents.min(0, 'O valor não pode ser negativo')
 const texto = (campo: string) => z.string().trim().min(1, `Preencha o campo ${campo}`).max(200, `${campo}: máximo de 200 caracteres`)
 const mes = z.string().regex(MES_REGEX, 'Mês inválido (use AAAA-MM)')
 
-export const TIPOS_CATEGORIA = ['assinatura', 'a_vista', 'outro'] as const
+export const TIPOS_CATEGORIA = ['assinatura', 'a_vista', 'a_prazo', 'outro'] as const
 export const DESTINOS_ECONOMIA = ['caixinha', 'conta'] as const
 
 export const bancoInput = z.object({
@@ -23,12 +23,27 @@ export const categoriaInput = z.object({
   tipo: z.enum(TIPOS_CATEGORIA)
 })
 
-export const contaFixaInput = z.object({
-  descricao: texto('Descrição'),
-  categoriaId: id,
-  valor: centsPositivo,
-  economiaDestinoId: id.nullable().default(null)
-})
+export const contaFixaInput = z
+  .object({
+    descricao: texto('Descrição'),
+    categoriaId: id,
+    /** Valor mensal; nas contas a prazo, o valor total (dividido em `parcelas`). */
+    valor: centsPositivo,
+    economiaDestinoId: id.nullable().default(null),
+    /** Obrigatórios na categoria "A prazo" e null nas demais. */
+    parcelas: z
+      .number({ error: 'Informe o número de parcelas' })
+      .int('Use um número inteiro')
+      .min(1, 'Mínimo de 1 parcela')
+      .max(480, 'Máximo de 480 parcelas')
+      .nullable()
+      .default(null),
+    mesInicio: mes.nullable().default(null)
+  })
+  .superRefine((c, ctx) => {
+    if (c.mesInicio !== null && c.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
+    if (c.parcelas !== null && c.mesInicio === null) ctx.addIssue({ code: 'custom', path: ['mesInicio'], message: 'Informe o mês em que começou' })
+  })
 
 export const receitaFixaInput = z.object({
   descricao: texto('Descrição'),

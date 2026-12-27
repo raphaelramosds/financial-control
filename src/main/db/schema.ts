@@ -14,7 +14,7 @@ export const banco = sqliteTable('banco', {
 export const categoria = sqliteTable('categoria', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   nome: text('nome').notNull(),
-  tipo: text('tipo', { enum: ['assinatura', 'a_vista', 'outro'] }).notNull()
+  tipo: text('tipo', { enum: ['assinatura', 'a_vista', 'a_prazo', 'outro'] }).notNull()
 })
 
 export const economia = sqliteTable('economia', {
@@ -39,8 +39,12 @@ export const contaFixa = sqliteTable('conta_fixa', {
   categoriaId: integer('categoria_id')
     .notNull()
     .references(() => categoria.id, { onDelete: 'restrict' }),
+  /** Valor mensal; nas contas a prazo, o valor total (dividido em `parcelas`). */
   valor: integer('valor').notNull(),
-  economiaDestinoId: integer('economia_destino_id').references(() => economia.id, { onDelete: 'set null' })
+  economiaDestinoId: integer('economia_destino_id').references(() => economia.id, { onDelete: 'set null' }),
+  /** Só nas contas a prazo: número de parcelas e mês da primeira. */
+  parcelas: integer('parcelas'),
+  mesInicio: text('mes_inicio')
 })
 
 export const receitaFixa = sqliteTable('receita_fixa', {

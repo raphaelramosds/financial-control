@@ -50,7 +50,8 @@ function seed(db: Db): void {
     db.insert(schema.categoria)
       .values([
         { nome: 'Assinatura', tipo: 'assinatura' },
-        { nome: 'À vista', tipo: 'a_vista' }
+        { nome: 'À vista', tipo: 'a_vista' },
+        { nome: 'A prazo', tipo: 'a_prazo' }
       ])
       .run()
   }

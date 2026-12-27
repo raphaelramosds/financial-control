@@ -1,6 +1,7 @@
 import { corDoApp, corDoBanco } from '@shared/cores'
 import type { Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
+import { andamentoParcelas, valorNoMes } from '@shared/parcelas'
 import type { Banco, Categoria, Dashboard, SaldoBancario } from '@shared/types'
 import { Aba, gerarXlsx, refFaixa, type Estilo, type Faixa, type Grafico, type Valor } from './planilha'
 
@@ -150,6 +151,30 @@ function secaoTransporte(aba: Aba, linha: number, d: Dashboard, comGrafico: bool
   })
 }
 
+/** Parcelas das contas a prazo por mês, com o gráfico de colunas. Omitida quando não há parcelas no período. */
+function secaoParcelas(aba: Aba, linha: number, d: Dashboard): number {
+  if (d.parcelasPorMes.length === 0) return linha
+  linha = secao(aba, linha, 'Contas a prazo')
+  const t = tabela(
+    aba,
+    linha,
+    0,
+    [
+      { titulo: 'Mês', tipo: 'texto' },
+      { titulo: 'Valor da parcela', tipo: 'moeda' }
+    ],
+    d.parcelasPorMes.map((m) => [mesLabel(m.mes), reais(m.total)]),
+    'Total'
+  )
+  return graficoAoLado(aba, t, {
+    tipo: 'colunas',
+    titulo: 'Contas a prazo',
+    legenda: false,
+    categorias: coluna(t, 0),
+    series: [{ nome: celula(t.cabecalho, 1), valores: coluna(t, 1), cor: VERMELHO }]
+  })
+}
+
 function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
   const d = dados.dashboard
   const { orcamento: o, saldos: s } = d
@@ -171,7 +196,7 @@ function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
     ],
     [
       ['Salário líquido', reais(o.salarioLiquido), 'Receitas fixas − contas fixas'],
-      ['Meta reserva de emergência', reais(o.metaReserva), 'Múltiplo das contas fixas'],
+      ['Meta reserva de emergência', reais(o.metaReserva), 'Múltiplo das contas fixas, sem as a prazo'],
       ['Saldo bancário atual', reais(s.totalAtual), s.mesAtual ? mesLabel(s.mesAtual) : 'Nenhum saldo lançado'],
       ['Saldo bancário do mês anterior', s.totalAnterior === null ? null : reais(s.totalAnterior), s.mesAnterior ? mesLabel(s.mesAnterior) : '—'],
       [
@@ -182,7 +207,7 @@ function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
           : 'Precisa de pelo menos dois meses lançados'
       ],
       ['Economias por mês', reais(o.totalAportes), 'Quanto guardar por mês'],
-      ['Quanto sobra', reais(o.quantoSobra), 'Receitas − aportes']
+      ['Quanto sobra', reais(o.quantoSobra), o.parcelasAvulsas > 0 ? 'Receitas − aportes − parcelas a prazo' : 'Receitas − aportes']
     ]
   )
   linha = ind.fim + 2
@@ -240,6 +265,7 @@ function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
     series: [{ nome: celula(cr.cabecalho, 1), valores: coluna(cr, 1), coresPontos: [VERMELHO, VERDE] }]
   })
 
+  linha = secaoParcelas(aba, linha, d)
   secaoTransporte(aba, linha, d, true)
   return aba
 }
@@ -303,13 +329,15 @@ function abaOrcamento(dados: DadosExportacao, quando: Date): Aba {
       { titulo: 'Descrição', tipo: 'texto' },
       { titulo: 'Categoria', tipo: 'texto' },
       { titulo: 'Economia de destino', tipo: 'texto' },
+      { titulo: 'Parcela', tipo: 'texto' },
       { titulo: 'Valor', tipo: 'moeda' }
     ],
     d.contasFixas.map((c) => [
       c.descricao,
       nomeCategoria.get(c.categoriaId) ?? '',
       c.economiaDestinoId ? (nomeEconomia.get(c.economiaDestinoId) ?? '') : '—',
-      reais(c.valor)
+      andamentoParcelas(c, o.mes, mesLabel) ?? '—',
+      reais(valorNoMes(c, o.mes))
     ]),
     'Total'
   )
@@ -317,7 +345,7 @@ function abaOrcamento(dados: DadosExportacao, quando: Date): Aba {
 
   // Contas fixas somadas por categoria, para o gráfico de pizza.
   const porCategoria = dados.categorias
-    .map((cat) => ({ nome: cat.nome, valor: d.contasFixas.filter((c) => c.categoriaId === cat.id).reduce((s, c) => s + c.valor, 0) }))
+    .map((cat) => ({ nome: cat.nome, valor: d.contasFixas.filter((c) => c.categoriaId === cat.id).reduce((s, c) => s + valorNoMes(c, o.mes), 0) }))
     .filter((x) => x.valor > 0)
   if (porCategoria.length > 0) {
     linha = secao(aba, linha, 'Contas fixas por categoria')

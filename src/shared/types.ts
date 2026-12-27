@@ -1,5 +1,6 @@
 import type { Cents } from './money'
 import type { Mes } from './month'
+import type { ParcelasDoMes } from './parcelas'
 import type {
   BancoInput,
   EconomiaInput,
@@ -32,8 +33,12 @@ export interface ContaFixa {
   id: number
   descricao: string
   categoriaId: number
+  /** Valor mensal; nas contas a prazo, o valor total. Use valorNoMes() para o que pesa no mês. */
   valor: Cents
   economiaDestinoId: number | null
+  /** Número de parcelas e mês da primeira; null se a conta não é a prazo. */
+  parcelas: number | null
+  mesInicio: Mes | null
 }
 
 export interface ReceitaFixa {
@@ -95,6 +100,8 @@ export interface EconomiaComValor extends Economia {
 }
 
 export interface ResumoOrcamento {
+  /** Mês de referência: define quais parcelas das contas a prazo entram nos totais. */
+  mes: Mes
   totalContasFixas: Cents
   totalReceitasFixas: Cents
   salarioLiquido: Cents
@@ -102,6 +109,8 @@ export interface ResumoOrcamento {
   maiorGastoTransporte: Cents
   economias: EconomiaComValor[]
   totalAportes: Cents
+  /** Parcelas do mês das contas a prazo que nenhuma economia paga (descontadas à parte de "Quanto sobra?"). */
+  parcelasAvulsas: Cents
   quantoSobra: Cents
 }
 
@@ -129,7 +138,9 @@ export interface Dashboard {
   receitasFixas: ReceitaFixa[]
   transportePorMes: { mes: Mes; total: Cents; porApp: Record<string, Cents> }[]
   apps: string[]
-  /** Meses com algum lançamento (transporte ou saldo), para o filtro de período. */
+  /** Parcelas das contas a prazo mês a mês, do mês atual em diante. */
+  parcelasPorMes: ParcelasDoMes[]
+  /** Meses com algum lançamento (transporte, saldo ou parcela), para o filtro de período. */
   mesesDisponiveis: Mes[]
   /** Período aplicado (normalizado: de <= ate). */
   periodo: { de: Mes | null; ate: Mes | null }

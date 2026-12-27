@@ -5,6 +5,7 @@
 import { corDoBanco } from '@shared/cores'
 import type { Cents } from '@shared/money'
 import type { Mes } from '@shared/month'
+import { ehAPrazo, valorNoMes } from '@shared/parcelas'
 import type {
   Banco,
   Economia,
@@ -35,9 +36,9 @@ export function salarioLiquido(receitas: ReceitaFixa[], contas: ContaFixa[]): Ce
   return totalReceitasFixas(receitas) - totalContasFixas(contas)
 }
 
-/** Meta da reserva de emergência = multiplicador × Σ contas fixas. */
+/** Meta da reserva de emergência = multiplicador × Σ contas fixas, sem as contas a prazo (têm data para acabar). */
 export function metaReserva(contas: ContaFixa[], multiplicador: number): Cents {
-  return Math.round(multiplicador * totalContasFixas(contas))
+  return Math.round(multiplicador * totalContasFixas(contas.filter((c) => !ehAPrazo(c))))
 }
 
 /** Total de transporte de cada mês (somando todos os aplicativos), em ordem cronológica. */
@@ -92,9 +93,22 @@ export function valorEconomia(economia: Economia, ctx: ContextoEconomia): Cents 
   return soma(composicaoEconomia(economia, ctx).map((x) => x.valor))
 }
 
-/** Quanto sobra = Σ receitas fixas − Σ aportes nas economias. */
-export function quantoSobra(receitas: ReceitaFixa[], aportes: Cents[]): Cents {
-  return totalReceitasFixas(receitas) - soma(aportes)
+/**
+ * Contas com o valor que pesa no mês: nas contas a prazo, a parcela no lugar do valor total. As
+ * que ainda não começaram ou já foram quitadas ficam de fora.
+ */
+export function contasDoMes(contas: ContaFixa[], mes: Mes): ContaFixa[] {
+  return contas.map((c) => ({ ...c, valor: valorNoMes(c, mes) })).filter((c) => !ehAPrazo(c) || c.valor > 0)
+}
+
+/** Σ das contas a prazo que nenhuma economia paga (as demais já estão nos aportes). */
+export function parcelasAvulsas(contasNoMes: ContaFixa[]): Cents {
+  return soma(contasNoMes.filter((c) => ehAPrazo(c) && c.economiaDestinoId === null).map((c) => c.valor))
+}
+
+/** Quanto sobra = Σ receitas fixas − Σ aportes nas economias − parcelas a prazo fora das economias. */
+export function quantoSobra(receitas: ReceitaFixa[], aportes: Cents[], avulsas: Cents = 0): Cents {
+  return totalReceitasFixas(receitas) - soma(aportes) - avulsas
 }
 
 export interface DadosOrcamento extends ContextoEconomia {
@@ -102,29 +116,36 @@ export interface DadosOrcamento extends ContextoEconomia {
   economias: Economia[]
   bancos: Banco[]
   multiplicadorReserva: number
+  /** Mês de referência das parcelas das contas a prazo. */
+  mes: Mes
 }
 
 export function resumoOrcamento(d: DadosOrcamento): ResumoOrcamento {
   const bancoPorId = new Map(d.bancos.map((b) => [b.id, b]))
+  const contas = contasDoMes(d.contas, d.mes)
+  const ctx: ContextoEconomia = { contas, transporte: d.transporte }
   const economias: EconomiaComValor[] = d.economias.map((c) => ({
     ...c,
-    valor: valorEconomia(c, d),
+    valor: valorEconomia(c, ctx),
     contaIds: d.contas.filter((x) => x.economiaDestinoId === c.id).map((x) => x.id),
-    composicao: composicaoEconomia(c, d),
+    composicao: composicaoEconomia(c, ctx),
     calculada: c.incluirTransporte || d.contas.some((x) => x.economiaDestinoId === c.id),
     bancoNome: bancoPorId.get(c.bancoId)?.nome ?? '',
     bancoCor: corDoBanco(bancoPorId.get(c.bancoId) ?? { nome: '', cor: null })
   }))
   const aportes = economias.map((c) => c.valor)
+  const avulsas = parcelasAvulsas(contas)
   return {
-    totalContasFixas: totalContasFixas(d.contas),
+    mes: d.mes,
+    totalContasFixas: totalContasFixas(contas),
     totalReceitasFixas: totalReceitasFixas(d.receitas),
-    salarioLiquido: salarioLiquido(d.receitas, d.contas),
-    metaReserva: metaReserva(d.contas, d.multiplicadorReserva),
+    salarioLiquido: salarioLiquido(d.receitas, contas),
+    metaReserva: metaReserva(contas, d.multiplicadorReserva),
     maiorGastoTransporte: maiorGastoTransporte(d.transporte),
     economias,
     totalAportes: soma(aportes),
-    quantoSobra: quantoSobra(d.receitas, aportes)
+    parcelasAvulsas: avulsas,
+    quantoSobra: quantoSobra(d.receitas, aportes, avulsas)
   }
 }
 

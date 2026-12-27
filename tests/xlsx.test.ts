@@ -37,6 +37,8 @@ function dadosDeExemplo() {
   repos.receitasFixas.create({ descricao: 'Salário', valor: 800000 })
   const streaming = repos.contasFixas.create({ descricao: 'Streaming', categoriaId: assinatura.id, valor: 5590 })
   repos.contasFixas.create({ descricao: 'Aluguel', categoriaId: aVista.id, valor: 200000 })
+  const aPrazo = repos.categorias.list().find((c) => c.tipo === 'a_prazo')!
+  repos.contasFixas.create({ descricao: 'Notebook', categoriaId: aPrazo.id, valor: 123400, parcelas: 10, mesInicio: '2026-09' })
   repos.economias.create({ bancoId: nubank.id, nome: 'Reserva', valorFixo: 50000 })
   repos.economias.create({ bancoId: inter.id, nome: 'Fatura', contaIds: [streaming.id], incluirTransporte: true })
   for (const [mes, uber, n99] of [
@@ -54,7 +56,7 @@ function dadosDeExemplo() {
     repos.saldos.upsert({ bancoId: inter.id, mes, saldo: b })
   }
   return {
-    dashboard: criarResumo(repos).dashboard(),
+    dashboard: criarResumo(repos, () => '2026-10').dashboard(),
     categorias: repos.categorias.list(),
     bancos: repos.bancos.list(),
     saldos: repos.saldos.list()
@@ -74,13 +76,17 @@ describe('exportação para Excel', () => {
     const [dash, orc, contas] = [1, 2, 3].map((n) => arquivos.get(`xl/worksheets/sheet${n}.xml`)!)
     expect(dash).toContain('Quanto devo guardar por mês?')
     expect(dash).toContain('<v>705.9</v>') // aportes: 500 + 55,90 (assinatura) + 150 (maior mês de transporte)
+    expect(dash).toContain('Contas a prazo')
+    expect(dash).toMatch(/<f>SUM\(B\d+:B\d+\)<\/f><v>1110.6<\/v>/) // soma das 9 parcelas de out/2026 em diante
     expect(orc).toContain('Aluguel')
+    expect(orc).toContain('2/10')
+    expect(orc).toContain('<v>123.4</v>')
     expect(orc).toMatch(/<f>SUM\(B\d+(:B\d+)?\)<\/f><v>8000<\/v>/) // total das receitas fixas
     expect(contas).toContain('Inter &amp; Cia &lt;teste&gt;')
     expect(contas).toMatch(/<f>SUM\(C\d+:C\d+\)<\/f><v>1600<\/v>/) // total de out/2026
 
     const graficos = [...arquivos.keys()].filter((k) => k.startsWith('xl/charts/'))
-    expect(graficos.length).toBe(9)
+    expect(graficos.length).toBe(10)
     const todos = graficos.map((k) => arquivos.get(k)!).join('\n')
     expect(todos).toContain('<c:barDir val="bar"/>')
     expect(todos).toContain('<c:grouping val="stacked"/>')

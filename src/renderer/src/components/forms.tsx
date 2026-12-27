@@ -15,6 +15,8 @@ import {
   type ReceitaFixaInput
 } from '@shared/schemas'
 import { formatBRL, type Cents } from '@shared/money'
+import { MES_REGEX, mesAtual, mesLabel } from '@shared/month'
+import { andamentoParcelas, parcelasPorMes, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { Banco, Economia, Categoria, ContaFixa } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
 import { Button, Dialog, Field, Input, Select, Textarea } from './ui'
@@ -77,10 +79,27 @@ function Rodape({
 }
 
 // ---- Conta fixa ---------------------------------------------------------------
+/** "12x de R$ 100,00 · última em dez/2026", ou null enquanto os campos não estão completos. */
+function resumoParcelas(valor: Cents | undefined, parcelas: number | null, mesInicio: string | null): string | null {
+  if (valor === undefined || !parcelas || !Number.isInteger(parcelas) || parcelas < 1 || parcelas > 480 || !mesInicio || !MES_REGEX.test(mesInicio)) return null
+  const meses = parcelasPorMes([{ id: 0, descricao: '', categoriaId: 0, economiaDestinoId: null, valor, parcelas, mesInicio }])
+  return `${parcelas}x de ${formatBRL(valorParcela(valor, parcelas))} · última em ${mesLabel(meses[meses.length - 1].mes)}`
+}
+
 export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categorias: Categoria[]; economias: Economia[] }) {
   const { open, onOpenChange, inicial, editando, salvando, onSalvar, onExcluir, excluindo, categorias, economias } = props
   const form = useFormDialog(contaFixaInput, inicial, open)
   const { errors } = form.formState
+  const tipoDe = (id: number) => categorias.find((c) => c.id === id)?.tipo
+  const aPrazo = tipoDe(form.watch('categoriaId')) === 'a_prazo'
+  const resumo = aPrazo ? resumoParcelas(form.watch('valor'), form.watch('parcelas') ?? null, form.watch('mesInicio') ?? null) : null
+  /** Os campos de parcelamento só existem na categoria "A prazo". */
+  const aoTrocarCategoria = (id: number) => {
+    const prazo = tipoDe(id) === 'a_prazo'
+    form.setValue('parcelas', prazo ? (form.getValues('parcelas') ?? null) : null)
+    form.setValue('mesInicio', prazo ? (form.getValues('mesInicio') ?? mesAtual()) : null)
+    form.clearErrors(['parcelas', 'mesInicio'])
+  }
   return (
     <Dialog
       open={open}
@@ -94,7 +113,7 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Categoria" error={errors.categoriaId?.message}>
-            <Select {...form.register('categoriaId', { valueAsNumber: true })}>
+            <Select {...form.register('categoriaId', { valueAsNumber: true, onChange: (e) => aoTrocarCategoria(Number(e.target.value)) })}>
               {categorias.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
@@ -102,10 +121,40 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
               ))}
             </Select>
           </Field>
-          <Field label="Valor" error={errors.valor?.message}>
+          <Field label={aPrazo ? 'Valor total' : 'Valor'} error={errors.valor?.message}>
             <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
           </Field>
         </div>
+        {aPrazo && (
+          <div className="space-y-1.5">
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Número de parcelas" error={errors.parcelas?.message}>
+                <Controller
+                  control={form.control}
+                  name="parcelas"
+                  render={({ field }) => (
+                    <Input
+                      type="number"
+                      min={1}
+                      max={480}
+                      step={1}
+                      value={field.value ?? ''}
+                      onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))}
+                    />
+                  )}
+                />
+              </Field>
+              <Field label="Mês em que começou" error={errors.mesInicio?.message}>
+                <Controller
+                  control={form.control}
+                  name="mesInicio"
+                  render={({ field }) => <Input type="month" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value)} />}
+                />
+              </Field>
+            </div>
+            {resumo && <p className="text-xs text-muted">{resumo}</p>}
+          </div>
+        )}
         <Field label="Pagar pela economia" error={errors.economiaDestinoId?.message}>
             <Controller
               control={form.control}
@@ -121,7 +170,11 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
                 </Select>
               )}
             />
-          <span className="text-xs text-muted">A conta soma no valor da economia escolhida.</span>
+          <span className="text-xs text-muted">
+            {aPrazo
+              ? 'A parcela do mês soma no valor da economia escolhida; sem economia, é descontada direto de "Quanto sobra?".'
+              : 'A conta soma no valor da economia escolhida.'}
+          </span>
         </Field>
       </form>
     </Dialog>
@@ -179,6 +232,7 @@ function SeletorContas({
   const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]))
   const nomeEconomia = new Map(economias.map((e) => [e.id, e.nome]))
   const marcadas = new Set(selecionadas)
+  const mes = mesAtual()
   const alternar = (id: number) => onChange(marcadas.has(id) ? selecionadas.filter((x) => x !== id) : [...selecionadas, id])
   const linha = 'flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50'
   return (
@@ -189,6 +243,7 @@ function SeletorContas({
         {contas.map((c) => {
           // conta paga por outra economia: marcá-la aqui a transfere para esta
           const outra = c.economiaDestinoId !== null && c.economiaDestinoId !== economiaId ? nomeEconomia.get(c.economiaDestinoId) : undefined
+          const parcela = andamentoParcelas(c, mes, mesLabel)
           return (
             <label key={c.id} className={linha}>
               <input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={marcadas.has(c.id)} onChange={() => alternar(c.id)} />
@@ -196,10 +251,11 @@ function SeletorContas({
                 <span className="block truncate">{c.descricao}</span>
                 <span className="block truncate text-xs text-muted">
                   {nomeCategoria.get(c.categoriaId)}
+                  {parcela && ` · ${parcela}`}
                   {outra && !marcadas.has(c.id) && ` · em "${outra}"`}
                 </span>
               </span>
-              <span className="tabular text-muted">{formatBRL(c.valor)}</span>
+              <span className="tabular text-muted">{formatBRL(valorNoMes(c, mes))}</span>
             </label>
           )
         })}
@@ -236,7 +292,7 @@ export function EconomiaDialog(
   const incluirTransporte = form.watch('incluirTransporte') ?? false
   const valorFixo = form.watch('valorFixo') ?? 0
   const total =
-    contas.filter((c) => contaIds.includes(c.id)).reduce((a, c) => a + c.valor, 0) + (incluirTransporte ? maiorGastoTransporte : 0) + valorFixo
+    contas.filter((c) => contaIds.includes(c.id)).reduce((a, c) => a + valorNoMes(c, mesAtual()), 0) + (incluirTransporte ? maiorGastoTransporte : 0) + valorFixo
   return (
     <Dialog
       open={open}

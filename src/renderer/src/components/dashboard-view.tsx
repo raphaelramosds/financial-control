@@ -3,7 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
-import type { Dashboard, EconomiaComValor } from '@shared/types'
+import { andamentoParcelas, ehAPrazo, valorNoMes } from '@shared/parcelas'
+import type { Dashboard, EconomiaComValor, ResumoOrcamento } from '@shared/types'
 import { cn } from '@renderer/lib/utils'
 import { ChartEconomias, ChartContasReceitas, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
 import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
@@ -99,8 +100,12 @@ function porcentagem(valor: Cents, total: Cents): string {
 
 /** Lista dos lançamentos de contas ou receitas fixas, do maior para o menor valor. */
 function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null; d: Dashboard; onFechar: () => void }) {
-  const itens = (tipo === 'contas' ? d.contasFixas : tipo === 'receitas' ? d.receitasFixas : [])
-    .map((x) => ({ id: x.id, nome: x.descricao, valor: x.valor }))
+  const { mes } = d.orcamento
+  const contas = d.contasFixas
+    .map((c) => ({ id: c.id, nome: c.descricao, valor: valorNoMes(c, mes), parcela: andamentoParcelas(c, mes, mesLabel), aPrazo: ehAPrazo(c) }))
+    .filter((c) => !c.aPrazo || c.valor > 0)
+  const receitas = d.receitasFixas.map((r) => ({ id: r.id, nome: r.descricao, valor: r.valor, parcela: null }))
+  const itens = [...(tipo === 'contas' ? contas : tipo === 'receitas' ? receitas : [])]
     .sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome))
   const total = itens.reduce((s, x) => s + x.valor, 0)
   const cor = tipo === 'contas' ? VERMELHO : VERDE
@@ -112,7 +117,10 @@ function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null;
         <ul className="divide-y divide-border text-sm">
           {itens.map((x) => (
             <li key={x.id} className="flex items-center gap-3 py-2">
-              <span className="min-w-0 flex-1 truncate">{x.nome}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {x.nome}
+                {x.parcela && <span className="ml-2 text-xs text-muted">{x.parcela}</span>}
+              </span>
               <span className="tabular">{formatBRL(x.valor)}</span>
               <span className="w-12 text-right text-xs tabular text-muted">{porcentagem(x.valor, total)}</span>
             </li>
@@ -169,6 +177,10 @@ function ComposicaoDialog({ economia, onFechar }: { economia: EconomiaComValor |
   )
 }
 
+/** Conta por trás de "Quanto sobra?" (a mesma no dashboard e no orçamento). */
+export const detalheSobra = (o: ResumoOrcamento): string =>
+  o.parcelasAvulsas > 0 ? `Receitas − aportes − ${formatBRL(o.parcelasAvulsas)} em parcelas a prazo` : 'Receitas − aportes'
+
 /** Conteúdo do dashboard. */
 export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boolean }) {
   const { orcamento: o, saldos: s } = d
@@ -186,7 +198,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           tom={o.salarioLiquido < 0 ? 'negativo' : undefined}
           detalhe="Receitas fixas − contas fixas"
         />
-        <StatCard titulo="Meta reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe="Múltiplo das contas fixas" />
+        <StatCard titulo="Meta reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe="Múltiplo das contas fixas, sem as a prazo" />
         <StatCard
           titulo="Evolução saldo bancário"
           valor={<Evolucao valor={s.evolucao} semCor={s.evolucao !== null} />}

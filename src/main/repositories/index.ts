@@ -15,6 +15,7 @@ import {
   saldoInput,
   transporteInput,
   type ConfigInput,
+  type ContaFixaInput,
   type EconomiaInput
 } from '@shared/schemas'
 import type { Banco, Economia, Categoria, Config, ContaFixa, ReceitaFixa } from '@shared/types'
@@ -97,6 +98,15 @@ export function criarRepositorios(db: Db) {
       return economia
     })
   }
+  const contasFixas = crud<ContaFixa, typeof contaFixaInput>(db, t.contaFixa, t.contaFixa.id, contaFixaInput, 'Categoria ou economia inválida.')
+  /** Parcelas e mês de início existem só (e sempre) nas contas da categoria "A prazo". */
+  const ajustarParcelas = (input: ContaFixaInput): ContaFixaInput => {
+    const dados = contaFixaInput.parse(input)
+    const categoria = db.select().from(t.categoria).where(eq(t.categoria.id, dados.categoriaId)).get()
+    if (categoria?.tipo !== 'a_prazo') return { ...dados, parcelas: null, mesInicio: null }
+    if (dados.parcelas === null) throw new ErroNegocio('Informe o número de parcelas e o mês em que a conta começou.')
+    return dados
+  }
   return {
     bancos: crud<Banco, typeof bancoInput>(
       db,
@@ -114,7 +124,11 @@ export function criarRepositorios(db: Db) {
       'Esta categoria está sendo usada por contas fixas.',
       t.categoria.nome
     ),
-    contasFixas: crud<ContaFixa, typeof contaFixaInput>(db, t.contaFixa, t.contaFixa.id, contaFixaInput, 'Categoria ou economia inválida.'),
+    contasFixas: {
+      ...contasFixas,
+      create: (input: ContaFixaInput) => contasFixas.create(ajustarParcelas(input)),
+      update: (id: number, input: ContaFixaInput) => contasFixas.update(id, ajustarParcelas(input))
+    },
     receitasFixas: crud<ReceitaFixa, typeof receitaFixaInput>(db, t.receitaFixa, t.receitaFixa.id, receitaFixaInput, ''),
     economias: {
       ...economias,

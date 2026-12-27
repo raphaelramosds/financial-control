@@ -29,6 +29,13 @@
       "when": 1796490136723,
       "tag": "0003_economia_contas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798378493631,
+      "tag": "0004_contas_a_prazo",
+      "breakpoints": true
     }
   ]
 }

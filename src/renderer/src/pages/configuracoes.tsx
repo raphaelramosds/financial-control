@@ -49,7 +49,7 @@ export function ConfiguracoesPage() {
                 value={form.multiplicadorReserva}
                 onChange={(e) => set('multiplicadorReserva', Number(e.target.value))}
               />
-              <span className="text-xs text-muted">Meta da reserva = multiplicador × total das contas fixas (meses de custo fixo).</span>
+              <span className="text-xs text-muted">Meta da reserva = multiplicador × total das contas fixas, sem as contas a prazo (meses de custo fixo).</span>
             </Field>
             <div className="flex justify-end">
               <Button type="submit" disabled={salvar.isPending}>

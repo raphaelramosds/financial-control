@@ -68,6 +68,7 @@ db.transaction(() => {
   // categorias padrão (as mesmas que o app cria)
   const assinatura = inserir('categoria', { nome: 'Assinatura', tipo: 'assinatura' })
   const aVista = inserir('categoria', { nome: 'À vista', tipo: 'a_vista' })
+  const aPrazo = inserir('categoria', { nome: 'A prazo', tipo: 'a_prazo' })
 
   // bancos (cor null = automática: cor da marca)
   const bancos = Object.fromEntries(
@@ -100,6 +101,17 @@ db.transaction(() => {
   ]
   for (const [descricao, categoria, valor, economia] of contas) {
     inserir('conta_fixa', { descricao, categoria_id: categoria, valor, economia_destino_id: economia ?? null })
+  }
+
+  // contas a prazo: valor total, número de parcelas e mês da primeira
+  const hoje = new Date()
+  for (const [descricao, valor, parcelas, mesesAtras, economia] of [
+    ['Notebook', 420000, 12, 4, faturaCartao],
+    ['Geladeira', 298000, 10, 1, null]
+  ]) {
+    const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - mesesAtras, 1)
+    const mes_inicio = `${inicio.getFullYear()}-${String(inicio.getMonth() + 1).padStart(2, '0')}`
+    inserir('conta_fixa', { descricao, categoria_id: aPrazo, valor, economia_destino_id: economia, parcelas, mes_inicio })
   }
 
   // receitas fixas

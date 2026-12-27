@@ -2,11 +2,12 @@ import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
-import type { Mes } from '@shared/month'
+import { mesAtual, mesLabel, type Mes } from '@shared/month'
+import { andamentoParcelas, ehAPrazo, valorNoMes } from '@shared/parcelas'
 import type { EconomiaInput, ContaFixaInput, ReceitaFixaInput } from '@shared/schemas'
 import type { EconomiaComValor, ContaFixa, ReceitaFixa } from '@shared/types'
 import { CalendarioAnual } from '@renderer/components/calendario-anual'
-import { DESTINO_LABEL, StatCard, type SecaoOrcamento } from '@renderer/components/dashboard-view'
+import { DESTINO_LABEL, detalheSobra, StatCard, type SecaoOrcamento } from '@renderer/components/dashboard-view'
 import { EconomiaDialog, ContaFixaDialog, ReceitaFixaDialog } from '@renderer/components/forms'
 import { TransporteMesDialog } from '@renderer/components/mes-dialogs'
 import { Carregando, Page } from '@renderer/components/page'
@@ -44,11 +45,26 @@ function ContasFixasCard() {
   }, 'Conta fixa excluída.')
   const nomeCategoria = new Map(categorias.map((c) => [c.id, c.nome]))
   const nomeEconomia = new Map(economias.map((c) => [c.id, c.nome]))
-  const total = contas.reduce((a, c) => a + c.valor, 0)
+  const mes = mesAtual()
+  const total = contas.reduce((a, c) => a + valorNoMes(c, mes), 0)
 
   const inicial: ContaFixaInput = dlg.registro
-    ? { descricao: dlg.registro.descricao, categoriaId: dlg.registro.categoriaId, valor: dlg.registro.valor, economiaDestinoId: dlg.registro.economiaDestinoId }
-    : { descricao: '', categoriaId: categorias[0]?.id ?? 0, valor: undefined as unknown as number, economiaDestinoId: null }
+    ? {
+        descricao: dlg.registro.descricao,
+        categoriaId: dlg.registro.categoriaId,
+        valor: dlg.registro.valor,
+        economiaDestinoId: dlg.registro.economiaDestinoId,
+        parcelas: dlg.registro.parcelas,
+        mesInicio: dlg.registro.mesInicio
+      }
+    : {
+        descricao: '',
+        categoriaId: (categorias.find((c) => c.tipo !== 'a_prazo') ?? categorias[0])?.id ?? 0,
+        valor: undefined as unknown as number,
+        economiaDestinoId: null,
+        parcelas: null,
+        mesInicio: null
+      }
 
   return (
     <Card>
@@ -77,9 +93,14 @@ function ContasFixasCard() {
                 <Td>
                   {c.descricao}
                   {c.economiaDestinoId && <span className="ml-2 text-xs text-muted">→ {nomeEconomia.get(c.economiaDestinoId)}</span>}
+                  {ehAPrazo(c) && (
+                    <span className="block text-xs text-muted">
+                      {andamentoParcelas(c, mes, mesLabel)} · total {formatBRL(c.valor)}
+                    </span>
+                  )}
                 </Td>
                 <Td className="text-muted">{nomeCategoria.get(c.categoriaId)}</Td>
-                <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
+                <Td className="text-right tabular">{formatBRL(valorNoMes(c, mes))}</Td>
               </tr>
             ))}
           </tbody>
@@ -324,7 +345,7 @@ export function OrcamentoPage() {
             <StatCard
               titulo="Quanto sobra?"
               valor={<span className={cn(r.quantoSobra < 0 && 'text-negative')}>{formatBRL(r.quantoSobra)}</span>}
-              detalhe="Receitas − aportes"
+              detalhe={detalheSobra(r)}
               tom={r.quantoSobra < 0 ? 'negativo' : 'positivo'}
             />
           </div>

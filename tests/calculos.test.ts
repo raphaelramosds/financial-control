@@ -11,6 +11,7 @@ import {
   totalContasFixas,
   valorEconomia
 } from '../src/main/services/calculos'
+import { andamentoParcelas, parcelasPorMes, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { Banco, Economia, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
 
 // ---- Fixture -------------------------------------------------------------
@@ -25,7 +26,9 @@ const conta = (descricao: string, categoriaId: number, valor: number, economiaDe
   descricao,
   categoriaId,
   valor,
-  economiaDestinoId
+  economiaDestinoId,
+  parcelas: null,
+  mesInicio: null
 })
 
 const contas: ContaFixa[] = [
@@ -138,7 +141,7 @@ describe('orçamento', () => {
   })
 
   it('resumo completo', () => {
-    const r = resumoOrcamento({ ...ctx, receitas, economias, bancos, multiplicadorReserva: 6 })
+    const r = resumoOrcamento({ ...ctx, receitas, economias, bancos, multiplicadorReserva: 6, mes: '2026-11' })
     expect(r.economias.map((c) => c.valor)).toEqual([63082, 0, 0, 100000, 99700, 20000, 27799])
     expect(r.economias[0].bancoNome).toBe('Mercado Pago')
     expect(r.economias[0].bancoCor).toBe('#123456') // cor escolhida
@@ -146,6 +149,46 @@ describe('orçamento', () => {
     expect(r.totalAportes).toBe(310581)
     expect(r.quantoSobra).toBe(385700 - 310581)
     expect(r.salarioLiquido).toBe(204071)
+  })
+})
+
+describe('contas a prazo', () => {
+  const prazo = (valor: number, parcelas: number, mesInicio: string, economiaDestinoId: number | null = null): ContaFixa => ({
+    ...conta('Compra', 3, valor, economiaDestinoId),
+    parcelas,
+    mesInicio
+  })
+
+  it('as parcelas somam o total, com os centavos restantes nas primeiras', () => {
+    expect([1, 2, 3].map((n) => valorParcela(10000, 3, n))).toEqual([3334, 3333, 3333])
+  })
+
+  it('vale a parcela só entre o primeiro e o último mês, inclusive na virada do ano', () => {
+    const c = prazo(30000, 3, '2026-11')
+    expect(['2026-10', '2026-11', '2026-12', '2027-01', '2027-02'].map((m) => valorNoMes(c, m))).toEqual([0, 10000, 10000, 10000, 0])
+    expect(['2026-10', '2027-01', '2027-02'].map((m) => andamentoParcelas(c, m, (x) => x))).toEqual(['começa em 2026-11', '3/3', 'quitada'])
+  })
+
+  it('série mensal soma as contas e zera os meses sem parcela', () => {
+    const r = parcelasPorMes([prazo(200, 2, '2026-11'), prazo(500, 1, '2026-12'), prazo(300, 1, '2027-02'), contas[0]])
+    expect(r.map((m) => [m.mes, m.total])).toEqual([['2026-11', 100], ['2026-12', 600], ['2027-01', 0], ['2027-02', 300]])
+    expect(r[1].itens).toHaveLength(2)
+    expect(parcelasPorMes(contas)).toEqual([])
+  })
+
+  it('quanto sobra desconta a parcela uma vez só, dentro ou fora de uma economia', () => {
+    const resumo = (extra: ContaFixa[], mes = '2026-11') => resumoOrcamento({ transporte, receitas, economias, bancos, multiplicadorReserva: 6, mes, contas: [...contas, ...extra] })
+    const base = resumo([])
+    const fora = resumo([prazo(120000, 12, '2026-10')])
+    const dentro = resumo([prazo(120000, 12, '2026-10', 4)])
+    for (const r of [fora, dentro]) {
+      expect(r.quantoSobra).toBe(base.quantoSobra - 10000)
+      expect(r.salarioLiquido).toBe(base.salarioLiquido - 10000)
+      expect(r.metaReserva).toBe(base.metaReserva) // contas a prazo não entram na reserva
+    }
+    expect([fora.parcelasAvulsas, dentro.parcelasAvulsas]).toEqual([10000, 0])
+    expect([fora.totalAportes, dentro.totalAportes]).toEqual([base.totalAportes, base.totalAportes + 10000])
+    expect(resumo([prazo(120000, 12, '2026-10')], '2027-10').quantoSobra).toBe(base.quantoSobra)
   })
 })
 

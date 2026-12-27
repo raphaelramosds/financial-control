@@ -16,11 +16,11 @@ beforeEach(() => {
 
 describe('repositórios (SQLite em memória)', () => {
   it('cria categorias padrão', () => {
-    expect(repos.categorias.list().map((c) => c.tipo).sort()).toEqual(['a_vista', 'assinatura'])
+    expect(repos.categorias.list().map((c) => c.tipo).sort()).toEqual(['a_prazo', 'a_vista', 'assinatura'])
   })
 
   it('CRUD de contas fixas com validação', () => {
-    const cat = repos.categorias.list()[0]
+    const cat = repos.categorias.list().find((c) => c.tipo === 'a_vista')!
     const c = repos.contasFixas.create({ descricao: 'Internet', categoriaId: cat.id, valor: 9990 })
     expect(c.economiaDestinoId).toBeNull()
     repos.contasFixas.update(c.id, { descricao: 'Internet fibra', categoriaId: cat.id, valor: 10990 })
@@ -29,6 +29,26 @@ describe('repositórios (SQLite em memória)', () => {
     expect(() => repos.contasFixas.create({ descricao: 'X', categoriaId: cat.id, valor: -1 })).toThrow()
     repos.contasFixas.remove(c.id)
     expect(repos.contasFixas.list()).toHaveLength(0)
+  })
+
+  it('conta a prazo exige parcelas e mês de início; as outras categorias os descartam', () => {
+    const id = (tipo: string) => repos.categorias.list().find((c) => c.tipo === tipo)!.id
+    const base = { descricao: 'Notebook', categoriaId: id('a_prazo'), valor: 120000 }
+    expect(() => repos.contasFixas.create(base)).toThrow(ErroNegocio)
+    expect(() => repos.contasFixas.create({ ...base, parcelas: 12 })).toThrow()
+    expect(() => repos.contasFixas.create({ ...base, parcelas: 0, mesInicio: '2026-10' })).toThrow()
+    const c = repos.contasFixas.create({ ...base, parcelas: 12, mesInicio: '2026-10' })
+    expect(c).toMatchObject({ parcelas: 12, mesInicio: '2026-10' })
+
+    const resumo = criarResumo(repos, () => '2026-11')
+    expect(resumo.orcamento().quantoSobra).toBe(-10000)
+    expect(resumo.dashboard({ de: '2026-12' }).parcelasPorMes).toHaveLength(10)
+    // a parcela de out/2026 já passou: o dashboard mostra do mês atual em diante
+    expect(resumo.dashboard().parcelasPorMes.map((m) => m.mes)).toEqual(resumo.dashboard().mesesDisponiveis)
+    expect(resumo.dashboard({ de: '2026-01' }).parcelasPorMes).toHaveLength(11)
+    expect(resumo.dashboard().parcelasPorMes[0]).toMatchObject({ mes: '2026-11', total: 10000 })
+
+    expect(repos.contasFixas.update(c.id, { ...base, categoriaId: id('a_vista'), parcelas: 12, mesInicio: '2026-10' })).toMatchObject({ parcelas: null, mesInicio: null })
   })
 
   it('salva e altera a cor do banco (null = automática)', () => {
@@ -45,7 +65,7 @@ describe('repositórios (SQLite em memória)', () => {
   })
 
   it('economia grava as contas escolhidas como vinculadas a ela', () => {
-    const [cat] = repos.categorias.list()
+    const cat = repos.categorias.list().find((c) => c.tipo === 'a_vista')!
     const b = repos.bancos.create({ nome: 'MP' })
     const [luz, agua, gas] = ['Luz', 'Água', 'Gás'].map((descricao) => repos.contasFixas.create({ descricao, categoriaId: cat.id, valor: 100 }))
     const vinculos = () => Object.fromEntries(repos.contasFixas.list().map((c) => [c.descricao, c.economiaDestinoId]))
@@ -123,7 +143,7 @@ describe('repositórios (SQLite em memória)', () => {
   })
 
   it('apagar todos os dados deixa o app como numa instalação nova', () => {
-    const [cat] = repos.categorias.list()
+    const cat = repos.categorias.list().find((c) => c.tipo === 'a_vista')!
     const b = repos.bancos.create({ nome: 'Nubank', cor: '#ff0000' })
     repos.economias.create({ bancoId: b.id, nome: 'Reserva', valorFixo: 1000 })
     repos.contasFixas.create({ descricao: 'Internet', categoriaId: cat.id, valor: 100 })
@@ -138,7 +158,7 @@ describe('repositórios (SQLite em memória)', () => {
       expect(lista).toHaveLength(0)
     }
     expect(repos.config.get().multiplicadorReserva).toBe(6)
-    expect(repos.categorias.list().map((c) => c.tipo).sort()).toEqual(['a_vista', 'assinatura'])
+    expect(repos.categorias.list().map((c) => c.tipo).sort()).toEqual(['a_prazo', 'a_vista', 'assinatura'])
     expect(repos.bancos.create({ nome: 'Novo' }).id).toBe(1) // ids reiniciados
   })
 
@@ -191,7 +211,8 @@ describe('repositórios (SQLite em memória)', () => {
         (5, 'Música', 1, 50, 3);
     `)
 
-    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas'])
+    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo'])
+    expect(sqlite.prepare("SELECT count(*) AS n FROM categoria WHERE tipo = 'a_prazo'").get()).toEqual({ n: 1 })
     expect(sqlite.prepare('SELECT id, incluir_transporte AS t, valor_fixo AS v FROM economia ORDER BY id').all()).toEqual([
       { id: 1, t: 1, v: null },
       { id: 2, t: 0, v: null },
