@@ -164,8 +164,19 @@ function Formulario({
       <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
     </Field>
   )
+  const campoCdi = (
+    <Field label="% do CDI" error={errors.percentualCdi?.message}>
+      <Controller
+        control={form.control}
+        name="percentualCdi"
+        render={({ field }) => (
+          <Input type="number" inputMode="decimal" min={0} step="any" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
+        )}
+      />
+    </Field>
+  )
   const campoTransporte = (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3">
+    <label className={cn(LINHA_INTEIRA, 'flex min-h-11 cursor-pointer items-center gap-3')}>
       <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('incluirTransporte')} />
       <span>
         Somar o transporte por aplicativo
@@ -218,6 +229,7 @@ function Formulario({
               </Select>
             </Field>
             {campoAporte('Aporte extra por mês')}
+            {campoCdi}
             {campoTransporte}
             <section className={LINHA_INTEIRA}>
               <div className="mb-2 flex items-center justify-between gap-3">
@@ -262,19 +274,11 @@ function Formulario({
                 {pagas.length === 0 ? 'Nenhuma conta vinculada' : detalhes(plural(pagas.length, 'conta', 'contas'), formatBRL(totalContas))}
               </button>
             </Field>
+            {campoCdi}
             {campoTransporte}
           </>
         )}
-        <Field label="% do CDI" error={errors.percentualCdi?.message}>
-          <Controller
-            control={form.control}
-            name="percentualCdi"
-            render={({ field }) => (
-              <Input type="number" inputMode="decimal" min={0} step="any" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
-            )}
-          />
-        </Field>
-        <Field label="Observações" error={errors.observacoes?.message}>
+        <Field label="Observações" className={LINHA_INTEIRA} error={errors.observacoes?.message}>
           <Textarea rows={3} {...form.register('observacoes')} />
         </Field>
       </form>
