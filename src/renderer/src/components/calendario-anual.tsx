@@ -48,7 +48,7 @@ export function CalendarioAnual({
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-6">
         {NOMES.map((nome, i) => {
           const mes = `${ano}-${String(i + 1).padStart(2, '0')}`
           const lancado = comLancamento.has(mes)
@@ -60,7 +60,7 @@ export function CalendarioAnual({
               onClick={() => onSelecionar(mes)}
               title={lancado ? `Editar ${nome}/${ano}` : `Lançar ${nome}/${ano}`}
               className={cn(
-                'flex min-h-20 cursor-pointer flex-col items-start justify-between rounded-md px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                'flex min-h-16 sm:min-h-20 cursor-pointer flex-col items-start justify-between rounded-md px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                 lancado ? 'bg-primary/10 hover:bg-primary/15' : 'bg-slate-50 hover:bg-slate-100',
                 mes === hoje && 'ring-2 ring-primary/40'
               )}

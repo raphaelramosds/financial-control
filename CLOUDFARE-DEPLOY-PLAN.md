@@ -2,7 +2,7 @@
 
 **Resultado:** PWA em `https://financeiro.raphaelr.dev`, sem servidor. O app Electron continua funcionando, com a mesma interface e o mesmo formato `.db`.
 
-**Situação em 27/12/2026:** etapas 1 e 2 com commit na branch `web-prototipo`; etapa 3 pronta, ainda sem commit. Próxima: etapa 4.
+**Situação em 27/12/2026:** etapas 1 a 3 com commit na branch `web-prototipo`; etapa 4 pronta, ainda sem commit. Próxima: etapa 5.
 
 ## 1. Protótipo — concluído
 - O banco roda no navegador com `sql.js`, passa nos mesmos testes do desktop e persiste no IndexedDB. O `.db` vai e volta entre os dois.
@@ -21,24 +21,21 @@
 - Backup e Excel por download, e restauração por upload. As últimas 5 cópias automáticas ficam em Configurações → Backup.
 - Conferido no Edge: cadastro, recarga, backup, restauração de um `.db` do desktop, Excel e duas abas. Faltam Firefox, Chrome e Safari (etapa 7).
 
-## 4. Uso no celular (360–430 px de largura)
-**Hoje não é utilizável:** a barra lateral fixa e as margens deixam cerca de 71 px de conteúdo numa tela de 375 px.
-- **Navegação:** abaixo de 768 px, barra inferior (Dashboard, Orçamento, Contas, Configurações) e cabeçalho compacto com sincronização e login. Respeitar as áreas seguras do iPhone.
-- **Páginas:** margens menores; título, filtro De/Até e "Exportar planilha" empilhados.
-- **Tabelas:** contas fixas e economias viram listas de cartões; receitas continuam como tabela.
-- **Formulários:** uma coluna, em tela cheia, com rodapé fixo; testar com o teclado aberto.
-- **Campos:** fonte de 16 px, para o iPhone não dar zoom; sem foco automático no toque.
-- **Saldo negativo:** botão ±, pois o teclado numérico do iPhone não tem "-".
-- **Toque:** áreas de pelo menos 44 px; "Toque" no lugar de "Clique"; mostrar na tela o que só aparece ao passar o mouse.
-- **Gráficos:** eixos menores, rótulos espaçados e detalhes por toque sem conflitar com o balão.
-- **Calendário:** 2 colunas nas telas estreitas.
-- A partir de 960 px, o mínimo da janela, o desktop não muda.
+## 4. Uso no celular — concluído, falta testar em aparelho
+- **Navegação:** abaixo de 896 px, barra inferior no lugar da lateral. O cabeçalho com sincronização e login entra na etapa 5, junto com o login.
+- **Páginas e tabelas:** título e filtros empilhados; contas e economias mostram os detalhes abaixo do nome; calendário em 2 colunas.
+- **Formulários:** em tela cheia, com uma coluna e o rodapé sempre à vista, descontando o teclado. Campos com letra de 16 px e sem foco automático.
+- **Toque:** botões e campos de 44 px (as amostras de cor têm 36 px); botão ± para saldo negativo; "Toque" no lugar de "Clique".
+- **Gráficos:** eixos e rótulos compactos. Tocar numa economia abre a composição, o que antes não funcionava.
+- Conferido no Edge em modo de toque, a 360, 390 e 768 px, sem rolagem horizontal. No desktop, as telas continuam iguais a 944 e 1280 px.
+- **Falta:** testar num iPhone e num Android reais, principalmente o teclado e as áreas seguras do iPhone.
 
 ## 5. Login e sincronização na web
 - Cliente OAuth "Aplicativo da Web" **já criado** no mesmo projeto do desktop, e `http://localhost:5173` já aceito.
 - Separar de `integracao.ts` a parte de arquivos, para a web usar a mesma regra de conflito.
 - Um banco por conta, mais o do visitante, como no desktop.
 - Usar o Google Identity Services: acesso de 60 minutos, só em memória e renovado por clique. O build leva só o ID, **nunca o segredo**.
+- No celular, cabeçalho compacto com a sincronização e o login.
 - Avisar quando houver alterações ainda não sincronizadas. A sincronização continua manual, e nada financeiro fica no Cloudflare.
 
 ## 6. Cloudflare e domínio
@@ -58,5 +55,5 @@
 - Entregar em PRs separados: protótipo e núcleo, telas no navegador, celular, Google e publicação. Voltar uma versão = reverter o deploy no Pages.
 
 ## Preciso de você
-- **Agora:** testar as telas em `pnpm dev:web` e autorizar o commit da etapa 3 e o início da etapa 4.
+- **Agora:** testar num celular (`pnpm dev:web --host`) e autorizar o commit da etapa 4 e o início da etapa 5.
 - **Na publicação:** ligar o Cloudflare ao GitHub, criar o CNAME na Netlify e autorizar a origem de produção no Google.

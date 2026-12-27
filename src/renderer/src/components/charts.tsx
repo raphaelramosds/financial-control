@@ -19,6 +19,7 @@ import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { valorParcela, type ContaAPrazo, type ParcelasDoMes } from '@shared/parcelas'
 import type { Dashboard } from '@shared/types'
+import { CLIQUE, useTelaEstreita } from '@renderer/lib/utils'
 import { EmptyState } from './ui'
 
 /**
@@ -36,15 +37,19 @@ const TEXTO_MUDO = '#64748b'
 const GRADE = '#e2e8f0'
 
 const reais = (c: number) => formatBRL(c)
+/** Rótulo curto para a tela do celular: "1.142". O valor exato aparece ao tocar na coluna. */
+const semCentavos = (c: number) => Math.round(c / 100).toLocaleString('pt-BR')
+/** No celular, com mais meses que isto, os rótulos de valor se sobrepõem. */
+const MAX_ROTULOS_ESTREITA = 7
 
 /**
  * Rótulo de valor acima de cada coluna. Fica numa linha invisível (e não na barra) porque o
  * Recharts não desenha rótulos de barras com altura zero; a linha tem um ponto em todos os meses.
  */
-function rotulosAcima(dataKey: string) {
+function rotulosAcima(dataKey: string, estreita: boolean) {
   return (
     <Line dataKey={dataKey} stroke="none" dot={false} activeDot={false} legendType="none" tooltipType="none" isAnimationActive={false}>
-      <LabelList dataKey={dataKey} position="top" offset={8} formatter={(v: unknown) => reais(Number(v))} fill={TEXTO} fontSize={11} />
+      <LabelList dataKey={dataKey} position="top" offset={8} formatter={(v: unknown) => (estreita ? semCentavos : reais)(Number(v))} fill={TEXTO} fontSize={11} />
     </Line>
   )
 }
@@ -54,6 +59,8 @@ const reaisCurto = (c: number) => {
 }
 
 const eixo = { stroke: GRADE, tick: { fill: TEXTO_MUDO, fontSize: 12 }, tickLine: false }
+/** Eixo de valores: no celular, sem "R$", para caber numa linha. */
+const eixoValores = (estreita: boolean) => ({ ...eixo, axisLine: false, width: estreita ? 48 : 72, tickFormatter: (c: number) => (estreita ? reaisCurto(c).replace('R$ ', '') : reaisCurto(c)) })
 const tooltip = {
   formatter: (v: unknown) => reais(Number(v)),
   contentStyle: { borderRadius: 6, borderColor: GRADE, fontSize: 12, color: TEXTO },
@@ -101,15 +108,16 @@ function TooltipTransporte({
 }
 
 export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: ChartProps & Pick<Dashboard, 'apps'> & { dados: Dashboard['transportePorMes'] }) {
+  const estreita = useTelaEstreita()
   if (dados.length === 0) return <EmptyState>Nenhum gasto com transporte lançado.</EmptyState>
   // apps sem lançamento no mês entram com 0, para a pilha (e o rótulo do total no topo) existir em todos os meses
   const linhas = dados.map((m) => ({ mes: mesLabel(m.mes), total: m.total, ...Object.fromEntries(apps.map((a) => [a, m.porApp[a] ?? 0])) }))
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <ComposedChart data={linhas} margin={{ top: 22, right: 8, left: 8, bottom: 0 }}>
+      <ComposedChart data={linhas} margin={{ top: 22, right: 8, left: estreita ? 0 : 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRADE} />
         <XAxis dataKey="mes" {...eixo} />
-        <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
+        <YAxis {...eixoValores(estreita)} />
         <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipTransporte active={p.active} label={p.label} payload={p.payload} />} />
         {apps.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: TEXTO }}>{v}</span>} />}
         {apps.map((app, i) => (
@@ -125,7 +133,7 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
             maxBarSize={40}
           />
         ))}
-        {rotulosAcima('total')}
+        {(!estreita || dados.length <= MAX_ROTULOS_ESTREITA) && rotulosAcima('total', estreita)}
       </ComposedChart>
     </ResponsiveContainer>
   )
@@ -189,16 +197,17 @@ const cabeRotulo = (dados: ParcelasDoMes[]) => dados.length <= (dados.some((m) =
 
 /** Meses × valor das parcelas, empilhadas por conta (a maior no topo, mais escura), com o total do mês no topo. */
 export function ChartParcelas({ dados, contas, animar = true, altura = 260 }: ChartProps & { dados: ParcelasDoMes[]; contas: ContaAPrazo[] }) {
+  const estreita = useTelaEstreita()
   if (dados.length === 0) return <EmptyState>Nenhuma parcela do mês atual em diante no período.</EmptyState>
   const series = seriesParcelas(contas)
   // O Recharts empilha as barras na ordem em que foram montadas: se a ordem das contas muda, o gráfico é recriado.
   const ordem = series.map((s) => s.contaIds[0]).join('-')
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <ComposedChart key={ordem} data={dados} margin={{ top: 22, right: 8, left: 8, bottom: 0 }}>
+      <ComposedChart key={ordem} data={dados} margin={{ top: 22, right: 8, left: estreita ? 0 : 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRADE} />
         <XAxis dataKey="mes" tickFormatter={mesLabel} {...eixo} />
-        <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
+        <YAxis {...eixoValores(estreita)} />
         <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipParcelas active={p.active} payload={p.payload} series={series} />} />
         <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={(item) => series.findIndex((s) => s.cor === item.color)} formatter={(v) => <span style={{ color: TEXTO }}>{v}</span>} />
         <BarStack radius={[4, 4, 0, 0]}>
@@ -214,7 +223,7 @@ export function ChartParcelas({ dados, contas, animar = true, altura = 260 }: Ch
             />
           ))}
         </BarStack>
-        {cabeRotulo(dados) && rotulosAcima('total')}
+        {(estreita ? dados.length <= MAX_ROTULOS_ESTREITA : cabeRotulo(dados)) && rotulosAcima('total', estreita)}
       </ComposedChart>
     </ResponsiveContainer>
   )
@@ -229,16 +238,17 @@ export function ChartContasReceitas({
   animar = true,
   altura = 220
 }: ChartProps & { contas: Cents; receitas: Cents; onSelecionar?: (tipo: TipoLancamento) => void }) {
+  const estreita = useTelaEstreita()
   const dados: { nome: string; valor: Cents; cor: string; tipo: TipoLancamento }[] = [
     { nome: 'Contas fixas', valor: contas, cor: VERMELHO, tipo: 'contas' },
     { nome: 'Receitas fixas', valor: receitas, cor: VERDE, tipo: 'receitas' }
   ]
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <ComposedChart data={dados} margin={{ top: 22, right: 8, left: 8, bottom: 0 }}>
+      <ComposedChart data={dados} margin={{ top: 22, right: 8, left: estreita ? 0 : 8, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRADE} />
         <XAxis dataKey="nome" {...eixo} />
-        <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
+        <YAxis {...eixoValores(estreita)} />
         <Tooltip {...tooltip} />
         <Bar
           dataKey="valor"
@@ -253,7 +263,7 @@ export function ChartContasReceitas({
             <Cell key={d.nome} fill={d.cor} />
           ))}
         </Bar>
-        {rotulosAcima('valor')}
+        {rotulosAcima('valor', false)}
       </ComposedChart>
     </ResponsiveContainer>
   )
@@ -302,7 +312,7 @@ function TooltipEconomia({ active, payload }: { active?: boolean; payload?: read
           {item.observacoes}
         </p>
       )}
-      {item.clicavel && <p className="mt-1.5 text-[10px]" style={{ color: TEXTO_MUDO }}>Clique para ver o que compõe o valor</p>}
+      {item.clicavel && <p className="mt-1.5 text-[10px]" style={{ color: TEXTO_MUDO }}>{CLIQUE} para ver o que compõe o valor</p>}
     </div>
   )
 }
@@ -313,8 +323,20 @@ const indiceAtivo = (estado: { activeTooltipIndex?: unknown; isTooltipActive?: b
   return estado.isTooltipActive && Number.isInteger(i) ? i : null
 }
 
+/**
+ * Linha do gráfico na altura do clique, ou null fora das linhas. Calculada pela posição porque, no toque,
+ * o Recharts avisa do clique antes de saber qual linha está ativa.
+ */
+function linhaClicada(e: React.MouseEvent, total: number): number | null {
+  const area = e.currentTarget.querySelector('.recharts-cartesian-grid')?.getBoundingClientRect()
+  if (!area?.height) return null
+  const i = Math.floor(((e.clientY - area.top) / area.height) * total)
+  return i >= 0 && i < total ? i : null
+}
+
 export function ChartEconomias({ itens, animar = true, onSelecionar }: ChartProps & { itens: ItemEconomia[]; onSelecionar?: (indice: number) => void }) {
   // linha sob o mouse: o clique vale para toda a faixa da economia (barra, valor, nome do banco e espaço vazio)
+  const estreita = useTelaEstreita()
   const [sobMouse, setSobMouse] = useState<number | null>(null)
   if (itens.length === 0) return <EmptyState>Nenhuma economia cadastrada.</EmptyState>
   const altura = Math.max(160, itens.length * 36 + 24)
@@ -344,7 +366,7 @@ export function ChartEconomias({ itens, animar = true, onSelecionar }: ChartProp
             {banco}
           </text>
         )}
-        {banco && !cabeDentro && (
+        {banco && !cabeDentro && !estreita && (
           <text x={xValor + larguraTexto(valor, 12) + 8} y={meio} dominantBaseline="central" fill={TEXTO_MUDO} fillOpacity={0.8} fontSize={9.5} fontWeight={600} letterSpacing={0.6}>
             {banco}
           </text>
@@ -354,43 +376,42 @@ export function ChartEconomias({ itens, animar = true, onSelecionar }: ChartProp
   }
 
   return (
-    <ResponsiveContainer width="100%" height={altura}>
-      <BarChart
-        data={itens}
-        layout="vertical"
-        margin={{ top: 4, right: 96, left: 8, bottom: 4 }}
-        onMouseMove={onSelecionar ? (e) => setSobMouse(indiceAtivo(e)) : undefined}
-        onMouseLeave={() => setSobMouse(null)}
-        onClick={
-          onSelecionar
-            ? (e) => {
-                const i = indiceAtivo(e)
-                if (i !== null && itens[i]?.clicavel) onSelecionar(i)
-              }
-            : undefined
-        }
-        style={sobMouse !== null && itens[sobMouse]?.clicavel ? { cursor: 'pointer' } : undefined}
-      >
-        <CartesianGrid horizontal={false} stroke={GRADE} />
-        <XAxis type="number" tickFormatter={reaisCurto} {...eixo} />
-        <YAxis type="category" dataKey="nome" {...eixo} axisLine={false} width={130} />
-        <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipEconomia active={p.active} payload={p.payload} />} />
-        <Bar
-          dataKey="valor"
-          name="Guardar por mês"
-          fill={VERDE}
-          radius={[0, 4, 4, 0]}
-          maxBarSize={22}
-          // economias com valor 0 ainda ganham um filete (o Recharts não desenha barras de tamanho zero, nem seus rótulos)
-          minPointSize={2}
-          isAnimationActive={animar}
+    <div
+      onClick={(e) => {
+        const i = linhaClicada(e, itens.length)
+        if (i !== null && itens[i].clicavel) onSelecionar?.(i)
+      }}
+    >
+      <ResponsiveContainer width="100%" height={altura}>
+        <BarChart
+          data={itens}
+          layout="vertical"
+          margin={{ top: 4, right: estreita ? 76 : 96, left: estreita ? 0 : 8, bottom: 4 }}
+          onMouseMove={onSelecionar ? (e) => setSobMouse(indiceAtivo(e)) : undefined}
+          onMouseLeave={() => setSobMouse(null)}
+          style={sobMouse !== null && itens[sobMouse]?.clicavel ? { cursor: 'pointer' } : undefined}
         >
-          {itens.map((item, i) => (
-            <Cell key={i} fill={item.cor ?? VERDE} />
-          ))}
-          <LabelList dataKey="valor" content={rotulo} />
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+          <CartesianGrid horizontal={false} stroke={GRADE} />
+          <XAxis type="number" tickFormatter={reaisCurto} tickCount={estreita ? 3 : 5} {...eixo} />
+          <YAxis type="category" dataKey="nome" {...eixo} axisLine={false} width={estreita ? 92 : 130} />
+          <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipEconomia active={p.active} payload={p.payload} />} />
+          <Bar
+            dataKey="valor"
+            name="Guardar por mês"
+            fill={VERDE}
+            radius={[0, 4, 4, 0]}
+            maxBarSize={22}
+            // economias com valor 0 ainda ganham um filete (o Recharts não desenha barras de tamanho zero, nem seus rótulos)
+            minPointSize={2}
+            isAnimationActive={animar}
+          >
+            {itens.map((item, i) => (
+              <Cell key={i} fill={item.cor ?? VERDE} />
+            ))}
+            <LabelList dataKey="valor" content={rotulo} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   )
 }

@@ -120,7 +120,7 @@ export function GoogleDriveCard() {
     return (
       <Card>
         <CardHeader title="Google Drive" description="Você está usando o app como visitante" />
-        <div className="flex items-center justify-between gap-4 p-5">
+        <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <p className="text-sm text-muted">
             {entrar.isPending ? 'Conclua o login na aba que abrimos no seu navegador.' : 'Entre com a sua conta Google para sincronizar e recuperar os dados pelo seu Drive.'}
           </p>
@@ -138,14 +138,14 @@ export function GoogleDriveCard() {
         title="Google Drive"
         description={`Conectado como ${sessao.email} · ${sessao.ultimaSincronizacao ? `última sincronização em ${dataHora(sessao.ultimaSincronizacao)}` : 'ainda não sincronizado'}`}
       />
-      <div className="space-y-4 p-5">
+      <div className="space-y-4 p-4 sm:p-5">
         {sessao.precisaEntrarDeNovo && (
-          <div className="flex items-center justify-between gap-4 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-900">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-900">
             <p>{entrar.isPending ? 'Conclua o login no navegador.' : 'O acesso ao Google Drive foi perdido. Entre de novo para sincronizar e recuperar.'}</p>
             <BotaoEntrar entrar={entrar} className="shrink-0" disabled={ocupado} />
           </div>
         )}
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button variant="outline" onClick={() => consultar.mutate([])} disabled={ocupado}>
             <CloudDownload className="h-4 w-4" /> {consultar.isPending ? 'Consultando…' : 'Recuperar dados (Google Drive)'}
           </Button>

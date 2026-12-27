@@ -36,7 +36,7 @@ Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em rel
 | `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
 
 ## Versão web
-As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o dashboard, o backup, a restauração e a planilha; faltam o layout para celular e o login com o Google.
+As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o dashboard, o backup, a restauração, a planilha e o layout para celular; falta o login com o Google.
 
 1. Instale as dependências: `pnpm install`.
 2. Inicie o servidor: `pnpm dev:web`.
@@ -48,7 +48,11 @@ Para usar os dados do desktop, faça um backup nele e abra o arquivo na web em *
 - **Uma aba por vez.** Abrir o app em outra aba mostra um aviso, com a opção de passar a usá-lo nela.
 - **A porta 5173 é fixa,** porque os dados e o login do Google ficam ligados ao endereço. Se ela estiver ocupada, o comando falha.
 
-Para conferir o build de produção, pare o `pnpm dev:web` e rode:
+### Abrir no celular
+Com o celular na mesma rede Wi-Fi, rode `pnpm dev:web --host` e abra no celular o endereço **Network** mostrado no terminal. Se o Windows perguntar, permita o acesso em redes privadas. Use só para testar: os dados ficam presos a esse endereço, e a proteção contra duas abas é reduzida.
+
+### Conferir o build de produção
+Pare o `pnpm dev:web` e rode:
 ```
 pnpm build:web
 pnpm exec vite preview --config vite.web.config.ts

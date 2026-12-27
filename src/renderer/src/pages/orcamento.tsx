@@ -24,7 +24,7 @@ import {
   useResumoOrcamento,
   useTransporte
 } from '@renderer/lib/api'
-import { cn } from '@renderer/lib/utils'
+import { CLIQUE, cn } from '@renderer/lib/utils'
 
 const confirmar = (msg: string) => window.confirm(msg)
 
@@ -83,7 +83,7 @@ function ContasFixasCard() {
           <thead>
             <tr>
               <Th>Descrição</Th>
-              <Th>Categoria</Th>
+              <Th className="hidden desk:table-cell">Categoria</Th>
               <Th className="text-right">Valor</Th>
             </tr>
           </thead>
@@ -92,21 +92,24 @@ function ContasFixasCard() {
               <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.descricao)}>
                 <Td>
                   {c.descricao}
-                  {c.economiaDestinoId && <span className="ml-2 text-xs text-muted">→ {nomeEconomia.get(c.economiaDestinoId)}</span>}
+                  <br className="desk:hidden" />
+                  <span className="mr-1 text-xs text-muted desk:hidden">{nomeCategoria.get(c.categoriaId)}</span>
+                  {c.economiaDestinoId && <span className="text-xs text-muted desk:ml-2">→ {nomeEconomia.get(c.economiaDestinoId)}</span>}
                   {ehAPrazo(c) && (
                     <span className="block text-xs text-muted">
                       {andamentoParcelas(c, mes, mesLabel)} · total {formatBRL(c.valor)}
                     </span>
                   )}
                 </Td>
-                <Td className="text-muted">{nomeCategoria.get(c.categoriaId)}</Td>
-                <Td className="text-right tabular">{formatBRL(valorNoMes(c, mes))}</Td>
+                <Td className="hidden desk:table-cell text-muted">{nomeCategoria.get(c.categoriaId)}</Td>
+                <Td className="whitespace-nowrap text-right align-top tabular desk:align-middle">{formatBRL(valorNoMes(c, mes))}</Td>
               </tr>
             ))}
           </tbody>
           <tfoot>
             <tr className="font-semibold">
-              <Td colSpan={2}>Total</Td>
+              <Td>Total</Td>
+              <Td className="hidden desk:table-cell" />
               <Td className="text-right tabular">{formatBRL(total)}</Td>
             </tr>
           </tfoot>
@@ -205,7 +208,7 @@ function TransporteCard() {
 
   return (
     <Card id="transporte" className="scroll-mt-5">
-      <CardHeader title="Transporte por aplicativo" description="Clique num mês para lançar ou editar; o maior mês entra na economia Fatura cartão" />
+      <CardHeader title="Transporte por aplicativo" description={`${CLIQUE} num mês para lançar ou editar; o maior mês entra na economia Fatura cartão`} />
       <CalendarioAnual
         meses={meses}
         onSelecionar={setMesAberto}
@@ -258,25 +261,25 @@ function EconomiasCard() {
           </Button>
         }
       />
-      {bancos.length === 0 && <p className="px-5 pt-3 text-xs text-muted">Cadastre um banco em "Contas bancárias" para criar economias.</p>}
+      {bancos.length === 0 && <p className="px-4 pt-3 text-xs sm:px-5 text-muted">Cadastre um banco em "Contas bancárias" para criar economias.</p>}
       {economias.length === 0 ? (
         <EmptyState>Nenhuma economia cadastrada.</EmptyState>
       ) : (
         <Table>
           <thead>
             <tr>
-              <Th>Banco</Th>
+              <Th className="hidden desk:table-cell">Banco</Th>
               <Th>Economia</Th>
-              <Th>Guardar em</Th>
+              <Th className="hidden desk:table-cell">Guardar em</Th>
               <Th className="text-right">Valor</Th>
-              <Th className="text-right">% CDI</Th>
-              <Th>Observações</Th>
+              <Th className="hidden desk:table-cell text-right">% CDI</Th>
+              <Th className="hidden desk:table-cell">Observações</Th>
             </tr>
           </thead>
           <tbody>
             {economias.map((c) => (
               <tr key={c.id} {...linhaClicavel(() => dlg.editar(c), c.nome)}>
-                <Td className="text-muted">
+                <Td className="hidden desk:table-cell text-muted">
                   <span className="flex items-center gap-2">
                     <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: c.bancoCor }} aria-hidden />
                     {c.bancoNome}
@@ -285,11 +288,17 @@ function EconomiasCard() {
                 <Td>
                   {c.nome}
                   {c.calculada && <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">calculado</span>}
+                  <span className="mt-0.5 block text-xs text-muted desk:hidden">
+                    <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-sm" style={{ background: c.bancoCor }} aria-hidden />
+                    {c.bancoNome} · {DESTINO_LABEL[c.destino]}
+                    {c.percentualCdi !== null && ` · ${c.percentualCdi}% do CDI`}
+                  </span>
+                  {c.observacoes && <span className="mt-0.5 line-clamp-2 text-xs text-muted desk:hidden">{c.observacoes}</span>}
                 </Td>
-                <Td className="text-muted">{DESTINO_LABEL[c.destino]}</Td>
-                <Td className="text-right tabular">{formatBRL(c.valor)}</Td>
-                <Td className="text-right tabular text-muted">{c.percentualCdi ?? '—'}</Td>
-                <Td className="max-w-xs truncate text-xs text-muted" title={c.observacoes}>
+                <Td className="hidden desk:table-cell text-muted">{DESTINO_LABEL[c.destino]}</Td>
+                <Td className="whitespace-nowrap text-right align-top tabular desk:align-middle">{formatBRL(c.valor)}</Td>
+                <Td className="hidden desk:table-cell text-right tabular text-muted">{c.percentualCdi ?? '—'}</Td>
+                <Td className="hidden desk:table-cell max-w-xs truncate text-xs text-muted" title={c.observacoes}>
                   {c.observacoes}
                 </Td>
               </tr>
@@ -297,9 +306,13 @@ function EconomiasCard() {
           </tbody>
           <tfoot>
             <tr className="font-semibold">
-              <Td colSpan={3}>Total</Td>
+              <Td className="hidden desk:table-cell">Total</Td>
+              <Td>
+                <span className="desk:hidden">Total</span>
+              </Td>
+              <Td className="hidden desk:table-cell" />
               <Td className="text-right tabular">{formatBRL(resumo?.totalAportes ?? 0)}</Td>
-              <Td colSpan={2} />
+              <Td colSpan={2} className="hidden desk:table-cell" />
             </tr>
           </tfoot>
         </Table>
@@ -338,7 +351,7 @@ export function OrcamentoPage() {
         <Carregando />
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard titulo="Receitas fixas" valor={formatBRL(r.totalReceitasFixas)} />
             <StatCard titulo="Contas fixas" valor={formatBRL(r.totalContasFixas)} />
             <StatCard titulo="Economias por mês" valor={formatBRL(r.totalAportes)} />

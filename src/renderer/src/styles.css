@@ -4,6 +4,8 @@
 
 /* Tema claro (único tema do app). */
 @theme {
+  /* Abaixo disto o app usa o layout de celular. A janela do desktop nunca fica tão estreita (mínimo de 960px, com a moldura). */
+  --breakpoint-desk: 56rem;
   --color-background: #f8fafc;
   --color-surface: #ffffff;
   --color-border: #e2e8f0;

@@ -66,3 +66,21 @@ export function assumirAba(): void {
   sessionStorage.setItem(ASSUMIR, '1')
   location.reload()
 }
+
+/**
+ * Publica a área que sobra com o teclado aberto. O iPhone não encolhe a página: sem isto, o rodapé
+ * dos formulários ficaria atrás do teclado.
+ */
+export function acompanharTeclado(): void {
+  const area = window.visualViewport
+  if (!area) return
+  const publicar = (): void => {
+    if (area.scale > 1.01) return // zoom da pessoa, não o teclado
+    const raiz = document.documentElement.style
+    raiz.setProperty('--altura-visivel', `${area.height}px`)
+    raiz.setProperty('--topo-visivel', `${area.offsetTop}px`)
+  }
+  area.addEventListener('resize', publicar)
+  area.addEventListener('scroll', publicar)
+  publicar()
+}

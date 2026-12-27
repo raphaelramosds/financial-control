@@ -39,7 +39,7 @@ export function ConfiguracoesPage() {
         <Card>
           <CardHeader title="Cálculos" />
           <form
-            className="space-y-4 p-5"
+            className="space-y-4 p-4 sm:p-5"
             onSubmit={(e) => {
               e.preventDefault()
               salvar.mutate([form])
@@ -67,11 +67,11 @@ export function ConfiguracoesPage() {
         <Card>
           <CardHeader title="Backup" description={web ? 'Cópias dos dados num arquivo' : 'Cópias dos dados num arquivo deste computador'} />
           {web && (
-            <p className="px-5 pt-5 text-sm text-muted">
+            <p className="px-4 pt-4 text-sm text-muted sm:px-5 sm:pt-5">
               Os dados ficam só neste navegador, e limpar os dados do site apaga tudo. Faça um backup de vez em quando.
             </p>
           )}
-          <div className="flex gap-3 p-5">
+          <div className="flex flex-wrap gap-3 p-4 sm:p-5">
             <Button variant="outline" onClick={() => backup.mutate([])} disabled={backup.isPending}>
               <DatabaseBackup className="h-4 w-4" /> Fazer backup agora
             </Button>
@@ -96,7 +96,7 @@ function CopiasSeguranca({ copias }: { copias: RecursosWeb['copias'] }) {
   const baixar = useAcao((id: number) => copias.baixar(id))
   if (lista.length === 0) return null
   return (
-    <div className="border-t border-border px-5 py-4 text-sm">
+    <div className="border-t border-border px-4 py-4 text-sm sm:px-5">
       <p className="font-medium">Cópias de segurança automáticas</p>
       <p className="text-xs text-muted">Feitas antes de restaurar ou apagar os dados. Para usar uma, baixe-a e escolha "Restaurar backup…".</p>
       <ul className="mt-2 divide-y divide-border">
@@ -132,7 +132,7 @@ function ApagarDadosCard() {
   return (
     <Card className="border-red-200">
       <CardHeader title="Apagar dados" description="Remove todos os dados do aplicativo" />
-      <div className="flex items-center justify-between gap-4 p-5">
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="text-sm text-muted">Apaga bancos, saldos, contas, receitas, economias, transporte e configurações, deixando o app como recém-instalado.</p>
         <Button
           variant="danger"

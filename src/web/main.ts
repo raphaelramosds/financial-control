@@ -4,7 +4,7 @@ import { mensagemDeErro } from '../core/api'
 import { nomeBackup } from '../core/backup'
 import { criarApiWeb } from './api'
 import { abrirArmazenamento, type Armazenamento } from './armazenamento'
-import { assumirAba, navegador, ocuparAba } from './navegador'
+import { acompanharTeclado, assumirAba, navegador, ocuparAba } from './navegador'
 import { iniciarSqlite } from './sqlite'
 
 /** Banco de quem usa o app sem login. */
@@ -60,6 +60,7 @@ async function iniciar(): Promise<void> {
       dados && { rotulo: 'Baixar meus dados', acao: () => navegador.baixar(nomeBackup(), dados, 'application/vnd.sqlite3') }
     )
   }
+  acompanharTeclado()
   // pede para o navegador não descartar os dados quando faltar espaço
   void navigator.storage?.persist?.().catch(() => false)
   await import('@renderer/main') // só agora: as telas leem window.api ao carregar
