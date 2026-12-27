@@ -179,6 +179,24 @@ export interface DadosNoDrive {
   tamanho: number
 }
 
+/** Cópia feita automaticamente antes de restaurar ou apagar os dados. */
+export interface CopiaSeguranca {
+  id: number
+  /** Nome do arquivo ao baixar. */
+  nome: string
+  /** ISO 8601. */
+  criadaEm: string
+}
+
+/** O que só a versão web oferece (window.web). No desktop não existe. */
+export interface RecursosWeb {
+  copias: {
+    /** Da mais recente para a mais antiga. */
+    listar(): Promise<CopiaSeguranca[]>
+    baixar(id: number): Promise<void>
+  }
+}
+
 /** Resultado padronizado de uma chamada IPC. */
 export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: string }
 

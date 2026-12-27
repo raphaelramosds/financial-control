@@ -26,7 +26,7 @@ Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em rel
 |---|---|
 | `pnpm install` | Instala dependências e baixa o binário do Electron |
 | `pnpm dev` | Abre o app em modo desenvolvimento (HMR) |
-| `pnpm dev:web` | Abre a versão web (protótipo) em `http://localhost:5173` |
+| `pnpm dev:web` | Abre a versão web em `http://localhost:5173` |
 | `pnpm test` | Testes das regras de cálculo e dos repositórios, com o SQLite do desktop e o da web |
 | `pnpm typecheck` | Checagem de tipos (main/preload, renderer e web) |
 | `pnpm build` | Build de produção em `out/` |
@@ -35,29 +35,24 @@ Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em rel
 | `pnpm db:generate --name <nome>` | Gera uma nova migração a partir de `src/core/db/schema.ts` |
 | `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
 
-## Versão web (protótipo)
-A versão web está em construção. Por enquanto há só uma página de teste, que verifica o banco no navegador e o acesso ao Google Drive; as telas do app ainda não estão nela.
+## Versão web
+As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o dashboard, o backup, a restauração e a planilha; faltam o layout para celular e o login com o Google.
 
 1. Instale as dependências: `pnpm install`.
 2. Inicie o servidor: `pnpm dev:web`.
-3. Abra [http://localhost:5173](http://localhost:5173). O teste do banco roda sozinho; recarregue a página para confirmar que os dados persistem.
+3. Abra [http://localhost:5173](http://localhost:5173).
 
-A porta 5173 é fixa, porque faz parte do endereço autorizado no Google. Se ela estiver ocupada, o comando falha: feche o outro programa e tente de novo.
+Para usar os dados do desktop, faça um backup nele e abra o arquivo na web em **Configurações → Restaurar backup…**. O caminho inverso também funciona.
 
-### Testar o Google Drive (opcional)
-1. No mesmo projeto do Google Cloud usado pelo desktop (veja [Login e Google Drive](#login-e-google-drive)), crie um cliente OAuth do tipo **Aplicativo da Web**.
-2. Em **Origens JavaScript autorizadas**, adicione `http://localhost:5173`.
-3. No `.env`, preencha `VITE_GOOGLE_CLIENT_ID` com o ID do cliente. **Não coloque o segredo**: tudo que começa com `VITE_` pode ir para o navegador.
-4. Reinicie o `pnpm dev:web` e clique em **Entrar com o Google e testar**.
+- **Os dados ficam só naquele navegador.** Limpar os dados do site apaga tudo, então faça backups.
+- **Uma aba por vez.** Abrir o app em outra aba mostra um aviso, com a opção de passar a usá-lo nela.
+- **A porta 5173 é fixa,** porque os dados e o login do Google ficam ligados ao endereço. Se ela estiver ocupada, o comando falha.
 
-O teste só lê os dados enviados pelo desktop. O envio usa um arquivo separado, apagado no fim.
-
-### Conferir o build de produção
+Para conferir o build de produção, pare o `pnpm dev:web` e rode:
 ```
 pnpm build:web
 pnpm exec vite preview --config vite.web.config.ts
 ```
-A página abre no mesmo endereço; pare o `pnpm dev:web` antes.
 
 ## Login e Google Drive
 O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Sincronizar dados** (barra lateral) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).

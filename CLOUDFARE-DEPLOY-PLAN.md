@@ -2,7 +2,7 @@
 
 **Resultado:** PWA em `https://financeiro.raphaelr.dev`, sem servidor. O app Electron continua funcionando, com a mesma interface e o mesmo formato `.db`.
 
-**Situação em 27/12/2026:** etapas 1 e 2 prontas na branch `web-prototipo`, ainda sem commit. Próxima: etapa 3.
+**Situação em 27/12/2026:** etapas 1 e 2 com commit na branch `web-prototipo`; etapa 3 pronta, ainda sem commit. Próxima: etapa 4.
 
 ## 1. Protótipo — concluído
 - O banco roda no navegador com `sql.js`, passa nos mesmos testes do desktop e persiste no IndexedDB. O `.db` vai e volta entre os dois.
@@ -14,14 +14,12 @@
 - `pnpm dev:web` e `pnpm build:web` já existem; `pnpm dev` e `pnpm dist` não mudaram.
 - Conferido no desktop em 27/12/2026: sincronização com o Drive real e planilha exportada aberta no Excel.
 
-## 3. Telas no navegador, como visitante — próxima
-- Implementar em `src/web/` a mesma `Api` de `window.api` e carregar as telas atuais, no lugar da página de teste.
-- Salvar o banco no IndexedDB após cada alteração; a tela só confirma depois de gravar.
-- Travar o uso a uma aba (Web Locks) e pedir armazenamento persistente.
-- Backup e Excel por download; restauração por upload, com a mesma validação do desktop.
-- Guardar as últimas 5 cópias de segurança, feitas antes de restaurar, recuperar ou apagar, com uma opção para baixá-las.
-- Adaptar "Sair da aplicação" e os textos "neste computador" e "pasta de dados do app".
-- **Pronto quando:** cadastrar, recarregar, fazer backup, restaurar um `.db` do desktop e exportar o Excel funcionarem no navegador.
+## 3. Telas no navegador, como visitante — concluído
+- As telas do desktop rodam na web com a mesma `Api`; a parte que só lida com dados é compartilhada em `src/core/api.ts`.
+- Cada alteração só é confirmada depois de gravada no IndexedDB. Se a gravação falhar, a alteração é desfeita e a pessoa é avisada.
+- O app funciona em uma aba por vez, com a opção "Usar nesta aba"; a aba antiga não consegue mais gravar.
+- Backup e Excel por download, e restauração por upload. As últimas 5 cópias automáticas ficam em Configurações → Backup.
+- Conferido no Edge: cadastro, recarga, backup, restauração de um `.db` do desktop, Excel e duas abas. Faltam Firefox, Chrome e Safari (etapa 7).
 
 ## 4. Uso no celular (360–430 px de largura)
 **Hoje não é utilizável:** a barra lateral fixa e as margens deixam cerca de 71 px de conteúdo numa tela de 375 px.
@@ -56,9 +54,9 @@
 - Desktop: testes, typecheck, instalador, dados existentes, backup, Excel e Drive.
 - Web: Chrome, Edge, Firefox e Safari/iPhone; offline, duas abas e sincronização nos dois sentidos com o desktop.
 - Celular: todas as telas e diálogos em 360, 390, 768 e 1280 px, sem rolagem horizontal, e em um iPhone e um Android reais.
-- Atualizar o README (hoje descreve só o protótipo) e o BACKUP.md; remover a página de teste.
+- Atualizar o README e o BACKUP.md com a versão publicada.
 - Entregar em PRs separados: protótipo e núcleo, telas no navegador, celular, Google e publicação. Voltar uma versão = reverter o deploy no Pages.
 
 ## Preciso de você
-- **Agora:** autorizar os commits das etapas 1 e 2 e o início da etapa 3.
+- **Agora:** testar as telas em `pnpm dev:web` e autorizar o commit da etapa 3 e o início da etapa 4.
 - **Na publicação:** ligar o Cloudflare ao GitHub, criar o CNAME na Netlify e autorizar a origem de produção no Google.

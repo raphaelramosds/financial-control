@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SincronizarDados } from './components/google-drive'
 import { Carregando } from './components/page'
-import { api } from './lib/api'
+import { api, web } from './lib/api'
 import { useSessaoGoogle } from './lib/google'
 import { cn } from './lib/utils'
 import { ConfiguracoesPage } from './pages/configuracoes'
@@ -73,12 +73,14 @@ function Shell() {
         </nav>
         <div className="mt-auto" />
         <SincronizarDados />
-        <div className="border-t border-border px-3 py-3">
-          <button type="button" onClick={() => void api.app.sair()} className={cn(classeItem, 'w-full text-left text-slate-500 hover:text-slate-700')}>
-            <LogOut className="h-4 w-4" />
-            Sair da aplicação
-          </button>
-        </div>
+        {!web && (
+          <div className="border-t border-border px-3 py-3">
+            <button type="button" onClick={() => void api.app.sair()} className={cn(classeItem, 'w-full text-left text-slate-500 hover:text-slate-700')}>
+              <LogOut className="h-4 w-4" />
+              Sair da aplicação
+            </button>
+          </div>
+        )}
       </aside>
       <main className="min-w-0 flex-1 overflow-y-auto">
         <Routes>

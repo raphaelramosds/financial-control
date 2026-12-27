@@ -1,13 +1,17 @@
 import { resolve } from 'node:path'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-/** Versão web. Por enquanto só a página do protótipo (src/web/prototipo). */
+/** Versão web: as telas do desktop (src/renderer) com o banco no navegador (src/web). */
 export default defineConfig({
-  root: resolve(__dirname, 'src/web/prototipo'),
+  root: resolve(__dirname, 'src/web'),
   envDir: __dirname,
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@shared': resolve(__dirname, 'src/shared'),
+      '@renderer': resolve(__dirname, 'src/renderer/src'),
       'better-sqlite3': resolve(__dirname, 'src/web/sqlite.ts')
     }
   },

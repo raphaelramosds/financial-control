@@ -144,3 +144,5 @@ export default class Database {
     return this
   }
 }
+
+export type SqliteWeb = Database

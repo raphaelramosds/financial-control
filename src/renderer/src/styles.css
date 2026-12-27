@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* A versão web tem outra raiz (src/web), então a busca de classes aqui precisa ser explícita. */
+@source '.';
 
 /* Tema claro (único tema do app). */
 @theme {
