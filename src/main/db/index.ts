@@ -19,6 +19,9 @@ const journal = import.meta.glob('./migrations/meta/_journal.json', { import: 'd
   { entries: { idx: number; tag: string }[] }
 >
 
+/** Migrações que esta versão do app conhece. */
+export const migracoesConhecidas = (): string[] => (Object.values(journal)[0]?.entries ?? []).map((e) => e.tag)
+
 export function aplicarMigracoes(sqlite: Database.Database): string[] {
   sqlite.exec(`CREATE TABLE IF NOT EXISTS _migracoes (
     tag TEXT PRIMARY KEY,
@@ -77,10 +80,15 @@ export function apagarTodosOsDados({ sqlite, db }: Conexao): void {
 /** Abre (ou cria) o banco, aplica migrações pendentes e dados iniciais. Use ':memory:' em testes. */
 export function abrirBanco(caminho: string): Conexao {
   const sqlite = new Database(caminho)
-  if (caminho !== ':memory:') sqlite.pragma('journal_mode = WAL')
-  sqlite.pragma('foreign_keys = ON')
-  aplicarMigracoes(sqlite)
-  const db = drizzle(sqlite, { schema })
-  seed(db)
-  return { sqlite, db }
+  try {
+    if (caminho !== ':memory:') sqlite.pragma('journal_mode = WAL')
+    sqlite.pragma('foreign_keys = ON')
+    aplicarMigracoes(sqlite)
+    const db = drizzle(sqlite, { schema })
+    seed(db)
+    return { sqlite, db }
+  } catch (e) {
+    sqlite.close() // senão o arquivo fica preso e não pode ser substituído
+    throw e
+  }
 }

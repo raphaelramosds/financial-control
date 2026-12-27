@@ -72,7 +72,6 @@ function implementacao(ctx: Contexto): Implementacao {
 function mensagemDeErro(e: unknown): string {
   if (e instanceof ZodError) return e.issues[0]?.message ?? 'Dados inválidos.'
   if (e instanceof ErroNegocio) return e.message
-  if (e instanceof Error && e.message.startsWith('O arquivo escolhido')) return e.message
   console.error(e)
   return 'Ocorreu um erro inesperado. Tente novamente.'
 }

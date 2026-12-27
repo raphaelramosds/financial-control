@@ -1,20 +1,18 @@
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import Database from 'better-sqlite3'
 import { app, dialog, type BrowserWindow } from 'electron'
-import { reabrir, type Contexto } from './contexto'
+import type { Contexto } from './contexto'
 import { apagarTodosOsDados } from './db'
 import { ErroNegocio } from './repositories'
+import { PREFIXO_COPIA as PREFIXO, substituirBanco } from './restauracao'
 
 /** Texto que o usuário precisa digitar para confirmar "Apagar dados". */
 export const CONFIRMACAO_APAGAR = 'APAGAR'
 
-const PREFIXO = 'financeiro-'
-
 const hoje = (): string => new Date().toISOString().slice(0, 10)
 
-/** Pasta onde fica a cópia de segurança feita automaticamente antes de uma restauração. */
-function pastaSeguranca(): string {
+/** Pasta onde fica a cópia de segurança feita automaticamente antes de restaurar, recuperar do Drive ou apagar. */
+export function pastaSeguranca(): string {
   return join(app.getPath('userData'), 'backups')
 }
 
@@ -30,26 +28,6 @@ export async function criarBackupManual(ctx: Contexto, janela: BrowserWindow | n
   return r.filePath
 }
 
-/** Confere se o arquivo é um banco deste app antes de substituir o atual. */
-function validarArquivo(caminho: string): void {
-  let db: Database.Database | null = null
-  try {
-    db = new Database(caminho, { readonly: true, fileMustExist: true })
-    const tabelas = new Set(
-      (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
-    )
-    for (const t of ['_migracoes', 'banco', 'conta_fixa', 'receita_fixa', 'saldo_bancario']) {
-      if (!tabelas.has(t)) throw new Error()
-    }
-    // backups anteriores à migração 0002 têm a tabela 'caixinha' (renomeada ao abrir)
-    if (!tabelas.has('economia') && !tabelas.has('caixinha')) throw new Error()
-  } catch {
-    throw new Error('O arquivo escolhido não é um backup válido do Controle Financeiro.')
-  } finally {
-    db?.close()
-  }
-}
-
 export async function restaurarBackup(ctx: Contexto, janela: BrowserWindow | null): Promise<boolean> {
   const opcoes = {
     title: 'Restaurar backup',
@@ -60,17 +38,7 @@ export async function restaurarBackup(ctx: Contexto, janela: BrowserWindow | nul
   const r = janela ? await dialog.showOpenDialog(janela, opcoes) : await dialog.showOpenDialog(opcoes)
   const origem = r.filePaths[0]
   if (r.canceled || !origem) return false
-  validarArquivo(origem)
-
-  // Guarda uma cópia do banco atual antes de substituir.
-  const pasta = pastaSeguranca()
-  mkdirSync(pasta, { recursive: true })
-  await ctx.conexao.sqlite.backup(join(pasta, `${PREFIXO}antes-restauracao-${Date.now()}.db`))
-
-  ctx.conexao.sqlite.close()
-  for (const sufixo of ['-wal', '-shm']) rmSync(ctx.caminho + sufixo, { force: true })
-  copyFileSync(origem, ctx.caminho)
-  reabrir(ctx)
+  await substituirBanco(ctx, origem, pastaSeguranca())
   return true
 }
 
