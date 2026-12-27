@@ -4,6 +4,17 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-27
+
+### Adicionado
+- Categoria **A prazo** nas contas fixas, com o valor total da compra, o **número de parcelas** e o **mês em que começou**. Nos totais do mês (contas fixas, salário líquido, economias e "Quanto sobra?") entra só a parcela do mês, e nada antes de começar ou depois de quitada. A meta da reserva de emergência não considera as contas a prazo.
+- "Quanto sobra?" desconta também as parcelas que nenhuma economia paga. As que estão numa economia já fazem parte do valor dela.
+- Gráfico **Contas a prazo** no Dashboard, com o valor das parcelas em cada mês, do mês atual em diante e um tom de vermelho para cada conta (quanto maior a parcela, mais escuro). A planilha exportada traz a mesma tabela e o gráfico.
+
+### Alterado
+- No Dashboard, o cartão "Salário líquido" deu lugar a **"Quanto sobra?"**.
+- No Dashboard, os gastos com transporte ficam por último, e "Contas e receitas fixas" aparece ao lado de "Contas a prazo".
+
 ## [0.5.0] - 2026-12-05
 
 ### Alterado
@@ -70,6 +81,7 @@ Primeira versão do app desktop (Electron + SQLite).
 - Ícone do app, tela de abertura (splash) e instalador para Windows.
 - Gerador de banco de demonstração (`pnpm demo`).
 
+[0.6.0]: https://github.com/raphaelramosds/financial-control/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/raphaelramosds/financial-control/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/raphaelramosds/financial-control/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/raphaelramosds/financial-control/compare/v0.3.1...v0.4.0
