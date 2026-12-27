@@ -3,17 +3,23 @@
 App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
 ### Início
-O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte, evolução do saldo bancário e gastos por categoria.
+O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte, evolução do saldo bancário e gastos por categoria. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
 
 ![Início](docs/screenshots/inicio.png)
 
 ### Contas
-O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. Marque as que já foram pagas e **clique numa conta** para editar ou excluir.
+O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
+- **visto verde:** paga;
+- **relógio cinza:** ainda não venceu;
+- **calendário vermelho:** venceu e não foi paga.
 
 ![Contas](docs/screenshots/contas.png)
 
+### Receitas
+O que entra todo mês, como salário e renda extra.
+
 ### Economias
-Quanto guardar por mês em cada banco e quais contas cada economia paga.
+Quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista para ver só as economias e o saldo dele.
 
 ![Economias](docs/screenshots/economias.png)
 
@@ -37,7 +43,7 @@ Quanto guardar por mês em cada banco e quais contas cada economia paga.
 | `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
 
 ## Versão web
-As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o resumo do mês, o backup, a restauração, a planilha, o layout para celular, o login e a sincronização com o Google Drive; falta a publicação.
+As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o resumo do mês, o backup, a restauração, o layout para celular, o login e a sincronização com o Google Drive, com a planilha de resumo; falta a publicação.
 
 1. Instale as dependências: `pnpm install`.
 2. Inicie o servidor: `pnpm dev:web`.
@@ -78,3 +84,8 @@ Sem o `.env`, o app é gerado sem login e sem sincronização.
 
 ## Backup e Recuperação
 Os dados ficam em `%APPDATA%\Controle Financeiro\financeiro.db` (app instalado). O backup em arquivo é manual, em **Configurações → Backup**. Detalhes de backup, restauração e migração para outro computador em [BACKUP.md](BACKUP.md).
+
+Backups e dados do Drive gravados pela versão 2.0.0 não abrem nas anteriores. Atualize o app em todos os computadores antes de sincronizar.
+
+## Versões
+O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
