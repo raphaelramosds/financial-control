@@ -19,7 +19,7 @@ export function criarContexto(caminho: string): Contexto {
   return { caminho, conexao, repos, resumo: criarResumo(repos) }
 }
 
-export function reabrir(ctx: Contexto): void {
-  const novo = criarContexto(ctx.caminho)
-  Object.assign(ctx, novo)
+/** Passa a usar o banco em `caminho` (o mesmo, depois de substituído, ou o de outra conta). Não fecha o anterior. */
+export function abrirCaminho(ctx: Contexto, caminho: string): void {
+  Object.assign(ctx, criarContexto(caminho))
 }

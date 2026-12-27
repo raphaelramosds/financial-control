@@ -153,6 +153,31 @@ export interface Crud<T, I> {
   remove(id: number): Promise<void>
 }
 
+export interface SessaoGoogle {
+  /** O build tem as credenciais do Google. Sem elas, o app funciona sem login. */
+  configurado: boolean
+  /** Conta conectada; null = ninguém entrou. */
+  email: string | null
+  /** A pessoa escolheu usar o app sem login. */
+  visitante: boolean
+  /** A conta continua usando o app, mas o acesso ao Drive foi perdido. */
+  precisaEntrarDeNovo: boolean
+  /** Último envio ou recuperação neste computador (ISO 8601). */
+  ultimaSincronizacao: string | null
+}
+
+export type ResultadoSincronizacao =
+  | { status: 'ok' }
+  /** O arquivo do Drive mudou por fora: só é substituído se `revisao` for confirmada. */
+  | { status: 'conflito'; revisao: string; modificadoEm: string }
+
+export interface DadosNoDrive {
+  revisao: string
+  modificadoEm: string
+  /** Em bytes. */
+  tamanho: number
+}
+
 /** Resultado padronizado de uma chamada IPC. */
 export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: string }
 
@@ -184,6 +209,20 @@ export interface Api {
   backup: {
     criar(): Promise<string | null>
     restaurar(): Promise<boolean>
+  }
+  google: {
+    sessao(): Promise<SessaoGoogle>
+    /** Abre o login no navegador e espera a conclusão. */
+    entrar(): Promise<SessaoGoogle>
+    /** Usa o app sem login, com um banco só deste computador. */
+    entrarComoVisitante(): Promise<SessaoGoogle>
+    cancelarLogin(): Promise<void>
+    /** Sai da conta; os dados locais ficam. */
+    sair(): Promise<void>
+    sincronizar(revisaoConfirmada?: string): Promise<ResultadoSincronizacao>
+    /** O que há no Drive para recuperar; null se nada foi enviado. */
+    consultar(): Promise<DadosNoDrive | null>
+    recuperar(revisao: string): Promise<void>
   }
   dados: {
     /** Apaga todos os dados (exige o texto "APAGAR"); retorna o caminho da cópia de segurança. */

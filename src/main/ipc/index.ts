@@ -3,6 +3,7 @@ import { ZodError } from 'zod'
 import { CANAIS } from '@shared/canais'
 import type { Api, IpcResult } from '@shared/types'
 import type { Contexto } from '../contexto'
+import type { Integracao } from '../google/integracao'
 import { ErroNegocio } from '../repositories'
 import { apagarDados, criarBackupManual, restaurarBackup } from '../backup'
 import { exportarXlsx } from '../relatorio'
@@ -16,7 +17,7 @@ type Implementacao = {
   }
 }
 
-function implementacao(ctx: Contexto): Implementacao {
+function implementacao(ctx: Contexto, google: Integracao): Implementacao {
   // Sempre lê ctx.repos/ctx.resumo na hora da chamada (o banco pode ter sido reaberto).
   const crud = <K extends 'bancos' | 'categorias' | 'contasFixas' | 'receitasFixas' | 'economias'>(k: K): Implementacao[K] =>
     ({
@@ -54,6 +55,24 @@ function implementacao(ctx: Contexto): Implementacao {
       criar: (janela) => criarBackupManual(ctx, janela),
       restaurar: (janela) => restaurarBackup(ctx, janela)
     },
+    google: {
+      sessao: () => google.sessao(),
+      entrar: async (janela) => {
+        try {
+          return await google.entrar()
+        } finally {
+          // o login termina no navegador: traz o app de volta para a frente
+          if (janela?.isMinimized()) janela.restore()
+          janela?.focus()
+        }
+      },
+      entrarComoVisitante: () => google.entrarComoVisitante(),
+      cancelarLogin: () => google.cancelarLogin(),
+      sair: () => google.sair(),
+      sincronizar: (_, revisaoConfirmada) => google.sincronizar(revisaoConfirmada),
+      consultar: () => google.consultar(),
+      recuperar: (_, revisao) => google.recuperar(revisao)
+    },
     dados: {
       apagarTudo: (_, confirmacao) => apagarDados(ctx, confirmacao)
     },
@@ -72,13 +91,12 @@ function implementacao(ctx: Contexto): Implementacao {
 function mensagemDeErro(e: unknown): string {
   if (e instanceof ZodError) return e.issues[0]?.message ?? 'Dados inválidos.'
   if (e instanceof ErroNegocio) return e.message
-  if (e instanceof Error && e.message.startsWith('O arquivo escolhido')) return e.message
   console.error(e)
   return 'Ocorreu um erro inesperado. Tente novamente.'
 }
 
-export function registrarIpc(ctx: Contexto): void {
-  const impl = implementacao(ctx) as unknown as Record<string, Record<string, (...a: unknown[]) => unknown>>
+export function registrarIpc(ctx: Contexto, google: Integracao): void {
+  const impl = implementacao(ctx, google) as unknown as Record<string, Record<string, (...a: unknown[]) => unknown>>
   for (const canal of CANAIS) {
     const [grupo, metodo] = canal.split('.')
     const fn = impl[grupo][metodo]

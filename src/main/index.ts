@@ -1,6 +1,10 @@
 import { join } from 'node:path'
+import { pastaSeguranca } from './backup'
 import { app, BrowserWindow } from 'electron'
 import { criarContexto, type Contexto } from './contexto'
+import { criarGoogle } from './google'
+import { BANCO_PADRAO } from './google/estado'
+import { criarIntegracao } from './google/integracao'
 import { registrarIpc } from './ipc'
 import { criarJanela } from './janela'
 import { criarSplash, trocarSplashPelaJanela } from './splash'
@@ -26,8 +30,10 @@ if (!app.requestSingleInstanceLock()) {
     // A splash aparece primeiro; a janela principal carrega escondida e a substitui quando fica pronta.
     const inicio = Date.now()
     const splash = criarSplash()
-    ctx = criarContexto(join(app.getPath('userData'), 'financeiro.db'))
-    registrarIpc(ctx)
+    // cada conta Google tem o seu banco; sem conta, vale o do visitante
+    const google = criarGoogle()
+    ctx = criarContexto(join(app.getPath('userData'), google?.estado.ativa()?.banco ?? google?.estado.bancoVisitante() ?? BANCO_PADRAO))
+    registrarIpc(ctx, criarIntegracao(ctx, google, pastaSeguranca))
     trocarSplashPelaJanela(splash, criarJanela({ show: false }), inicio)
 
     app.on('activate', () => {
