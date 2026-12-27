@@ -13,8 +13,8 @@ export function criarGoogle(): Google | null {
   if (!clientId || !clientSecret) return null
   const buscar: Buscar = (url, init) => net.fetch(url, init) // usa o proxy do sistema
   const estado = criarEstado(join(app.getPath('userData'), 'google.json'), {
-    cifrar: (texto) => safeStorage.encryptString(texto).toString('base64'),
-    decifrar: (cifrado) => safeStorage.decryptString(Buffer.from(cifrado, 'base64'))
+    cifrar: async (texto) => (await safeStorage.encryptStringAsync(texto)).toString('base64'),
+    decifrar: async (cifrado) => (await safeStorage.decryptStringAsync(Buffer.from(cifrado, 'base64'))).result
   })
   const auth = criarAuth({ credenciais: { clientId, clientSecret }, estado, buscar, abrirNavegador: (url) => shell.openExternal(url) })
   return { estado, auth, drive: criarDrive({ auth, buscar }) }

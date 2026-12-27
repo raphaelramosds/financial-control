@@ -93,7 +93,7 @@ const abertos: Contexto[] = []
 /** Um computador com o app instalado (pasta de dados própria), usando o mesmo Google. */
 function computador(nome: string) {
   const pasta = mkdtempSync(join(raiz, nome))
-  const estado = criarEstado(join(pasta, 'google.json'), { cifrar: (t) => Buffer.from(t).toString('base64'), decifrar: (t) => Buffer.from(t, 'base64').toString() })
+  const estado = criarEstado(join(pasta, 'google.json'), { cifrar: async (t) => Buffer.from(t).toString('base64'), decifrar: async (t) => Buffer.from(t, 'base64').toString() })
   const auth = criarAuth({ credenciais: { clientId: 'id', clientSecret: 's' }, estado, buscar: google.buscar, abrirNavegador: (u) => google.navegador(u) })
   const ctx = criarContexto(join(pasta, estado.ativa()?.banco ?? 'financeiro.db'))
   abertos.push(ctx)
@@ -116,14 +116,14 @@ afterEach(() => {
 describe('login com o Google', () => {
   it('entra, guarda a sessão cifrada e a mantém ao reabrir sem internet', async () => {
     const pc = computador('a')
-    expect(pc.app.sessao()).toEqual({ configurado: true, email: null, visitante: false, precisaEntrarDeNovo: false, ultimaSincronizacao: null })
+    expect(await pc.app.sessao()).toEqual({ configurado: true, email: null, visitante: false, precisaEntrarDeNovo: false, ultimaSincronizacao: null })
     expect(await pc.app.entrar()).toMatchObject({ email: 'ana@exemplo.com', precisaEntrarDeNovo: false })
     const salvo = readFileSync(join(pc.pasta, 'google.json'), 'utf8')
     expect(salvo).not.toContain('refresh-111')
     google.semInternet = true
-    const relido = criarEstado(join(pc.pasta, 'google.json'), { cifrar: String, decifrar: (t) => Buffer.from(t, 'base64').toString() })
+    const relido = criarEstado(join(pc.pasta, 'google.json'), { cifrar: async (t) => t, decifrar: async (t) => Buffer.from(t, 'base64').toString() })
     expect(relido.ativa()?.email).toBe('ana@exemplo.com')
-    expect(relido.token()).toBe('refresh-111')
+    expect(await relido.token()).toBe('refresh-111')
   })
 
   it('recusa, falta de permissão e cancelamento não deixam sessão', async () => {
@@ -136,7 +136,7 @@ describe('login com o Google', () => {
     await expect(pc.app.entrar()).rejects.toThrow('marque a permissão')
     google.navegador = async () => void setTimeout(() => pc.app.cancelarLogin(), 5)
     await expect(pc.app.entrar()).rejects.toThrow('cancelado')
-    expect(pc.app.sessao().email).toBeNull()
+    expect((await pc.app.sessao()).email).toBeNull()
   })
 
   it('cada conta tem o seu banco; a primeira fica com os dados que já existiam', async () => {
@@ -145,7 +145,7 @@ describe('login com o Google', () => {
     await pc.app.entrar()
     expect(pc.bancos()).toEqual(['Da Ana'])
     await pc.app.sair()
-    expect(pc.app.sessao().email).toBeNull()
+    expect((await pc.app.sessao()).email).toBeNull()
 
     google.conta = { sub: '222', email: 'bia@exemplo.com' }
     await pc.app.entrar()
@@ -169,7 +169,7 @@ describe('login com o Google', () => {
 
     // depois disso, um visitante não vê os dados da conta (nem o contrário)
     await pc.app.sair()
-    expect(pc.app.sessao()).toMatchObject({ visitante: false, email: null })
+    expect(await pc.app.sessao()).toMatchObject({ visitante: false, email: null })
     await pc.app.entrarComoVisitante()
     expect(pc.bancos()).toEqual([])
     pc.ctx.repos.bancos.create({ nome: 'Outro visitante' })
@@ -180,14 +180,14 @@ describe('login com o Google', () => {
   it('sem credenciais no build, informa que não está configurado', async () => {
     const { ctx } = computador('a')
     const app = criarIntegracao(ctx, null, () => raiz)
-    expect(app.sessao().configurado).toBe(false)
+    expect((await app.sessao()).configurado).toBe(false)
     await expect(app.sincronizar()).rejects.toThrow('não está configurada')
   })
 
   it('arquivo de contas corrompido é posto de lado', () => {
     const caminho = join(raiz, 'google.json')
     writeFileSync(caminho, '{')
-    expect(criarEstado(caminho, { cifrar: String, decifrar: String }).ativa()).toBeNull()
+    expect(criarEstado(caminho, { cifrar: async (t) => t, decifrar: async (t) => t }).ativa()).toBeNull()
     expect(existsSync(`${caminho}.invalido`)).toBe(true)
   })
 })
@@ -202,7 +202,7 @@ describe('sincronização com o Google Drive', () => {
     expect(await a.app.sincronizar()).toEqual({ status: 'ok' })
     expect(google.pastas).toEqual(['Controle Financeiro'])
     expect([...google.arquivos.values()]).toMatchObject([{ revisao: 2, pasta: 'pasta1' }])
-    expect(a.app.sessao().ultimaSincronizacao).not.toBeNull()
+    expect((await a.app.sessao()).ultimaSincronizacao).not.toBeNull()
 
     const b = computador('b')
     await b.app.entrar()
@@ -267,7 +267,7 @@ describe('sincronização com o Google Drive', () => {
     google.acessos.clear()
     google.revogado = true
     await expect(pc.app.sincronizar()).rejects.toThrow('Entre de novo')
-    expect(pc.app.sessao()).toMatchObject({ email: 'ana@exemplo.com', precisaEntrarDeNovo: true })
+    expect(await pc.app.sessao()).toMatchObject({ email: 'ana@exemplo.com', precisaEntrarDeNovo: true })
     google.revogado = false
     expect(await pc.app.entrar()).toMatchObject({ precisaEntrarDeNovo: false })
     expect(await pc.app.sincronizar()).toEqual({ status: 'ok' })

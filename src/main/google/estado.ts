@@ -30,8 +30,8 @@ interface Estado {
 }
 
 export interface Cifra {
-  cifrar(texto: string): string
-  decifrar(cifrado: string): string
+  cifrar(texto: string): Promise<string>
+  decifrar(cifrado: string): Promise<string>
 }
 
 export interface ContaAtiva {
@@ -75,11 +75,11 @@ export function criarEstado(caminho: string, cifra: Cifra) {
       const conta = estado.ativa ? estado.contas[estado.ativa] : undefined
       return conta ? { id: estado.ativa!, email: conta.email, banco: conta.banco, sync: conta.sync } : null
     },
-    token(): string | null {
+    async token(): Promise<string | null> {
       const token = estado.ativa ? estado.contas[estado.ativa]?.token : undefined
       if (!token) return null
       try {
-        return cifra.decifrar(token)
+        return await cifra.decifrar(token)
       } catch {
         return null // ex.: pasta de dados copiada de outro computador
       }
@@ -94,8 +94,10 @@ export function criarEstado(caminho: string, cifra: Cifra) {
     /** O visitante não vê os dados de quem já entrou: usa o banco padrão só enquanto ele não tem dono. */
     bancoVisitante: (): string => (padraoTemDono() ? BANCO_VISITANTE : BANCO_PADRAO),
     entrarComoVisitante: () => gravar({ ...estado, ativa: null, visitante: true }),
+    cifrar: (token: string): Promise<string> => cifra.cifrar(token),
+    /** `token` já vem cifrado, para a troca de banco e de sessão ser feita de uma vez. */
     entrar(id: string, email: string, token: string): void {
-      const conta: ContaSalva = { ...estado.contas[id], email, banco: this.bancoDe(id), token: cifra.cifrar(token) }
+      const conta: ContaSalva = { ...estado.contas[id], email, banco: this.bancoDe(id), token }
       gravar({ ativa: id, contas: { ...estado.contas, [id]: conta } })
     },
     /** Sai da conta, mantendo qual banco é dela e a última sincronização. */

@@ -39,13 +39,14 @@ export function criarIntegracao(ctx: Contexto, google: Google | null, pastaSegur
       ocupado = false
     }
   }
-  const sessao = (): SessaoGoogle => {
+  const sessao = async (): Promise<SessaoGoogle> => {
+    const semToken = google !== null && (await google.estado.token()) === null
     const conta = google?.estado.ativa() ?? null
     return {
       configurado: google !== null,
       email: conta?.email ?? null,
       visitante: google?.estado.visitante() ?? false,
-      precisaEntrarDeNovo: conta !== null && google!.estado.token() === null,
+      precisaEntrarDeNovo: conta !== null && semToken,
       ultimaSincronizacao: conta?.sync?.em ?? null
     }
   }
@@ -72,7 +73,8 @@ export function criarIntegracao(ctx: Contexto, google: Google | null, pastaSegur
     entrar: () =>
       exclusivo(async (g) => {
         const { id, email, refreshToken } = await g.auth.login()
-        usarBanco(g.estado.bancoDe(id), () => g.estado.entrar(id, email, refreshToken))
+        const token = await g.estado.cifrar(refreshToken)
+        usarBanco(g.estado.bancoDe(id), () => g.estado.entrar(id, email, token))
         return sessao()
       }),
     /** Usa o app sem login (e sem Google Drive). */

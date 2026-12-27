@@ -142,7 +142,7 @@ export function criarAuth(deps: { credenciais: Credenciais; estado: EstadoGoogle
     async tokenDeAcesso(forcar = false): Promise<string> {
       if (acesso && !forcar && Date.now() < acesso.expiraEm) return acesso.token
       acesso = null
-      const refresh = estado.token()
+      const refresh = await estado.token()
       if (!refresh) throw new ErroSessao()
       const { ok, corpo } = await pedirToken({ grant_type: 'refresh_token', refresh_token: refresh })
       if (ok && corpo.access_token) return guardarAcesso(corpo)
