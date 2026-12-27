@@ -22,10 +22,11 @@ class GoogleFalso {
   revogado = false
   semInternet = false
   semEspaco = false
+  recusarPlanilha = false
   cortarDownload = false
   renovacoes = 0
   pastas: string[] = []
-  arquivos = new Map<string, { conteudo: Buffer; revisao: number; pasta: string }>()
+  arquivos = new Map<string, { conteudo: Buffer; revisao: number; pasta: string; qual: string }>()
 
   meta(id: string) {
     const a = this.arquivos.get(id)!
@@ -63,14 +64,16 @@ class GoogleFalso {
     if (u.pathname.startsWith('/upload/')) {
       if (this.semEspaco) return resposta({ error: { errors: [{ reason: 'storageQuotaExceeded' }] } }, 403)
       const id = init.method === 'PATCH' ? u.pathname.split('/').at(-1)! : 'novo'
-      const pasta = init.method === 'POST' ? JSON.parse(String(init.body)).parents[0] : ''
-      return resposta({}, 200, { location: `https://envio.exemplo/${id}?pasta=${pasta}` })
+      const m = JSON.parse(String(init.body))
+      const qual = m.appProperties?.conteudo ?? this.arquivos.get(id)!.qual
+      if (this.recusarPlanilha && qual === 'planilha') return resposta({}, 500)
+      return resposta({}, 200, { location: `https://envio.exemplo/${id}?pasta=${m.parents?.[0] ?? ''}&qual=${qual}` })
     }
     if (u.host === 'envio.exemplo') {
       const novo = u.pathname === '/novo'
       const id = novo ? `arq${this.arquivos.size + 1}` : u.pathname.slice(1)
       const anterior = this.arquivos.get(id)
-      this.arquivos.set(id, { conteudo: Buffer.from(init.body as Uint8Array), revisao: (anterior?.revisao ?? 0) + 1, pasta: anterior?.pasta ?? u.searchParams.get('pasta')! })
+      this.arquivos.set(id, { conteudo: Buffer.from(init.body as Uint8Array), revisao: (anterior?.revisao ?? 0) + 1, pasta: anterior?.pasta ?? u.searchParams.get('pasta')!, qual: u.searchParams.get('qual')! })
       return resposta(this.meta(id))
     }
     if (u.searchParams.get('alt') === 'media') {
@@ -81,7 +84,8 @@ class GoogleFalso {
       this.pastas.push(JSON.parse(String(init.body)).name)
       return resposta({ id: 'pasta1' })
     }
-    if (u.searchParams.get('q')!.includes('appProperties')) return resposta({ files: [...this.arquivos.keys()].map((id) => this.meta(id)) })
+    const qual = u.searchParams.get('q')!.match(/value='(\w+)'/)?.[1]
+    if (qual) return resposta({ files: [...this.arquivos].filter(([, a]) => a.qual === qual).map(([id]) => this.meta(id)) })
     return resposta({ files: this.pastas.map(() => ({ id: 'pasta1' })) })
   }
 }
@@ -201,7 +205,10 @@ describe('sincronização com o Google Drive', () => {
     a.ctx.repos.bancos.create({ nome: 'Inter' })
     expect(await a.app.sincronizar()).toEqual({ status: 'ok' })
     expect(google.pastas).toEqual(['Controle Financeiro'])
-    expect([...google.arquivos.values()]).toMatchObject([{ revisao: 2, pasta: 'pasta1' }])
+    expect([...google.arquivos.values()]).toMatchObject([
+      { qual: 'banco', revisao: 2, pasta: 'pasta1' },
+      { qual: 'planilha', revisao: 2, pasta: 'pasta1' }
+    ])
     expect((await a.app.sessao()).ultimaSincronizacao).not.toBeNull()
 
     const b = computador('b')
@@ -216,6 +223,17 @@ describe('sincronização com o Google Drive', () => {
     expect(db.prepare('SELECT nome FROM banco').all()).toEqual([{ nome: 'Só do B' }])
     db.close()
     expect(await b.app.sincronizar()).toEqual({ status: 'ok' }) // depois de recuperar não há conflito
+  })
+
+  it('falha só na planilha é avisada, sem perder o envio dos dados', async () => {
+    const pc = computador('a')
+    await pc.app.entrar()
+    google.recusarPlanilha = true
+    expect(await pc.app.sincronizar()).toEqual({ status: 'ok', erroPlanilha: expect.stringContaining('não respondeu') })
+    expect((await pc.app.sessao()).ultimaSincronizacao).not.toBeNull()
+    google.recusarPlanilha = false
+    expect(await pc.app.sincronizar()).toEqual({ status: 'ok' }) // sem conflito
+    expect([...google.arquivos.values()].map((a) => a.qual)).toEqual(['banco', 'planilha'])
   })
 
   it('avisa do conflito e só substitui a revisão confirmada', async () => {

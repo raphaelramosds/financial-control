@@ -167,7 +167,8 @@ export interface SessaoGoogle {
 }
 
 export type ResultadoSincronizacao =
-  | { status: 'ok' }
+  /** `erroPlanilha`: os dados foram enviados, mas a planilha de resumo não. */
+  | { status: 'ok'; erroPlanilha?: string }
   /** O arquivo do Drive mudou por fora: só é substituído se `revisao` for confirmada. */
   | { status: 'conflito'; revisao: string; modificadoEm: string }
 

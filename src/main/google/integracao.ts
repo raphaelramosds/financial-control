@@ -5,6 +5,7 @@ import type { DadosNoDrive, ResultadoSincronizacao, SessaoGoogle } from '@shared
 import { criarContexto, type Contexto } from '../contexto'
 import { ErroNegocio } from '../repositories'
 import { substituirBanco } from '../restauracao'
+import { montarResumoDrive } from '../xlsx/abas'
 import type { Auth } from './auth'
 import type { ArquivoDrive, Drive } from './drive'
 import type { EstadoGoogle } from './estado'
@@ -68,6 +69,18 @@ export function criarIntegracao(ctx: Contexto, google: Google | null, pastaSegur
   const registrar = (g: Google, arquivo: ArquivoDrive): void =>
     g.estado.registrarSync({ arquivoId: arquivo.id, revisao: arquivo.headRevisionId, em: new Date().toISOString() })
 
+  /** Envia a planilha de resumo, substituindo a anterior. Devolve a mensagem de erro, se falhar. */
+  const enviarPlanilha = async (g: Google): Promise<string | undefined> => {
+    try {
+      const planilha = montarResumoDrive({ dashboard: ctx.resumo.dashboard(), categorias: ctx.repos.categorias.list() })
+      await g.drive.enviar('planilha', planilha, await g.drive.consultar('planilha'))
+      return undefined
+    } catch (e) {
+      console.error('Falha ao enviar a planilha:', e)
+      return e instanceof ErroNegocio ? e.message : 'Erro inesperado ao gerar a planilha.'
+    }
+  }
+
   return {
     sessao,
     entrar: () =>
@@ -90,12 +103,12 @@ export function criarIntegracao(ctx: Contexto, google: Google | null, pastaSegur
         g.auth.esquecerAcesso()
       }),
     /**
-     * Envia o banco para o Drive. Se o arquivo de lá não é o último que este computador enviou ou
+     * Envia o banco e a planilha de resumo para o Drive. Se o arquivo de lá não é o último que este computador enviou ou
      * recuperou, devolve o conflito em vez de substituir; `revisaoConfirmada` é a que a pessoa aceitou perder.
      */
     sincronizar: (revisaoConfirmada?: string): Promise<ResultadoSincronizacao> =>
       exclusivo(async (g) => {
-        const remoto = await g.drive.consultar()
+        const remoto = await g.drive.consultar('banco')
         const sync = g.estado.ativa()?.sync
         const conhecido = remoto && sync?.arquivoId === remoto.id && sync.revisao === remoto.headRevisionId
         if (remoto && !conhecido && remoto.headRevisionId !== revisaoConfirmada) {
@@ -106,18 +119,20 @@ export function criarIntegracao(ctx: Contexto, google: Google | null, pastaSegur
           await ctx.conexao.sqlite.backup(copia)
           return readFileSync(copia)
         })
-        registrar(g, await g.drive.enviar(conteudo, remoto))
-        return { status: 'ok' }
+        registrar(g, await g.drive.enviar('banco', conteudo, remoto))
+        // os dados já estão salvos: uma falha na planilha é avisada, mas não desfaz a sincronização
+        const erroPlanilha = await enviarPlanilha(g)
+        return erroPlanilha ? { status: 'ok', erroPlanilha } : { status: 'ok' }
       }),
     consultar: (): Promise<DadosNoDrive | null> =>
       exclusivo(async (g) => {
-        const r = await g.drive.consultar()
+        const r = await g.drive.consultar('banco')
         return r && { revisao: r.headRevisionId, modificadoEm: r.modifiedTime, tamanho: Number(r.size ?? 0) }
       }),
     /** Substitui o banco local pelo do Drive (`revisao` é a que a pessoa viu e confirmou). */
     recuperar: (revisao: string): Promise<void> =>
       exclusivo(async (g) => {
-        const remoto = await g.drive.consultar()
+        const remoto = await g.drive.consultar('banco')
         if (!remoto) throw new ErroNegocio('Não há dados salvos no seu Google Drive.')
         if (remoto.headRevisionId !== revisao) throw new ErroNegocio('Os dados no Google Drive mudaram agora há pouco. Tente recuperar de novo.')
         const conteudo = await g.drive.baixar(remoto)

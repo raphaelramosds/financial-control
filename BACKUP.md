@@ -14,6 +14,7 @@ Cada conta Google que entra no app tem o seu banco. A primeira conta fica com o 
 
 ## Google Drive
 - **Sincronizar dados** (barra lateral) envia o banco para `Controle Financeiro/financeiro.db` no seu Drive, substituindo o envio anterior. Se o arquivo do Drive foi alterado por outro computador, o app avisa e pede confirmação antes de substituir.
+- A sincronização também envia `Controle Financeiro/Resumo financeiro.xlsx`, uma planilha só para consulta. Ela é refeita a cada envio: o que for editado nela se perde e não volta para o app.
 - **Configurações → Recuperar dados (Google Drive)** substitui os dados deste computador pelos do Drive. Antes, o app confere o arquivo e salva uma cópia dos dados atuais na pasta `backups`, como na restauração de um backup.
 
 A sincronização é sempre manual e troca o banco inteiro: dados de dois computadores não são combinados. O arquivo no Drive não tem senha própria; quem acessa a sua conta Google consegue abri-lo.

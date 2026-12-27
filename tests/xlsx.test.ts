@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { abrirBanco } from '../src/main/db'
 import { criarRepositorios } from '../src/main/repositories'
 import { criarResumo } from '../src/main/services/resumo'
-import { montarPlanilha } from '../src/main/xlsx/abas'
+import { montarPlanilha, montarResumoDrive } from '../src/main/xlsx/abas'
 import { letraColuna } from '../src/main/xlsx/planilha'
 import { crc32 } from '../src/main/xlsx/zip'
 
@@ -95,5 +95,51 @@ describe('exportação para Excel', () => {
     expect(todos).toContain("'Contas bancárias'!$B$")
     const tipos = arquivos.get('[Content_Types].xml')!
     for (const k of graficos) expect(tipos).toContain(`/${k}"`)
+  })
+})
+
+describe('planilha de resumo do Google Drive', () => {
+  it('traz sobra, receitas, gastos por categoria e contas a prazo, só com valores', () => {
+    const arquivos = lerZip(montarResumoDrive(dadosDeExemplo(), new Date(2026, 9, 1, 10, 30)))
+    expect([...arquivos.keys()].filter((k) => /charts|drawings|sheet2/.test(k))).toEqual([])
+    const xml = arquivos.get('xl/worksheets/sheet1.xml')!
+    expect(xml).not.toContain('<f>')
+    const linhas = [...xml.matchAll(/<row [^>]*>(.*?)<\/row>/g)].map((r) =>
+      [...r[1].matchAll(/<c [^>]*?(?:\/>|>(.*?)<\/c>)/g)].map((c) => (c[1] ?? '').replace(/<[^>]+>/g, '')).join('|')
+    )
+    expect(linhas).toEqual([
+      'Resumo financeiro',
+      'Gerado em 01/10/2026 às 10:30 · Mês de referência: out/2026',
+      'Quanto sobra',
+      'Item|Valor',
+      'Receitas fixas|8000',
+      'Economias por mês|-705.9',
+      'Parcelas a prazo fora das economias|-123.4',
+      'Quanto sobra|7170.7',
+      'Receitas',
+      'Descrição|Valor',
+      'Salário|8000',
+      'Total|8000',
+      'Gastos por categoria',
+      'Categoria|Valor',
+      'A prazo|123.4',
+      'Assinatura|55.9',
+      'À vista|2000',
+      'Transporte por aplicativo (maior mês: set/2026)|150',
+      'Total|2329.3',
+      'Gastos detalhados',
+      'Categoria|Descrição|Valor',
+      'A prazo|Notebook (2/10)|123.4',
+      'Assinatura|Streaming|55.9',
+      'À vista|Aluguel|2000',
+      'Transporte por aplicativo (maior mês: set/2026)|99|30',
+      'Transporte por aplicativo (maior mês: set/2026)|Uber|120',
+      'Total||2329.3',
+      'Contas a prazo',
+      'O que falta pagar inclui a parcela do mês de referência.',
+      'Conta|Parcela|Termina em|Parcela do mês|Valor total|Falta pagar',
+      'Notebook|2/10|jun/2027|123.4|1234|1110.6',
+      'Total|||123.4|1234|1110.6'
+    ])
   })
 })

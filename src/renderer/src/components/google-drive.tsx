@@ -52,7 +52,9 @@ export function SincronizarDados() {
   const sincronizar = useAcao(async (revisaoConfirmada?: string) => {
     const r = await api.google.sincronizar(revisaoConfirmada)
     setConflito(r.status === 'conflito' ? r : null)
-    if (r.status === 'ok') toast.sucesso('Dados enviados para o seu Google Drive.')
+    if (r.status !== 'ok') return
+    if (r.erroPlanilha) toast.erro(`Os dados foram enviados, mas a planilha não: ${r.erroPlanilha}`)
+    else toast.sucesso('Dados e planilha enviados para o seu Google Drive.')
   })
   if (sessao?.visitante) return <EntrarNaBarra />
   if (!sessao?.email) return null

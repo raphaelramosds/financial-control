@@ -4,6 +4,11 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-27
+
+### Adicionado
+- **Sincronizar dados** envia também a planilha **Resumo financeiro.xlsx** para a pasta "Controle Financeiro" do Google Drive, com quanto sobra, receitas, gastos por categoria e um resumo das contas a prazo. Só valores, sem gráficos. Cada sincronização substitui a planilha anterior.
+
 ## [1.0.1] - 2026-12-27
 
 ### Alterado
@@ -96,6 +101,7 @@ Primeira versão do app desktop (Electron + SQLite).
 - Ícone do app, tela de abertura (splash) e instalador para Windows.
 - Gerador de banco de demonstração (`pnpm demo`).
 
+[1.1.0]: https://github.com/raphaelramosds/financial-control/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/raphaelramosds/financial-control/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/raphaelramosds/financial-control/compare/v0.6.0...v1.0.0
 [0.6.0]: https://github.com/raphaelramosds/financial-control/compare/v0.5.0...v0.6.0
