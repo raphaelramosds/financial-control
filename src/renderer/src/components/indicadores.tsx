@@ -62,7 +62,7 @@ export function Evolucao({ valor, semCor }: { valor: Cents | null; semCor?: bool
   const Icone = valor > 0 ? ArrowUpRight : valor < 0 ? ArrowDownRight : Minus
   return (
     <span className={cn('inline-flex items-center gap-1', !semCor && valor > 0 && 'text-positive', !semCor && valor < 0 && 'text-negative')}>
-      <Icone className="h-5 w-5" aria-hidden />
+      <Icone className="h-5 w-5 shrink-0 @max-[10rem]:hidden" aria-hidden />
       {valor > 0 ? '+' : ''}
       {formatBRL(valor)}
     </span>

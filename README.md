@@ -3,7 +3,7 @@
 App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
 ### Início
-O resumo do mês em números: reserva de emergência, quanto sobra, salário líquido, quanto guardar, maior gasto com transporte, evolução do saldo bancário, gastos por categoria e receitas.
+O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte, evolução do saldo bancário e gastos por categoria.
 
 ![Início](docs/screenshots/inicio.png)
 

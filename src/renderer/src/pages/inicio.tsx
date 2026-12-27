@@ -6,7 +6,7 @@ import { mesLabel, type Mes } from '@shared/month'
 import { andamentoParcelas, valorNoMes } from '@shared/parcelas'
 import { Evolucao, StatCard } from '@renderer/components/indicadores'
 import { Carregando, Page } from '@renderer/components/page'
-import { Card, CardHeader, Destaque, Dialog, EmptyState } from '@renderer/components/ui'
+import { Card, CardHeader, Dialog, EmptyState } from '@renderer/components/ui'
 import { useCategorias, useConfig, useDashboard } from '@renderer/lib/api'
 import { cobradaNoMes, plural } from '@renderer/lib/contas'
 import { cn } from '@renderer/lib/utils'
@@ -125,24 +125,8 @@ export function InicioPage() {
   return (
     <Page title="Início">
       <div className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-          <Card className="p-5">
-            <Destaque rotulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Meta: ${plural(config.multiplicadorReserva, 'mês', 'meses')} de contas mensais`} />
-          </Card>
-          <Card className="p-5">
-            <Destaque rotulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} positivo={o.quantoSobra >= 0} detalhe="Receitas − contas − dinheiro guardado" />
-          </Card>
-        </div>
-        <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2">
-          <StatCard titulo="Salário líquido" valor={formatBRL(o.salarioLiquido)} tom={o.salarioLiquido < 0 ? 'negativo' : 'positivo'} detalhe="Receitas − contas do mês" />
-          <StatCard titulo="Quanto guardar no mês" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
-          <StatCard
-            titulo="Maior gasto com transporte"
-            valor={maior ? formatBRL(maior.total) : '—'}
-            detalhe={maior ? `Em ${mesLabel(maior.mes)}` : 'Nenhum gasto lançado'}
-            onClick={() => navegar('/transporte')}
-            rotuloClique="Abrir Transporte por aplicativo"
-          />
+        <div className="grid grid-cols-2 gap-4">
+          <StatCard titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} tom={o.quantoSobra < 0 ? 'negativo' : 'positivo'} detalhe="Receitas − contas − dinheiro guardado" />
           <StatCard
             titulo="Evolução do saldo bancário"
             valor={<Evolucao valor={s.evolucao} />}
@@ -155,10 +139,18 @@ export function InicioPage() {
             rotuloClique="Abrir Saldos por mês"
           />
         </div>
-        <div className="grid grid-cols-1 items-start gap-4 @2xl:grid-cols-2">
-          <Resumo titulo="Gastos por categoria" itens={porCategoria} vazio="Nenhuma conta neste mês." onAbrir={() => setDetalhado(true)} />
-          <Resumo titulo="Receitas" itens={d.receitasFixas.map((r) => ({ id: r.id, nome: r.descricao, valor: r.valor })).sort(doMaiorAoMenor)} vazio="Nenhuma receita cadastrada." />
+        <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-3">
+          <StatCard titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
+          <StatCard titulo="Quanto guardar no mês" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
+          <StatCard
+            titulo="Maior gasto com transporte"
+            valor={maior ? formatBRL(maior.total) : '—'}
+            detalhe={maior ? `Em ${mesLabel(maior.mes)}` : 'Nenhum gasto lançado'}
+            onClick={() => navegar('/transporte')}
+            rotuloClique="Abrir Transporte por aplicativo"
+          />
         </div>
+        <Resumo titulo="Gastos por categoria" itens={porCategoria} vazio="Nenhuma conta neste mês." onAbrir={() => setDetalhado(true)} />
       </div>
       <DetalheCategorias aberto={detalhado} categorias={porCategoria} onFechar={() => setDetalhado(false)} />
     </Page>
