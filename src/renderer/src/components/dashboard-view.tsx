@@ -5,7 +5,7 @@ import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { andamentoParcelas, ehAPrazo, numeroParcela, valorNoMes } from '@shared/parcelas'
 import type { Dashboard, EconomiaComValor, ResumoOrcamento } from '@shared/types'
-import { cn } from '@renderer/lib/utils'
+import { CLIQUE, cn } from '@renderer/lib/utils'
 import { ChartEconomias, ChartContasReceitas, ChartParcelas, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
 import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
 
@@ -47,13 +47,13 @@ export function StatCard({
     <Card
       {...clicavel}
       className={cn(
-        'px-5 py-4',
+        '@container px-4 py-3 sm:px-5 sm:py-4',
         onClick && 'cursor-pointer transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         preenchido === 'verde' && 'border-transparent bg-[#1e8e3e] text-white', preenchido === 'vermelho' && 'border-transparent bg-[#d93025] text-white'
       )}
     >
       <p className={cn('text-xs font-semibold uppercase tracking-wide', preenchido ? 'text-white/85' : 'text-muted')}>{titulo}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tabular', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
+      <p className={cn('mt-1 text-base font-semibold tabular @[8rem]:text-lg @[10rem]:text-2xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
       {detalhe && <div className={cn('mt-1 text-xs', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
     </Card>
   )
@@ -193,7 +193,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
   const contasAPrazo = d.contasFixas.filter(ehAPrazo).filter((c) => numeroParcela(c, o.mes) <= c.parcelas)
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3 print:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3 print:grid-cols-3">
         <StatCard
           titulo="Quanto sobra?"
           valor={formatBRL(o.quantoSobra)}
@@ -218,10 +218,10 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
       <Card className="break-inside-avoid">
         <CardHeader
           title="Quanto devo guardar por mês?"
-          description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}${animar && temCalculada ? ' · Clique numa economia calculada para ver o que ela soma' : ''}`}
+          description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}${animar && temCalculada ? ' · ' + CLIQUE + ' numa economia calculada para ver o que ela soma' : ''}`}
           actions={animar && <LinkConfigurar secao="economias" rotulo="Configurar economias" />}
         />
-        <div className="p-4">
+        <div className="p-2 sm:p-4">
           <ChartEconomias
             itens={o.economias.map((e) => ({
               nome: e.nome,
@@ -242,10 +242,10 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
         <Card className="break-inside-avoid">
           <CardHeader
             title="Contas e receitas fixas no mês"
-            description={animar ? 'Clique numa barra para ver os lançamentos' : undefined}
+            description={animar ? CLIQUE + ' numa barra para ver os lançamentos' : undefined}
             actions={animar && <LinkConfigurar secao="contas-receitas" rotulo="Configurar contas e receitas fixas" />}
           />
-          <div className="p-4">
+          <div className="p-2 sm:p-4">
             <ChartContasReceitas contas={o.totalContasFixas} receitas={o.totalReceitasFixas} animar={animar} onSelecionar={animar ? setDetalhe : undefined} />
           </div>
         </Card>
@@ -255,7 +255,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
             description="Valor das parcelas em cada mês, do atual em diante"
             actions={animar && <LinkConfigurar secao="contas-receitas" rotulo="Configurar contas a prazo" />}
           />
-          <div className="p-4">
+          <div className="p-2 sm:p-4">
             {d.contasFixas.some(ehAPrazo) ? <ChartParcelas dados={d.parcelasPorMes} contas={contasAPrazo} animar={animar} /> : <EmptyState>Nenhuma conta a prazo cadastrada.</EmptyState>}
           </div>
         </Card>
@@ -266,7 +266,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           title="Gastos com aplicativos de transporte"
           actions={animar && <LinkConfigurar secao="transporte" rotulo="Configurar gastos com transporte" />}
         />
-        <div className="p-4">
+        <div className="p-2 sm:p-4">
           <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />
         </div>
       </Card>

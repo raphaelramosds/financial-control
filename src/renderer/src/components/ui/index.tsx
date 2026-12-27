@@ -17,9 +17,9 @@ const buttonVariants = cva(
         danger: 'bg-negative text-white hover:bg-negative/90'
       },
       size: {
-        default: 'h-9 px-4',
-        sm: 'h-8 px-3 text-xs',
-        icon: 'h-8 w-8'
+        default: 'h-9 px-4 pointer-coarse:h-11',
+        sm: 'h-8 px-3 text-xs pointer-coarse:h-11 pointer-coarse:text-sm',
+        icon: 'h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11'
       }
     },
     defaultVariants: { variant: 'default', size: 'default' }
@@ -40,8 +40,9 @@ Button.displayName = 'Button'
 
 // ---- Inputs -----------------------------------------------------------------
 // Campos sem borda e sem contorno de foco: o fundo cinza-claro marca o campo e clareia no foco.
+// No toque, a fonte tem 16px porque o iPhone dá zoom ao focar um campo com letra menor.
 const campo =
-  'h-9 w-full rounded-md border-0 bg-slate-100 px-3 text-sm outline-none ring-0 focus:bg-slate-50 focus:outline-none focus-visible:outline-none disabled:opacity-50 aria-invalid:bg-red-50'
+  'h-9 w-full rounded-md border-0 bg-slate-100 px-3 text-sm outline-none ring-0 focus:bg-slate-50 focus:outline-none focus-visible:outline-none disabled:opacity-50 aria-invalid:bg-red-50 pointer-coarse:h-11 pointer-coarse:text-base'
 
 export const Input = forwardRef<HTMLInputElement, ComponentProps<'input'>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(campo, className)} {...props} />
@@ -54,7 +55,7 @@ export const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(({
 Select.displayName = 'Select'
 
 export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<'textarea'>>(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn(campo, 'h-auto min-h-24 py-2', className)} {...props} />
+  <textarea ref={ref} className={cn(campo, 'h-auto min-h-24 py-2 pointer-coarse:h-auto', className)} {...props} />
 ))
 Textarea.displayName = 'Textarea'
 
@@ -75,7 +76,7 @@ export function Card({ className, ...props }: ComponentProps<'div'>) {
 
 export function CardHeader({ title, actions, description }: { title: ReactNode; actions?: ReactNode; description?: ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3">
+    <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-3 sm:px-5">
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-700">{title}</h2>
         {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
@@ -86,6 +87,7 @@ export function CardHeader({ title, actions, description }: { title: ReactNode; 
 }
 
 // ---- Dialog -----------------------------------------------------------------
+// No celular ocupa a tela toda. --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé ficar sempre à vista.
 export function Dialog({
   open,
   onOpenChange,
@@ -105,9 +107,9 @@ export function Dialog({
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-slate-900/40" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface shadow-xl"
+          className="fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:border sm:border-border sm:pt-0 sm:shadow-xl"
         >
-          <div className="flex items-center justify-between border-b border-border px-5 py-3">
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2 sm:px-5 sm:py-3">
             <DialogPrimitive.Title className="font-semibold">{title}</DialogPrimitive.Title>
             <DialogPrimitive.Close asChild>
               <Button variant="ghost" size="icon" aria-label="Fechar">
@@ -115,8 +117,8 @@ export function Dialog({
               </Button>
             </DialogPrimitive.Close>
           </div>
-          <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:max-h-[min(70vh,calc(100dvh-9rem))] sm:px-5">{children}</div>
+          {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>button]:px-3 sm:px-5">{footer}</div>}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
@@ -135,7 +137,7 @@ export function Th({ className, ...props }: ComponentProps<'th'>) {
   return <th className={cn('border-b border-border px-4 py-2 text-left text-xs font-semibold uppercase text-muted', className)} {...props} />
 }
 export function Td({ className, ...props }: ComponentProps<'td'>) {
-  return <td className={cn('border-b border-border px-4 py-2', className)} {...props} />
+  return <td className={cn('border-b border-border px-4 py-2 pointer-coarse:py-3', className)} {...props} />
 }
 
 /**

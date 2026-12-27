@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { SincronizarDados } from './components/google-drive'
 import { Carregando } from './components/page'
-import { api } from './lib/api'
+import { api, web } from './lib/api'
 import { useSessaoGoogle } from './lib/google'
 import { cn } from './lib/utils'
 import { ConfiguracoesPage } from './pages/configuracoes'
@@ -58,10 +58,30 @@ function GrupoCadastros() {
   )
 }
 
+/** Navegação do celular: tudo a um toque, sem o grupo "Cadastros". */
+function BarraInferior() {
+  const itens: ItemNav[] = [
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/orcamento', label: 'Orçamento', icon: Wallet },
+    { to: '/contas-bancarias', label: 'Contas', icon: Landmark },
+    { to: '/configuracoes', label: 'Configurações', icon: Settings }
+  ]
+  return (
+    <nav className="no-print grid shrink-0 grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] desk:hidden">
+      {itens.map(({ to, label, icon: Icon }) => (
+        <NavLink key={to} to={to} className={({ isActive }) => cn('flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-600', isActive && 'text-primary')}>
+          <Icon className="h-5 w-5" />
+          {label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}
+
 function Shell() {
   return (
-    <div className="flex h-full">
-      <aside className="no-print flex w-60 shrink-0 flex-col border-r border-border bg-surface">
+    <div className="flex h-dvh flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] desk:flex-row">
+      <aside className="no-print hidden w-60 shrink-0 flex-col border-r border-border bg-surface desk:flex">
         <div className="px-5 py-5">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Controle</p>
           <p className="text-lg font-semibold leading-tight">Financeiro</p>
@@ -73,14 +93,17 @@ function Shell() {
         </nav>
         <div className="mt-auto" />
         <SincronizarDados />
-        <div className="border-t border-border px-3 py-3">
-          <button type="button" onClick={() => void api.app.sair()} className={cn(classeItem, 'w-full text-left text-slate-500 hover:text-slate-700')}>
-            <LogOut className="h-4 w-4" />
-            Sair da aplicação
-          </button>
-        </div>
+        {!web && (
+          <div className="border-t border-border px-3 py-3">
+            <button type="button" onClick={() => void api.app.sair()} className={cn(classeItem, 'w-full text-left text-slate-500 hover:text-slate-700')}>
+              <LogOut className="h-4 w-4" />
+              Sair da aplicação
+            </button>
+          </div>
+        )}
       </aside>
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <SincronizarDados noTopo />
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <Routes>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/orcamento" element={<OrcamentoPage />} />
@@ -89,6 +112,7 @@ function Shell() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
+      <BarraInferior />
     </div>
   )
 }

@@ -164,6 +164,8 @@ export interface SessaoGoogle {
   precisaEntrarDeNovo: boolean
   /** Último envio ou recuperação neste computador (ISO 8601). */
   ultimaSincronizacao: string | null
+  /** Há alterações que ainda não foram para o Drive. Só a versão web informa. */
+  alteracoesPendentes?: boolean
 }
 
 export type ResultadoSincronizacao =
@@ -177,6 +179,24 @@ export interface DadosNoDrive {
   modificadoEm: string
   /** Em bytes. */
   tamanho: number
+}
+
+/** Cópia feita automaticamente antes de restaurar ou apagar os dados. */
+export interface CopiaSeguranca {
+  id: number
+  /** Nome do arquivo ao baixar. */
+  nome: string
+  /** ISO 8601. */
+  criadaEm: string
+}
+
+/** O que só a versão web oferece (window.web). No desktop não existe. */
+export interface RecursosWeb {
+  copias: {
+    /** Da mais recente para a mais antiga. */
+    listar(): Promise<CopiaSeguranca[]>
+    baixar(id: number): Promise<void>
+  }
 }
 
 /** Resultado padronizado de uma chamada IPC. */

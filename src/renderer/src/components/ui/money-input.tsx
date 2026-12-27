@@ -1,6 +1,7 @@
+import { Diff } from 'lucide-react'
 import { forwardRef, type ComponentProps } from 'react'
 import { formatarMascara, mascaraMoeda, parseToCents, type Cents } from '@shared/money'
-import { Input } from '.'
+import { Button, Input } from '.'
 import { cn } from '@renderer/lib/utils'
 
 type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
@@ -15,8 +16,8 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
  * formatado a cada tecla (1 -> 0,01 -> 0,12 -> 1,23 -> 12,34). Apagar tudo deixa o campo vazio.
  */
 export const MoneyInput = forwardRef<HTMLInputElement, Props>(({ value, onChange, allowNegative, className, placeholder, ...props }, ref) => {
-  return (
-    <div className="relative">
+  const campo = (
+    <div className="relative min-w-0 flex-1">
       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">R$</span>
       <Input
         ref={ref}
@@ -40,6 +41,16 @@ export const MoneyInput = forwardRef<HTMLInputElement, Props>(({ value, onChange
         }}
         {...props}
       />
+    </div>
+  )
+  if (!allowNegative) return campo
+  return (
+    <div className="flex gap-1.5">
+      {campo}
+      {/* o teclado numérico do celular não tem "-" */}
+      <Button variant="outline" size="icon" className="hidden shrink-0 pointer-coarse:inline-flex" aria-label="Trocar o sinal" disabled={!value} onClick={() => value && onChange(-value)}>
+        <Diff className="h-4 w-4" />
+      </Button>
     </div>
   )
 })

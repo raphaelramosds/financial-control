@@ -1,12 +1,15 @@
-import { DatabaseBackup, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { DatabaseBackup, Download, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ConfigInput } from '@shared/schemas'
+import type { RecursosWeb } from '@shared/types'
 import { GoogleDriveCard } from '@renderer/components/google-drive'
 import { Carregando, Page } from '@renderer/components/page'
 import { useToast } from '@renderer/components/toast'
 import { Button, Card, CardHeader, Dialog, Field, Input } from '@renderer/components/ui'
-import { api, useAcao, useConfig } from '@renderer/lib/api'
+import { api, useAcao, useConfig, web } from '@renderer/lib/api'
+import { dataHora } from '@renderer/lib/google'
 
 export function ConfiguracoesPage() {
   const { data: config } = useConfig()
@@ -19,10 +22,11 @@ export function ConfiguracoesPage() {
   const salvar = useAcao(async (v: ConfigInput) => api.config.set(v), 'Configurações salvas.')
   const backup = useAcao(async () => {
     const caminho = await api.backup.criar()
-    if (caminho) toast.sucesso(`Backup salvo em ${caminho}`)
+    if (caminho) toast.sucesso(web ? `Backup baixado: ${caminho}` : `Backup salvo em ${caminho}`)
   })
   const restaurar = useAcao(async () => {
-    if (!window.confirm('Restaurar um backup substitui todos os dados atuais (uma cópia de segurança dos dados atuais será criada antes). Continuar?')) return
+    // na web, a confirmação vem depois da escolha do arquivo (o navegador só abre a escolha logo após o clique)
+    if (!web && !window.confirm('Restaurar um backup substitui todos os dados atuais (uma cópia de segurança dos dados atuais será criada antes). Continuar?')) return
     if (await api.backup.restaurar()) toast.sucesso('Backup restaurado.')
   })
 
@@ -35,7 +39,7 @@ export function ConfiguracoesPage() {
         <Card>
           <CardHeader title="Cálculos" />
           <form
-            className="space-y-4 p-5"
+            className="space-y-4 p-4 sm:p-5"
             onSubmit={(e) => {
               e.preventDefault()
               salvar.mutate([form])
@@ -61,8 +65,13 @@ export function ConfiguracoesPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Backup" description="Cópias dos dados num arquivo deste computador" />
-          <div className="flex gap-3 p-5">
+          <CardHeader title="Backup" description={web ? 'Cópias dos dados num arquivo' : 'Cópias dos dados num arquivo deste computador'} />
+          {web && (
+            <p className="px-4 pt-4 text-sm text-muted sm:px-5 sm:pt-5">
+              Os dados ficam só neste navegador, e limpar os dados do site apaga tudo. Faça um backup de vez em quando.
+            </p>
+          )}
+          <div className="flex flex-wrap gap-3 p-4 sm:p-5">
             <Button variant="outline" onClick={() => backup.mutate([])} disabled={backup.isPending}>
               <DatabaseBackup className="h-4 w-4" /> Fazer backup agora
             </Button>
@@ -70,6 +79,7 @@ export function ConfiguracoesPage() {
               <RotateCcw className="h-4 w-4" /> Restaurar backup…
             </Button>
           </div>
+          {web && <CopiasSeguranca copias={web.copias} />}
         </Card>
 
         <GoogleDriveCard />
@@ -77,6 +87,29 @@ export function ConfiguracoesPage() {
         <ApagarDadosCard />
       </div>
     </Page>
+  )
+}
+
+/** Cópias automáticas da versão web, que no desktop ficam numa pasta. */
+function CopiasSeguranca({ copias }: { copias: RecursosWeb['copias'] }) {
+  const { data: lista = [] } = useQuery({ queryKey: ['copias'], queryFn: () => copias.listar() })
+  const baixar = useAcao((id: number) => copias.baixar(id))
+  if (lista.length === 0) return null
+  return (
+    <div className="border-t border-border px-4 py-4 text-sm sm:px-5">
+      <p className="font-medium">Cópias de segurança automáticas</p>
+      <p className="text-xs text-muted">Feitas antes de restaurar ou apagar os dados. Para usar uma, baixe-a e escolha "Restaurar backup…".</p>
+      <ul className="mt-2 divide-y divide-border">
+        {lista.map((c) => (
+          <li key={c.id} className="flex items-center justify-between gap-3 py-1.5">
+            <span className="tabular">{dataHora(c.criadaEm)}</span>
+            <Button variant="ghost" size="sm" onClick={() => baixar.mutate([c.id])} disabled={baixar.isPending}>
+              <Download className="h-4 w-4" /> Baixar
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -91,7 +124,7 @@ function ApagarDadosCard() {
   const apagar = useAcao(async () => {
     const copia = await api.dados.apagarTudo(texto.trim())
     setAberto(false)
-    toast.sucesso(`Todos os dados foram apagados. Cópia de segurança salva em ${copia}`)
+    toast.sucesso(`Todos os dados foram apagados. ${web ? 'Há uma cópia de segurança em Configurações → Backup.' : `Cópia de segurança salva em ${copia}`}`)
     navegar('/dashboard')
   })
   const confirmado = texto.trim() === CONFIRMACAO
@@ -99,7 +132,7 @@ function ApagarDadosCard() {
   return (
     <Card className="border-red-200">
       <CardHeader title="Apagar dados" description="Remove todos os dados do aplicativo" />
-      <div className="flex items-center justify-between gap-4 p-5">
+      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="text-sm text-muted">Apaga bancos, saldos, contas, receitas, economias, transporte e configurações, deixando o app como recém-instalado.</p>
         <Button
           variant="danger"
@@ -140,8 +173,8 @@ function ApagarDadosCard() {
             <li>configurações</li>
           </ul>
           <p className="text-muted">
-            Antes de apagar, uma cópia de segurança dos dados atuais é salva automaticamente na pasta de dados do app; ela pode ser recuperada em
-            "Restaurar backup…".
+            Antes de apagar, uma cópia de segurança dos dados atuais é salva automaticamente {web ? 'neste navegador' : 'na pasta de dados do app'};
+            ela pode ser {web ? 'baixada no cartão "Backup" e ' : ''}recuperada em "Restaurar backup…".
           </p>
           <Field label={`Digite ${CONFIRMACAO} para confirmar`}>
             <Input

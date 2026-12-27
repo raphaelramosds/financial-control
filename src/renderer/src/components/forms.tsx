@@ -18,7 +18,7 @@ import { formatBRL, type Cents } from '@shared/money'
 import { MES_REGEX, mesAtual, mesLabel } from '@shared/month'
 import { andamentoParcelas, parcelasPorMes, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { Banco, Economia, Categoria, ContaFixa } from '@shared/types'
-import { cn } from '@renderer/lib/utils'
+import { cn, TOQUE } from '@renderer/lib/utils'
 import { Button, Dialog, Field, Input, Select, Textarea } from './ui'
 import { MoneyInput } from './ui/money-input'
 
@@ -109,9 +109,9 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
     >
       <form id="form-conta" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as ContaFixaInput))}>
         <Field label="Descrição" error={errors.descricao?.message}>
-          <Input autoFocus {...form.register('descricao')} />
+          <Input autoFocus={!TOQUE} {...form.register('descricao')} />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Categoria" error={errors.categoriaId?.message}>
             <Select {...form.register('categoriaId', { valueAsNumber: true, onChange: (e) => aoTrocarCategoria(Number(e.target.value)) })}>
               {categorias.map((c) => (
@@ -127,7 +127,7 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
         </div>
         {aPrazo && (
           <div className="space-y-1.5">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Número de parcelas" error={errors.parcelas?.message}>
                 <Controller
                   control={form.control}
@@ -148,7 +148,7 @@ export function ContaFixaDialog(props: FormDialogProps<ContaFixaInput> & { categ
                 <Controller
                   control={form.control}
                   name="mesInicio"
-                  render={({ field }) => <Input type="month" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value)} />}
+                  render={({ field }) => <Input type="month" placeholder="AAAA-MM" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value)} />}
                 />
               </Field>
             </div>
@@ -193,9 +193,9 @@ export function ReceitaFixaDialog(props: FormDialogProps<ReceitaFixaInput>) {
       title={editando ? 'Editar receita fixa' : 'Nova receita fixa'}
       footer={<Rodape form="form-receita" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
-      <form id="form-receita" className="grid grid-cols-2 gap-4" onSubmit={form.handleSubmit((v) => onSalvar(v as ReceitaFixaInput))}>
+      <form id="form-receita" className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit((v) => onSalvar(v as ReceitaFixaInput))}>
         <Field label="Descrição" error={errors.descricao?.message}>
-          <Input autoFocus {...form.register('descricao')} />
+          <Input autoFocus={!TOQUE} {...form.register('descricao')} />
         </Field>
         <Field label="Valor" error={errors.valor?.message}>
           <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
@@ -238,7 +238,7 @@ function SeletorContas({
   return (
     <div className="space-y-1.5 text-sm">
       <span className="font-medium">Contas incluídas</span>
-      <div className="max-h-60 divide-y divide-slate-100 overflow-y-auto rounded-md border border-slate-200">
+      <div className="divide-y divide-slate-100 rounded-md border border-slate-200 sm:max-h-60 sm:overflow-y-auto">
         {contas.length === 0 && <p className="px-3 py-2 text-xs text-muted">Nenhuma conta fixa cadastrada.</p>}
         {contas.map((c) => {
           // conta paga por outra economia: marcá-la aqui a transfere para esta
@@ -301,9 +301,9 @@ export function EconomiaDialog(
       footer={<Rodape form="form-economia" salvando={salvando} onCancelar={() => onOpenChange(false)} onExcluir={editando ? onExcluir : undefined} excluindo={excluindo} />}
     >
       <form id="form-economia" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as EconomiaInput))}>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Nome" error={errors.nome?.message}>
-            <Input autoFocus {...form.register('nome')} />
+            <Input autoFocus={!TOQUE} {...form.register('nome')} />
           </Field>
           <Field label="Banco" error={errors.bancoId?.message}>
             <Select {...form.register('bancoId', { valueAsNumber: true })}>
@@ -317,7 +317,7 @@ export function EconomiaDialog(
             </Select>
           </Field>
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Guardar em" error={errors.destino?.message}>
             <Select {...form.register('destino')}>
               <option value="caixinha">Caixinha</option>
@@ -351,7 +351,7 @@ export function EconomiaDialog(
           incluirTransporte={incluirTransporte}
           onIncluirTransporte={(incluir) => form.setValue('incluirTransporte', incluir, { shouldDirty: true })}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Valor fixo por mês (opcional)" error={errors.valorFixo?.message}>
             <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
           </Field>
@@ -381,7 +381,7 @@ function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nom
       aria-label={rotulo}
       aria-pressed={selecionada}
       onClick={aoClicar}
-      className={cn('h-7 w-7 cursor-pointer rounded-full ring-offset-2 transition', selecionada ? 'ring-2 ring-slate-700' : 'hover:scale-110')}
+      className={cn('h-7 w-7 pointer-coarse:h-9 pointer-coarse:w-9 cursor-pointer rounded-full ring-offset-2 transition', selecionada ? 'ring-2 ring-slate-700' : 'hover:scale-110')}
       style={{ background: cor }}
     />
   )
@@ -392,15 +392,15 @@ function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nom
         type="button"
         onClick={() => onChange(null)}
         aria-pressed={valor === null}
-        className={cn('flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs', valor === null ? 'bg-slate-700 text-white' : 'bg-slate-100 hover:bg-slate-200')}
+        className={cn('flex h-7 pointer-coarse:h-11 pointer-coarse:px-4 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs', valor === null ? 'bg-slate-700 text-white' : 'bg-slate-100 hover:bg-slate-200')}
       >
         <span className="h-3.5 w-3.5 rounded-full" style={{ background: automatica }} />
         Automática
       </button>
-      {/* Cores predefinidas e, logo depois, a cor personalizada, todas numa linha só. */}
-      <div className="flex items-center gap-2">
+      {/* Cores predefinidas e, logo depois, a cor personalizada, numa linha só quando cabem. */}
+      <div className="flex flex-wrap items-center gap-2 pointer-coarse:gap-3">
         {CORES_SUGERIDAS.map((cor) => amostra(cor, valor?.toLowerCase() === cor, cor, () => onChange(cor)))}
-        <label className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]" title="Outra cor">
+        <label className="relative h-7 w-7 pointer-coarse:h-9 pointer-coarse:w-9 cursor-pointer overflow-hidden rounded-full bg-[conic-gradient(red,yellow,lime,cyan,blue,magenta,red)]" title="Outra cor">
           <input type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={atual} onChange={(e) => onChange(e.target.value)} aria-label="Outra cor" />
         </label>
       </div>
@@ -426,14 +426,14 @@ export function BancoDialog(props: FormDialogProps<BancoInput>) {
     >
       <form id="form-banco" className="space-y-4" onSubmit={form.handleSubmit((v) => onSalvar(v as BancoInput))}>
         <Field label="Nome" error={errors.nome?.message}>
-          <Input autoFocus {...form.register('nome')} />
+          <Input autoFocus={!TOQUE} {...form.register('nome')} />
         </Field>
         <Controller
           control={form.control}
           name="cor"
           render={({ field }) => <SeletorCor valor={field.value ?? null} nome={form.watch('nome') ?? ''} onChange={field.onChange} erro={errors.cor?.message} />}
         />
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
           <input type="checkbox" className="h-4 w-4 accent-primary" {...form.register('ativo')} />
           Ativo (aparece na grade de saldos e na escolha do banco das economias)
         </label>

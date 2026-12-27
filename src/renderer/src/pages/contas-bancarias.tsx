@@ -13,7 +13,7 @@ import { Carregando, Page } from '@renderer/components/page'
 import { Button, Card, CardHeader, EmptyState, linhaClicavel } from '@renderer/components/ui'
 import { useCrudDialog } from '@renderer/hooks/use-crud-dialog'
 import { api, useAcao, useBancos, useResumoSaldos, useSaldos } from '@renderer/lib/api'
-import { cn } from '@renderer/lib/utils'
+import { CLIQUE, cn } from '@renderer/lib/utils'
 
 function BancosCard() {
   const { data: bancos = [] } = useBancos()
@@ -44,7 +44,7 @@ function BancosCard() {
       ) : (
         <ul className="divide-y divide-border">
           {bancos.map((b) => (
-            <li key={b.id} {...linhaClicavel(() => dlg.editar(b), b.nome, 'flex items-center justify-between px-5 py-2 text-sm')}>
+            <li key={b.id} {...linhaClicavel(() => dlg.editar(b), b.nome, 'flex items-center justify-between px-4 py-2 text-sm sm:px-5 pointer-coarse:py-3.5')}>
               <span className="flex items-center gap-2">
                 <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: corDoBanco(b) }} aria-hidden />
                 <span className={cn(!b.ativo && 'text-muted line-through')}>{b.nome}</span>
@@ -81,7 +81,7 @@ function GradeSaldos() {
 
   return (
     <Card>
-      <CardHeader title="Saldo de fechamento por mês" description="Clique num mês para lançar ou editar o saldo de cada banco no último dia do mês" />
+      <CardHeader title="Saldo de fechamento por mês" description={`${CLIQUE} num mês para lançar ou editar o saldo de cada banco no último dia do mês`} />
       {!temBanco && meses.length === 0 ? (
         <EmptyState>Cadastre um banco para lançar saldos.</EmptyState>
       ) : (
@@ -116,7 +116,7 @@ export function ContasBancariasPage() {
         <Carregando />
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
             <StatCard titulo="Saldo total atual" valor={formatBRL(r.totalAtual)} detalhe={r.mesAtual ? mesLabel(r.mesAtual) : 'Nenhum saldo lançado'} />
             <StatCard titulo="Mês anterior" valor={r.totalAnterior === null ? '—' : formatBRL(r.totalAnterior)} detalhe={r.mesAnterior ? mesLabel(r.mesAnterior) : undefined} />
             <StatCard titulo="Evolução" valor={<Evolucao valor={r.evolucao} />} />

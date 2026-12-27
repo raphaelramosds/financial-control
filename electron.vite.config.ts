@@ -7,6 +7,7 @@ const shared = { '@shared': resolve(__dirname, 'src/shared') }
 
 export default defineConfig({
   main: {
+    envPrefix: 'DESKTOP_',
     resolve: { alias: shared }
   },
   preload: {

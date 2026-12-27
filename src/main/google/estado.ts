@@ -1,16 +1,9 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import type { Sincronizacao } from '../../core/google/sincronizacao'
 
 export const BANCO_PADRAO = 'financeiro.db'
 /** Banco de quem usa o app sem login quando o padrão já é de uma conta. */
 const BANCO_VISITANTE = 'financeiro-visitante.db'
-
-export interface Sincronizacao {
-  arquivoId: string
-  /** Revisão do arquivo no Drive que este computador enviou ou recuperou por último. */
-  revisao: string
-  /** Quando foi (ISO 8601). */
-  em: string
-}
 
 interface ContaSalva {
   email: string

@@ -3,6 +3,10 @@ import type { PeriodoInput } from '@shared/schemas'
 import { useToast } from '@renderer/components/toast'
 
 export const api = window.api
+/** Recursos da versão web; undefined no desktop. */
+export const web = window.web
+/** Onde os dados ficam, para os textos: "este computador", "deste navegador". */
+export const APARELHO = web ? 'navegador' : 'computador'
 
 /** Chaves de query. Como os dados são pequenos, toda mutação invalida tudo. */
 export const q = {

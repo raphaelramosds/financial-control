@@ -1,8 +1,8 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
 import { corAutomaticaBanco, corDoBanco, CORES_AUTOMATICAS } from '@shared/cores'
-import { aplicarMigracoes } from '../src/main/db'
-import inicial from '../src/main/db/migrations/0000_inicial.sql?raw'
+import { aplicarMigracoes } from '../src/core/db'
+import inicial from '../src/core/db/migrations/0000_inicial.sql?raw'
 
 describe('cor dos bancos', () => {
   it('usa a cor da marca para bancos conhecidos, ignorando acentos e maiúsculas', () => {

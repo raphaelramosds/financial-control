@@ -1,12 +1,10 @@
-import { createHash } from 'node:crypto'
 import { ErroNegocio } from '../repositories'
-import type { Auth } from './auth'
 import { ErroSessao, requisitar, type Buscar } from './http'
 
 const API = 'https://www.googleapis.com/drive/v3/files'
 const API_ENVIO = 'https://www.googleapis.com/upload/drive/v3/files'
 const TIPO_PASTA = 'application/vnd.google-apps.folder'
-const CAMPOS = 'id,modifiedTime,size,md5Checksum,headRevisionId'
+const CAMPOS = 'id,modifiedTime,size,sha256Checksum,headRevisionId'
 const LIMITE_TRANSFERENCIA_MS = 5 * 60_000
 
 export const PASTA_DRIVE = 'Controle Financeiro'
@@ -22,11 +20,20 @@ export interface ArquivoDrive {
   id: string
   modifiedTime: string
   size?: string
-  md5Checksum: string
+  sha256Checksum: string
   headRevisionId: string
 }
 
-const md5 = (b: Buffer): string => createHash('md5').update(b).digest('hex')
+/** Quem fornece o acesso ao Drive: cada plataforma faz o login do seu jeito. */
+export interface FonteDeAcesso {
+  /** Token válido; `forcar` pede um novo, porque o atual foi recusado. */
+  tokenDeAcesso(forcar?: boolean): Promise<string>
+}
+
+async function sha256(b: Uint8Array<ArrayBuffer>): Promise<string> {
+  const resumo = new Uint8Array(await crypto.subtle.digest('SHA-256', b))
+  return Array.from(resumo, (x) => x.toString(16).padStart(2, '0')).join('')
+}
 
 async function erroDoDrive(r: Response): Promise<Error> {
   const corpo = (await r.json().catch(() => ({}))) as { error?: { errors?: { reason?: string }[]; message?: string } }
@@ -39,7 +46,7 @@ async function erroDoDrive(r: Response): Promise<Error> {
   return new ErroNegocio('O Google Drive não respondeu como esperado. Tente novamente em alguns minutos.')
 }
 
-export function criarDrive({ auth, buscar }: { auth: Auth; buscar: Buscar }) {
+export function criarDrive({ auth, buscar }: { auth: FonteDeAcesso; buscar: Buscar }) {
   /** Requisição autenticada; se o token for recusado, renova e tenta mais uma vez. */
   const chamar = async (url: string, init: RequestInit = {}, limiteMs?: number): Promise<Response> => {
     const tentar = async (renovar: boolean): Promise<Response> =>
@@ -71,8 +78,9 @@ export function criarDrive({ auth, buscar }: { auth: Auth; buscar: Buscar }) {
     consultar: (qual: ConteudoDrive) => procurar<ArquivoDrive>(`appProperties has { key='conteudo' and value='${qual}' } and trashed = false`, CAMPOS),
 
     /** Envia o arquivo: substitui o conteúdo de `existente` ou cria o arquivo na pasta do app. */
-    async enviar(qual: ConteudoDrive, conteudo: Buffer, existente: ArquivoDrive | null): Promise<ArquivoDrive> {
+    async enviar(qual: ConteudoDrive, conteudo: Uint8Array, existente: ArquivoDrive | null): Promise<ArquivoDrive> {
       const { nome, tipo } = ARQUIVOS[qual]
+      const bytes = new Uint8Array(conteudo)
       const metadados = existente ? {} : { name: nome, parents: [await pasta()], appProperties: { conteudo: qual } }
       const inicio = await chamar(`${API_ENVIO}${existente ? `/${existente.id}` : ''}?uploadType=resumable&fields=${CAMPOS}`, {
         method: existente ? 'PATCH' : 'POST',
@@ -81,16 +89,16 @@ export function criarDrive({ auth, buscar }: { auth: Auth; buscar: Buscar }) {
       })
       const destino = inicio.headers.get('location')
       if (!destino) throw new ErroNegocio('O Google Drive não aceitou o envio. Tente novamente.')
-      const r = await chamar(destino, { method: 'PUT', headers: { 'Content-Type': tipo }, body: new Uint8Array(conteudo) }, LIMITE_TRANSFERENCIA_MS)
+      const r = await chamar(destino, { method: 'PUT', headers: { 'Content-Type': tipo }, body: bytes }, LIMITE_TRANSFERENCIA_MS)
       const enviado = (await r.json()) as ArquivoDrive
-      if (enviado.md5Checksum !== md5(conteudo)) throw new ErroNegocio('O arquivo chegou ao Google Drive com erro. Sincronize de novo.')
+      if (enviado.sha256Checksum !== (await sha256(bytes))) throw new ErroNegocio('O arquivo chegou ao Google Drive com erro. Sincronize de novo.')
       return enviado
     },
 
-    async baixar(arquivo: ArquivoDrive): Promise<Buffer> {
+    async baixar(arquivo: ArquivoDrive): Promise<Uint8Array> {
       const r = await chamar(`${API}/${arquivo.id}?alt=media`, {}, LIMITE_TRANSFERENCIA_MS)
-      const conteudo = await r.arrayBuffer().then(Buffer.from, () => null)
-      if (!conteudo || md5(conteudo) !== arquivo.md5Checksum) {
+      const conteudo = await r.arrayBuffer().then((b) => new Uint8Array(b), () => null)
+      if (!conteudo || (await sha256(conteudo)) !== arquivo.sha256Checksum) {
         throw new ErroNegocio('O download do Google Drive não foi concluído. Seus dados não foram alterados; tente novamente.')
       }
       return conteudo

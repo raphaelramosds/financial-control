@@ -25,15 +25,16 @@ function FiltroPeriodo({ meses, valor, onChange }: { meses: Mes[]; valor: Period
       ))}
     </>
   )
+  const select = 'min-w-0 flex-1 max-sm:px-2 max-sm:pr-0 sm:w-36 sm:flex-none'
   const ativo = valor.de !== null || valor.ate !== null
   return (
-    <div className="flex items-center gap-2 text-sm">
+    <div className="flex w-full items-center gap-2 text-sm sm:w-auto">
       <span className="text-muted">De</span>
-      <Select aria-label="Mês inicial" className="h-9 w-36" value={valor.de ?? ''} onChange={(e) => onChange({ de: e.target.value || null })}>
+      <Select aria-label="Mês inicial" className={select} value={valor.de ?? ''} onChange={(e) => onChange({ de: e.target.value || null })}>
         {opcoes('Início')}
       </Select>
       <span className="text-muted">até</span>
-      <Select aria-label="Mês final" className="h-9 w-36" value={valor.ate ?? ''} onChange={(e) => onChange({ ate: e.target.value || null })}>
+      <Select aria-label="Mês final" className={select} value={valor.ate ?? ''} onChange={(e) => onChange({ ate: e.target.value || null })}>
         {opcoes('Último mês')}
       </Select>
       {ativo && (

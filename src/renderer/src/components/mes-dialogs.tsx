@@ -47,7 +47,7 @@ function Rodape({
 
 function LinhaValor({ rotulo, valor, onChange, allowNegative }: { rotulo: string; valor: Cents | null; onChange: (v: Cents | null) => void; allowNegative?: boolean }) {
   return (
-    <label className="grid grid-cols-[1fr_12rem] items-center gap-3 text-sm">
+    <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] sm:grid-cols-[1fr_12rem] items-center gap-3 text-sm">
       <span className="font-medium">{rotulo}</span>
       <MoneyInput value={valor} onChange={onChange} allowNegative={allowNegative} aria-label={rotulo} />
     </label>

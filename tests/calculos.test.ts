@@ -10,7 +10,7 @@ import {
   salarioLiquido,
   totalContasFixas,
   valorEconomia
-} from '../src/main/services/calculos'
+} from '../src/core/services/calculos'
 import { andamentoParcelas, parcelasPorMes, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { Banco, Economia, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
 

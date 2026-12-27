@@ -554,7 +554,7 @@ function resumoContasAPrazo(d: Dashboard): Valor[][] {
  * Planilha enviada ao Google Drive na sincronização: quanto sobra, receitas, gastos por categoria
  * e contas a prazo. Uma aba só, com valores (sem fórmulas nem gráficos).
  */
-export function montarResumoDrive(dados: Pick<DadosExportacao, 'dashboard' | 'categorias'>, quando = new Date()): Buffer {
+export function montarResumoDrive(dados: Pick<DadosExportacao, 'dashboard' | 'categorias'>, quando = new Date()): Uint8Array {
   const d = dados.dashboard
   const o = d.orcamento
   const aba = new Aba('Resumo')
@@ -613,7 +613,7 @@ export function montarResumoDrive(dados: Pick<DadosExportacao, 'dashboard' | 'ca
 }
 
 /** Monta as abas da planilha (função pura, testável sem Electron). */
-export function montarPlanilha(dados: DadosExportacao, quando = new Date()): Buffer {
+export function montarPlanilha(dados: DadosExportacao, quando = new Date()): Uint8Array {
   return gerarXlsx([abaDashboard(dados, quando), abaOrcamento(dados, quando), abaContas(dados, quando)], {
     titulo: 'Controle Financeiro',
     autor: 'Controle Financeiro',

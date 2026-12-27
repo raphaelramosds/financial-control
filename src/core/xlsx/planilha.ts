@@ -366,7 +366,7 @@ const rels = (itens: { id: string; tipo: string; alvo: string }[]) =>
     .join('')}</Relationships>`
 
 /** Monta o arquivo .xlsx com as abas na ordem dada. */
-export function gerarXlsx(abas: Aba[], opcoes: { titulo?: string; autor?: string; quando?: Date } = {}): Buffer {
+export function gerarXlsx(abas: Aba[], opcoes: { titulo?: string; autor?: string; quando?: Date } = {}): Uint8Array {
   const quando = opcoes.quando ?? new Date()
   const arquivos: { nome: string; conteudo: string }[] = []
   const overrides: string[] = [
