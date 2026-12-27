@@ -11,7 +11,7 @@ export const AbrirMenu = createContext<() => void>(() => {})
 function BotaoVoltar({ pai }: { pai: string }) {
   const voltar = useVoltar(pai)
   return (
-    <Button variant="ghost" size="icon" className="shrink-0" aria-label="Voltar" onClick={voltar}>
+    <Button variant="outline" size="icon" className="ml-2 shrink-0 border-foreground text-foreground" aria-label="Voltar" onClick={voltar}>
       <ArrowLeft className="h-6 w-6" />
     </Button>
   )
