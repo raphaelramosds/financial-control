@@ -3,6 +3,7 @@
 //   build/icon.png      1024x1024 (electron-builder)
 //   build/icon.ico      16..256 px (instalador e executável Windows)
 //   resources/icon.png  512x512 (ícone da janela)
+//   src/web/public/     ícones do app instalado pela web
 const { app, BrowserWindow } = require('electron')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -38,7 +39,7 @@ function montarIco(pngs) {
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ show: false, webPreferences: { offscreen: true } })
   await win.loadURL('data:text/html,<html><body></body></html>')
-  const renderizar = (tamanho) =>
+  const renderizar = (tamanho, fonte = svg) =>
     win.webContents.executeJavaScript(`new Promise((ok, erro) => {
       const img = new Image()
       img.onload = () => {
@@ -50,9 +51,9 @@ app.whenReady().then(async () => {
         ok(c.toDataURL('image/png').split(',')[1])
       }
       img.onerror = erro
-      img.src = 'data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}'
+      img.src = 'data:image/svg+xml;base64,${Buffer.from(fonte).toString('base64')}'
     })`)
-  const png = async (tamanho) => Buffer.from(await renderizar(tamanho), 'base64')
+  const png = async (tamanho, fonte) => Buffer.from(await renderizar(tamanho, fonte), 'base64')
 
   fs.mkdirSync(path.join(raiz, 'resources'), { recursive: true })
   fs.writeFileSync(path.join(raiz, 'build', 'icon.png'), await png(1024))
@@ -60,6 +61,14 @@ app.whenReady().then(async () => {
   const pngs = []
   for (const tamanho of TAMANHOS_ICO) pngs.push({ tamanho, dados: await png(tamanho) })
   fs.writeFileSync(path.join(raiz, 'build', 'icon.ico'), montarIco(pngs))
-  console.log('Ícones gerados em build/ e resources/')
+
+  // o Android e o iPhone recortam o ícone do seu jeito: para eles, o fundo vai até a borda
+  const inteiro = svg.replaceAll('rx="232"', 'rx="0"')
+  const web = path.join(raiz, 'src', 'web', 'public')
+  fs.writeFileSync(path.join(web, 'icone-192.png'), await png(192))
+  fs.writeFileSync(path.join(web, 'icone-512.png'), await png(512))
+  fs.writeFileSync(path.join(web, 'icone-mascara-512.png'), await png(512, inteiro))
+  fs.writeFileSync(path.join(web, 'icone-apple.png'), await png(180, inteiro))
+  console.log('Ícones gerados em build/, resources/ e src/web/public/')
   app.exit(0)
 })

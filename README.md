@@ -31,6 +31,7 @@ Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em rel
 | `pnpm typecheck` | Checagem de tipos (main/preload, renderer e web) |
 | `pnpm build` | Build de produção em `out/` |
 | `pnpm build:web` | Build da versão web em `dist-web/` |
+| `pnpm preview:web` | Abre o build da versão web em `http://localhost:4173` |
 | `pnpm dist` | Gera o instalador Windows em `dist/` |
 | `pnpm db:generate --name <nome>` | Gera uma nova migração a partir de `src/core/db/schema.ts` |
 | `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
@@ -52,11 +53,14 @@ Para usar os dados do desktop, faça um backup nele e abra o arquivo na web em *
 Com o celular na mesma rede Wi-Fi, rode `pnpm dev:web --host` e abra no celular o endereço **Network** mostrado no terminal. Se o Windows perguntar, permita o acesso em redes privadas. Use só para testar, como visitante: o Google não aceita login nesse endereço, os dados ficam presos a ele e a proteção contra duas abas é reduzida.
 
 ### Conferir o build de produção
-Pare o `pnpm dev:web` e rode:
 ```
 pnpm build:web
-pnpm exec vite preview --config vite.web.config.ts
+pnpm preview:web
 ```
+Abra [http://localhost:4173](http://localhost:4173). É outro endereço, então os dados são separados dos de `pnpm dev:web`, e o login só funciona se você autorizar essa origem no Google Cloud.
+
+### Uso sem internet e versões novas
+No build de produção, o app pode ser instalado e abre sem internet; só o login e a sincronização precisam de conexão. Quando há uma versão nova, um aviso oferece **Atualizar**. Até lá, a versão atual continua funcionando.
 
 ## Login e Google Drive
 O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Sincronizar dados** (na barra lateral ou, no celular, no topo da tela) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).

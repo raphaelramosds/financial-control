@@ -2,7 +2,7 @@
 
 **Resultado:** PWA em `https://financeiro.raphaelr.dev`, sem servidor. O app Electron continua funcionando, com a mesma interface e o mesmo formato `.db`.
 
-**Situação em 27/12/2026:** etapas 1 a 5 com commit na branch `web-prototipo`. Próxima: etapa 6.
+**Situação em 27/12/2026:** etapas 1 a 5 e a parte de código da etapa 6 estão na `main`, versão 1.2.0. Próximo: configurar as contas (Cloudflare, Netlify e Google).
 
 ## 1. Protótipo — concluído
 - O banco roda no navegador com `sql.js`, passa nos mesmos testes do desktop e persiste no IndexedDB. O `.db` vai e volta entre os dois.
@@ -41,21 +41,29 @@
 - **Falta:** login e sincronização com a conta real em `http://localhost:5173`. No celular, só depois da publicação, porque o Google exige HTTPS.
 
 ## 6. Cloudflare e domínio
-- Transformar em PWA: manifesto, ícones e service worker para uso offline, com aviso de versão nova.
-- Criar o projeto no Pages ligado ao GitHub: build `pnpm build:web`, saída `dist-web`, `main` em produção, com `WEB_GOOGLE_CLIENT_ID` nas variáveis de build.
-- Impedir que o build do Cloudflare baixe o Electron: o `postinstall` atual sempre executa `install-electron`.
-- Definir em `_headers` a CSP (WebAssembly e Google) e o cache. A CSP do protótipo já funcionou e serve de base.
-- Adicionar `financeiro.raphaelr.dev` em Pages → Custom domains e **só depois** criar o CNAME `financeiro` → `<projeto>.pages.dev`.
-- **O CNAME é criado na Netlify** (Domains → raphaelr.dev → DNS records), que controla o DNS do domínio. Um registro na Hostinger não teria efeito. Não trocar os nameservers, para não derrubar o site atual.
-- No Google Cloud, autorizar a origem `https://financeiro.raphaelr.dev` e conferir o domínio na tela de consentimento.
+**No código — concluído**
+- App instalável, com uso sem internet e aviso de versão nova (`src/web/sw.js`, `src/web/atualizacao.ts`). Uma publicação incompleta não substitui a versão que funciona.
+- Cabeçalhos de segurança e cache em `src/web/public/_headers`; o restante da CSP fica em `src/web/index.html`.
+- O build do Cloudflare não baixa o Electron, e falha com uma mensagem clara se faltar `WEB_GOOGLE_CLIENT_ID`.
+- Conferido no Edge, com um servidor que imita o Pages, e com uma instalação limpa.
+
+**Nas contas — a fazer, nesta ordem**
+1. **GitHub:** código na `main` — concluído.
+2. **Cloudflare:** Workers & Pages → criar um projeto **Pages** ligado ao repositório `financial-control`.
+   - Branch de produção: `main`. Build: `pnpm build:web`. Saída: `dist-web`.
+   - Variáveis: `WEB_GOOGLE_CLIENT_ID` (o mesmo valor do `.env`) e `PNPM_VERSION` = `12.23.0`. **Não cadastrar nenhuma `DESKTOP_*`.** A versão do Node vem do `.node-version`.
+3. **Cloudflare:** no projeto, Custom domains → adicionar `financeiro.raphaelr.dev`.
+4. **Netlify, só depois do passo 3:** Domains → raphaelr.dev → DNS records → CNAME `financeiro` → `<projeto>.pages.dev`. A Netlify controla o DNS; um registro na Hostinger não teria efeito. Não trocar os nameservers, para não derrubar o site atual.
+5. **Google Cloud:** no cliente "Aplicativo da Web", autorizar a origem `https://financeiro.raphaelr.dev` e conferir o domínio na tela de consentimento.
 
 ## 7. Validação e entrega
 - Desktop: testes, typecheck, instalador, dados existentes, backup, Excel e Drive.
 - Web: Chrome, Edge, Firefox e Safari/iPhone; offline, duas abas e sincronização nos dois sentidos com o desktop.
+- iPhone: testar o login também com o app instalado na tela de início, que abre a janela do Google de outro jeito.
 - Celular: todas as telas e diálogos em 360, 390, 768 e 1280 px, sem rolagem horizontal, e em um iPhone e um Android reais.
 - Atualizar o README e o BACKUP.md com a versão publicada.
 - Entregar em PRs separados: protótipo e núcleo, telas no navegador, celular, Google e publicação. Voltar uma versão = reverter o deploy no Pages.
 
 ## Preciso de você
-- **Agora:** testar o login e a sincronização com a conta real e autorizar o início da etapa 6.
+- **Agora:** testar o login e a sincronização com a conta real e criar o projeto no Cloudflare Pages.
 - **Na publicação:** ligar o Cloudflare ao GitHub, criar o CNAME na Netlify e autorizar a origem de produção no Google.

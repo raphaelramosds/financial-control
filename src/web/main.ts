@@ -3,6 +3,7 @@ import '@renderer/styles.css'
 import { mensagemDeErro } from '../core/api'
 import { nomeBackup } from '../core/backup'
 import { criarApiWeb } from './api'
+import { prepararOffline } from './atualizacao'
 import { abrirArmazenamento, type Armazenamento } from './armazenamento'
 import { bancoEmUso, SEM_CONTAS } from './contas'
 import { criarGoogleWeb, criarPedirToken } from './google'
@@ -71,6 +72,7 @@ async function iniciar(): Promise<void> {
   // pede para o navegador não descartar os dados quando faltar espaço
   void navigator.storage?.persist?.().catch(() => false)
   await import('@renderer/main') // só agora: as telas leem window.api ao carregar
+  if (import.meta.env.PROD) prepararOffline().catch((e) => console.error('O app não ficou disponível sem internet:', e))
 }
 
 void iniciar()

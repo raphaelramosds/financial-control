@@ -1,0 +1,10 @@
+# Cabeçalhos do Cloudflare Pages. O restante da CSP está em src/web/index.html, para valer também no desenvolvimento.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+
+# O nome destes arquivos muda junto com o conteúdo
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
