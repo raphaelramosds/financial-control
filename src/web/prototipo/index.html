@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Protótipo web · Controle Financeiro</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 0 auto; padding: 1rem; color: #0f172a; }
+      button { font: inherit; min-height: 44px; padding: 0 1rem; }
+      li { margin: .4rem 0; overflow-wrap: anywhere; }
+      .ok::marker { content: '✅ '; }
+      .erro::marker { content: '❌ '; }
+      .info::marker { content: 'ℹ️ '; }
+    </style>
+  </head>
+  <body>
+    <h1>Protótipo web</h1>
+    <h2>1. Banco no navegador</h2>
+    <ul id="banco"></ul>
+    <h2>2. Google Drive</h2>
+    <p>Lê os dados do app desktop <strong>sem alterá-los</strong>. O envio é testado com um arquivo à parte (<code>teste-prototipo-web.db</code>), apagado no fim.</p>
+    <button id="testar" type="button" disabled>Entrar com o Google e testar</button>
+    <ul id="drive"></ul>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
