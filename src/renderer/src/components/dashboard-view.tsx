@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router-dom'
 import { VERMELHO } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
-import { andamentoParcelas, ehAPrazo, valorNoMes } from '@shared/parcelas'
+import { andamentoParcelas, valorNoMes } from '@shared/parcelas'
 import type { Dashboard, EconomiaComValor } from '@shared/types'
-import { DESTINO_LABEL } from '@renderer/lib/contas'
+import { useCategorias } from '@renderer/lib/api'
+import { cobradaNoMes, DESTINO_LABEL } from '@renderer/lib/contas'
 import { CLIQUE, cn } from '@renderer/lib/utils'
 import { ChartEconomias, ChartContasReceitas, ChartTransporte, VERDE, type TipoLancamento } from './charts'
 import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
@@ -100,40 +101,81 @@ function porcentagem(valor: Cents, total: Cents): string {
   return p > 0 && p < 1 ? '<1%' : `${Math.round(p)}%`
 }
 
-/** Lista dos lançamentos de contas ou receitas fixas, do maior para o menor valor. */
+interface Lancamento {
+  id: number
+  nome: string
+  valor: Cents
+  parcela?: string | null
+}
+
+const somar = (itens: Lancamento[]): Cents => itens.reduce((s, x) => s + x.valor, 0)
+
+/** Lançamentos do maior para o menor valor, com a participação de cada um no total. */
+function ListaLancamentos({ itens, total }: { itens: Lancamento[]; total: Cents }) {
+  return (
+    <ul className="divide-y divide-border">
+      {[...itens]
+        .sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome))
+        .map((x) => (
+          <li key={x.id} className="flex items-center gap-3 py-2">
+            <span className="min-w-0 flex-1 truncate">
+              {x.nome}
+              {x.parcela && <span className="ml-2 text-xs text-muted">{x.parcela}</span>}
+            </span>
+            <span className="tabular">{formatBRL(x.valor)}</span>
+            <span className="w-12 text-right text-xs tabular text-muted">{porcentagem(x.valor, total)}</span>
+          </li>
+        ))}
+    </ul>
+  )
+}
+
+/** Lançamentos do mês: as contas em seções por categoria, com subtotal; as receitas, que não têm categoria, numa lista só. */
 function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null; d: Dashboard; onFechar: () => void }) {
   const { mes } = d.orcamento
-  const contas = d.contasFixas
-    .map((c) => ({ id: c.id, nome: c.descricao, valor: valorNoMes(c, mes), parcela: andamentoParcelas(c, mes, mesLabel), aPrazo: ehAPrazo(c) }))
-    .filter((c) => !c.aPrazo || c.valor > 0)
-  const receitas = d.receitasFixas.map((r) => ({ id: r.id, nome: r.descricao, valor: r.valor, parcela: null }))
-  const itens = [...(tipo === 'contas' ? contas : tipo === 'receitas' ? receitas : [])]
-    .sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome))
-  const total = itens.reduce((s, x) => s + x.valor, 0)
-  const cor = tipo === 'contas' ? VERMELHO : VERDE
+  const { data: categorias = [] } = useCategorias()
+  const contas = d.contasFixas.filter((c) => cobradaNoMes(c, mes))
+  const secoes = categorias
+    .map((cat) => ({
+      id: cat.id,
+      nome: cat.nome,
+      itens: contas
+        .filter((c) => c.categoriaId === cat.id)
+        .map((c): Lancamento => ({ id: c.id, nome: c.descricao, valor: valorNoMes(c, mes), parcela: andamentoParcelas(c, mes, mesLabel) }))
+    }))
+    .filter((x) => x.itens.length > 0)
+  const receitas = d.receitasFixas.map((r): Lancamento => ({ id: r.id, nome: r.descricao, valor: r.valor }))
+  const itens = tipo === 'contas' ? secoes.flatMap((x) => x.itens) : receitas
+  const total = somar(itens)
   return (
     <Dialog open={tipo !== null} onOpenChange={(o) => !o && onFechar()} title={tipo === 'contas' ? 'Contas fixas' : 'Receitas fixas'}>
       {itens.length === 0 ? (
         <EmptyState>Nenhum lançamento cadastrado.</EmptyState>
       ) : (
-        <ul className="divide-y divide-border text-sm">
-          {itens.map((x) => (
-            <li key={x.id} className="flex items-center gap-3 py-2">
-              <span className="min-w-0 flex-1 truncate">
-                {x.nome}
-                {x.parcela && <span className="ml-2 text-xs text-muted">{x.parcela}</span>}
-              </span>
-              <span className="tabular">{formatBRL(x.valor)}</span>
-              <span className="w-12 text-right text-xs tabular text-muted">{porcentagem(x.valor, total)}</span>
-            </li>
-          ))}
-          <li className="flex items-center gap-3 py-2 font-semibold">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: cor }} aria-hidden />
+        <div className="space-y-4 text-sm">
+          {tipo === 'contas' ? (
+            secoes.map((x) => (
+              <section key={x.id} aria-labelledby={`categoria-${x.id}`}>
+                <div className="flex items-center gap-3 border-b border-border py-2 font-semibold">
+                  <h3 id={`categoria-${x.id}`} className="min-w-0 flex-1 truncate">
+                    {x.nome}
+                  </h3>
+                  <span className="tabular">{formatBRL(somar(x.itens))}</span>
+                  <span className="w-12 text-right text-xs tabular text-muted">{porcentagem(somar(x.itens), total)}</span>
+                </div>
+                <ListaLancamentos itens={x.itens} total={total} />
+              </section>
+            ))
+          ) : (
+            <ListaLancamentos itens={itens} total={total} />
+          )}
+          <p className="flex items-center gap-3 border-t border-border pt-3 font-semibold">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: tipo === 'contas' ? VERMELHO : VERDE }} aria-hidden />
             <span className="flex-1">Total</span>
             <span className="tabular">{formatBRL(total)}</span>
             <span className="w-12" />
-          </li>
-        </ul>
+          </p>
+        </div>
       )}
     </Dialog>
   )
