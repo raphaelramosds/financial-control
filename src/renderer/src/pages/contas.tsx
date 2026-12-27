@@ -43,7 +43,7 @@ export function ContasPage() {
       title="Contas"
       pai="/inicio"
       acao={
-        <Button asChild variant="tint">
+        <Button asChild>
           <Link to="/contas/controle">Controle</Link>
         </Button>
       }

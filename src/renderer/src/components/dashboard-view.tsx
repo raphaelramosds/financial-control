@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom'
 import { VERMELHO } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
-import { andamentoParcelas, ehAPrazo, numeroParcela, valorNoMes } from '@shared/parcelas'
+import { andamentoParcelas, ehAPrazo, valorNoMes } from '@shared/parcelas'
 import type { Dashboard, EconomiaComValor } from '@shared/types'
 import { DESTINO_LABEL } from '@renderer/lib/contas'
 import { CLIQUE, cn } from '@renderer/lib/utils'
-import { ChartEconomias, ChartContasReceitas, ChartParcelas, ChartTransporte, VERDE, type TipoLancamento } from './charts'
+import { ChartEconomias, ChartContasReceitas, ChartTransporte, VERDE, type TipoLancamento } from './charts'
 import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
 
 export function StatCard({
@@ -185,8 +185,6 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
   const [economiaAberta, setEconomiaAberta] = useState<EconomiaComValor | null>(null)
   const temCalculada = o.economias.some((e) => e.calculada)
   const navegar = useNavigate()
-  // contas ainda não quitadas: o tom de cada uma no gráfico não muda com o filtro de período
-  const contasAPrazo = d.contasFixas.filter(ehAPrazo).filter((c) => numeroParcela(c, o.mes) <= c.parcelas)
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3 print:grid-cols-3">
@@ -247,25 +245,14 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
         </Card>
         <Card className="lg:col-span-2 print:col-span-2 break-inside-avoid">
           <CardHeader
-            title="Contas a prazo"
-            description="Valor das parcelas em cada mês, do atual em diante"
-            actions={animar && <LinkConfigurar para="/contas/controle" rotulo="Configurar contas a prazo" />}
+            title="Gastos com aplicativos de transporte"
+            actions={animar && <LinkConfigurar para="/relatorios/transporte" rotulo="Configurar gastos com transporte" />}
           />
           <div className="p-2 sm:p-4">
-            {d.contasFixas.some(ehAPrazo) ? <ChartParcelas dados={d.parcelasPorMes} contas={contasAPrazo} animar={animar} /> : <EmptyState>Nenhuma conta a prazo cadastrada.</EmptyState>}
+            <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />
           </div>
         </Card>
       </div>
-
-      <Card className="break-inside-avoid">
-        <CardHeader
-          title="Gastos com aplicativos de transporte"
-          actions={animar && <LinkConfigurar para="/relatorios/transporte" rotulo="Configurar gastos com transporte" />}
-        />
-        <div className="p-2 sm:p-4">
-          <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />
-        </div>
-      </Card>
 
       <LancamentosDialog tipo={detalhe} d={d} onFechar={() => setDetalhe(null)} />
       <ComposicaoDialog economia={economiaAberta} onFechar={() => setEconomiaAberta(null)} />

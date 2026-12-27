@@ -1,7 +1,6 @@
 import {
   Bar,
   BarChart,
-  BarStack,
   CartesianGrid,
   Cell,
   ComposedChart,
@@ -14,10 +13,9 @@ import {
   YAxis
 } from 'recharts'
 import { useState } from 'react'
-import { corDoApp, TONS_DESPESA, tomDespesa, VERMELHO } from '@shared/cores'
+import { corDoApp, VERMELHO } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
-import { valorParcela, type ContaAPrazo, type ParcelasDoMes } from '@shared/parcelas'
 import type { Dashboard } from '@shared/types'
 import { CLIQUE, useTelaEstreita } from '@renderer/lib/utils'
 import { EmptyState } from './ui'
@@ -34,7 +32,7 @@ const TEXTO_MUDO = '#64748b'
 const GRADE = '#e2e8f0'
 
 const reais = (c: number) => formatBRL(c)
-/** Rótulo curto para a tela do celular: "1.142". O valor exato aparece ao tocar na coluna. */
+/** Rótulo curto, para o celular ou muitos meses: "1.142". O valor exato aparece ao tocar na coluna. */
 const semCentavos = (c: number) => Math.round(c / 100).toLocaleString('pt-BR')
 /** No celular, com mais meses que isto, os rótulos de valor se sobrepõem. */
 const MAX_ROTULOS_ESTREITA = 7
@@ -130,91 +128,7 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
             maxBarSize={40}
           />
         ))}
-        {(!estreita || dados.length <= MAX_ROTULOS_ESTREITA) && rotulosAcima('total', estreita)}
-      </ComposedChart>
-    </ResponsiveContainer>
-  )
-}
-
-interface SerieParcelas {
-  nome: string
-  cor: string
-  contaIds: number[]
-}
-
-/**
- * Uma série por conta, da maior parcela (tom mais escuro) à menor (mais claro).
- * Se não houver tons para todas, as menores viram "Outras contas".
- */
-function seriesParcelas(contas: ContaAPrazo[]): SerieParcelas[] {
-  const parcela = (c: ContaAPrazo) => valorParcela(c.valor, c.parcelas)
-  const ordenadas = [...contas].sort((a, b) => parcela(b) - parcela(a) || a.descricao.localeCompare(b.descricao))
-  const cabem = ordenadas.length <= TONS_DESPESA.length ? ordenadas.length : TONS_DESPESA.length - 1
-  const series = ordenadas.slice(0, cabem).map((c) => ({ nome: c.descricao, contaIds: [c.id] }))
-  if (ordenadas.length > cabem) series.push({ nome: 'Outras contas', contaIds: ordenadas.slice(cabem).map((c) => c.id) })
-  return series.map((s, i) => ({ ...s, cor: tomDespesa(i, series.length) }))
-}
-
-/** Caixa do gráfico de contas a prazo: as parcelas cobradas no mês e, se houver mais de uma, o total. */
-function TooltipParcelas({ active, payload, series }: { active?: boolean; payload?: readonly { payload?: unknown }[]; series: SerieParcelas[] }) {
-  const m = payload?.[0]?.payload as ParcelasDoMes | undefined
-  if (!active || !m) return null
-  return (
-    <div className="max-w-xs rounded-md border bg-white px-3 py-2 text-xs shadow-md" style={{ borderColor: GRADE, color: TEXTO }}>
-      <p className="mb-1 font-bold">{mesLabel(m.mes)}</p>
-      {m.itens.length === 0 && <p style={{ color: TEXTO_MUDO }}>Nenhuma parcela neste mês</p>}
-      {[...m.itens].sort((a, b) => b.valor - a.valor || a.descricao.localeCompare(b.descricao)).map((x) => (
-        <p key={x.contaId} className="flex items-center gap-2 py-0.5">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: series.find((s) => s.contaIds.includes(x.contaId))?.cor }} />
-          <span className="min-w-0 truncate">{x.descricao}</span>
-          <span style={{ color: TEXTO_MUDO }}>
-            {x.numero}/{x.parcelas}
-          </span>
-          <span className="ml-auto pl-4 tabular">{reais(x.valor)}</span>
-        </p>
-      ))}
-      {m.itens.length > 1 && (
-        <p className="mt-1 flex justify-between border-t pt-1 font-semibold" style={{ borderColor: GRADE }}>
-          <span>Total</span>
-          <span className="pl-4 tabular">{reais(m.total)}</span>
-        </p>
-      )}
-    </div>
-  )
-}
-
-/** O valor cabe escrito acima de cada barra? Se não, fica só no tooltip e no eixo (a partir de R$ 1.000 o texto é mais largo). */
-const cabeRotulo = (dados: ParcelasDoMes[]) => dados.length <= (dados.some((m) => m.total >= 100000) ? 8 : 9)
-
-/** Meses × valor das parcelas, empilhadas por conta (a maior no topo, mais escura), com o total do mês no topo. */
-export function ChartParcelas({ dados, contas, animar = true, altura = 260 }: ChartProps & { dados: ParcelasDoMes[]; contas: ContaAPrazo[] }) {
-  const estreita = useTelaEstreita()
-  if (dados.length === 0) return <EmptyState>Nenhuma parcela do mês atual em diante no período.</EmptyState>
-  const series = seriesParcelas(contas)
-  // O Recharts empilha as barras na ordem em que foram montadas: se a ordem das contas muda, o gráfico é recriado.
-  const ordem = series.map((s) => s.contaIds[0]).join('-')
-  return (
-    <ResponsiveContainer width="100%" height={altura}>
-      <ComposedChart key={ordem} data={dados} margin={{ top: 22, right: 8, left: estreita ? 0 : 8, bottom: 0 }}>
-        <CartesianGrid vertical={false} stroke={GRADE} />
-        <XAxis dataKey="mes" tickFormatter={mesLabel} {...eixo} />
-        <YAxis {...eixoValores(estreita)} />
-        <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipParcelas active={p.active} payload={p.payload} series={series} />} />
-        <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={(item) => series.findIndex((s) => s.cor === item.color)} formatter={(v) => <span style={{ color: TEXTO }}>{v}</span>} />
-        <BarStack radius={[4, 4, 0, 0]}>
-          {/* a primeira barra fica na base: do tom mais claro ao mais escuro, que termina no topo */}
-          {[...series].reverse().map((s) => (
-            <Bar
-              key={s.contaIds[0]}
-              dataKey={(m: ParcelasDoMes) => m.itens.filter((x) => s.contaIds.includes(x.contaId)).reduce((a, x) => a + x.valor, 0)}
-              name={s.nome}
-              fill={s.cor}
-              maxBarSize={40}
-              isAnimationActive={animar}
-            />
-          ))}
-        </BarStack>
-        {(estreita ? dados.length <= MAX_ROTULOS_ESTREITA : cabeRotulo(dados)) && rotulosAcima('total', estreita || dados.length > MAX_ROTULOS_ESTREITA)}
+        {(!estreita || dados.length <= MAX_ROTULOS_ESTREITA) && rotulosAcima('total', estreita || dados.length > MAX_ROTULOS_ESTREITA)}
       </ComposedChart>
     </ResponsiveContainer>
   )

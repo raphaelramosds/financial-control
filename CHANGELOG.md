@@ -11,7 +11,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - **Contas** mostra o que há para pagar em cada mês. O cadastro fica em **Controle** e, nas contas parceladas, pede o **valor da parcela** no lugar do valor total.
 - **Economias** agrupa as economias por banco, com o saldo de cada um, e lista as contas que nenhuma economia paga.
 - **"Quanto sobra?"** desconta todas as contas do mês. Antes, as contas mensais sem economia ficavam de fora, então o valor pode diminuir. A planilha acompanha a mudança.
-- O gráfico de gastos com transporte usa tons de vermelho, como o de contas a prazo, no app e na planilha.
+- O gráfico de gastos com transporte usa tons de vermelho, no app e na planilha.
+- O gráfico **Contas a prazo** saiu de Relatórios; ele continua na planilha exportada.
 - Os gráficos, a planilha, o transporte por aplicativo e os saldos por mês ficam em **Relatórios**.
 
 ### Adicionado
