@@ -1,6 +1,7 @@
 import {
   Bar,
   BarChart,
+  BarStack,
   CartesianGrid,
   Cell,
   ComposedChart,
@@ -16,6 +17,7 @@ import { useState } from 'react'
 import { corDoApp } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
+import { valorParcela, type ContaAPrazo, type ParcelasDoMes } from '@shared/parcelas'
 import type { Dashboard } from '@shared/types'
 import { EmptyState } from './ui'
 
@@ -26,6 +28,8 @@ import { EmptyState } from './ui'
  */
 export const VERDE = '#1e8e3e'
 export const VERMELHO = '#d93025'
+/** Tons das contas a prazo, do mais escuro (maior parcela) ao mais claro (menor). */
+const VERMELHOS = ['#7f0d0d', '#ad1c15', '#d93025', '#ef7b70', '#f6aea9', '#fad2cf']
 
 const TEXTO = '#334155'
 const TEXTO_MUDO = '#64748b'
@@ -122,6 +126,95 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
           />
         ))}
         {rotulosAcima('total')}
+      </ComposedChart>
+    </ResponsiveContainer>
+  )
+}
+
+interface SerieParcelas {
+  nome: string
+  cor: string
+  contaIds: number[]
+}
+
+/** Tom da série `i` de `n`: com poucas séries, pula tons para que elas se distingam bem. */
+function tomParcela(i: number, n: number): string {
+  if (n === 1) return VERMELHO
+  return VERMELHOS[n >= VERMELHOS.length ? i : Math.round((i * (VERMELHOS.length - 2)) / (n - 1))]
+}
+
+/**
+ * Uma série por conta, da maior parcela (tom mais escuro) à menor (mais claro).
+ * Se não houver tons para todas, as menores viram "Outras contas".
+ */
+function seriesParcelas(contas: ContaAPrazo[]): SerieParcelas[] {
+  const parcela = (c: ContaAPrazo) => valorParcela(c.valor, c.parcelas)
+  const ordenadas = [...contas].sort((a, b) => parcela(b) - parcela(a) || a.descricao.localeCompare(b.descricao))
+  const cabem = ordenadas.length <= VERMELHOS.length ? ordenadas.length : VERMELHOS.length - 1
+  const series = ordenadas.slice(0, cabem).map((c) => ({ nome: c.descricao, contaIds: [c.id] }))
+  if (ordenadas.length > cabem) series.push({ nome: 'Outras contas', contaIds: ordenadas.slice(cabem).map((c) => c.id) })
+  return series.map((s, i) => ({ ...s, cor: tomParcela(i, series.length) }))
+}
+
+/** Caixa do gráfico de contas a prazo: as parcelas cobradas no mês e, se houver mais de uma, o total. */
+function TooltipParcelas({ active, payload, series }: { active?: boolean; payload?: readonly { payload?: unknown }[]; series: SerieParcelas[] }) {
+  const m = payload?.[0]?.payload as ParcelasDoMes | undefined
+  if (!active || !m) return null
+  return (
+    <div className="max-w-xs rounded-md border bg-white px-3 py-2 text-xs shadow-md" style={{ borderColor: GRADE, color: TEXTO }}>
+      <p className="mb-1 font-bold">{mesLabel(m.mes)}</p>
+      {m.itens.length === 0 && <p style={{ color: TEXTO_MUDO }}>Nenhuma parcela neste mês</p>}
+      {[...m.itens].sort((a, b) => b.valor - a.valor || a.descricao.localeCompare(b.descricao)).map((x) => (
+        <p key={x.contaId} className="flex items-center gap-2 py-0.5">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: series.find((s) => s.contaIds.includes(x.contaId))?.cor }} />
+          <span className="min-w-0 truncate">{x.descricao}</span>
+          <span style={{ color: TEXTO_MUDO }}>
+            {x.numero}/{x.parcelas}
+          </span>
+          <span className="ml-auto pl-4 tabular">{reais(x.valor)}</span>
+        </p>
+      ))}
+      {m.itens.length > 1 && (
+        <p className="mt-1 flex justify-between border-t pt-1 font-semibold" style={{ borderColor: GRADE }}>
+          <span>Total</span>
+          <span className="pl-4 tabular">{reais(m.total)}</span>
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** O valor cabe escrito acima de cada barra? Se não, fica só no tooltip e no eixo (a partir de R$ 1.000 o texto é mais largo). */
+const cabeRotulo = (dados: ParcelasDoMes[]) => dados.length <= (dados.some((m) => m.total >= 100000) ? 8 : 9)
+
+/** Meses × valor das parcelas, empilhadas por conta (a maior no topo, mais escura), com o total do mês no topo. */
+export function ChartParcelas({ dados, contas, animar = true, altura = 260 }: ChartProps & { dados: ParcelasDoMes[]; contas: ContaAPrazo[] }) {
+  if (dados.length === 0) return <EmptyState>Nenhuma parcela do mês atual em diante no período.</EmptyState>
+  const series = seriesParcelas(contas)
+  // O Recharts empilha as barras na ordem em que foram montadas: se a ordem das contas muda, o gráfico é recriado.
+  const ordem = series.map((s) => s.contaIds[0]).join('-')
+  return (
+    <ResponsiveContainer width="100%" height={altura}>
+      <ComposedChart key={ordem} data={dados} margin={{ top: 22, right: 8, left: 8, bottom: 0 }}>
+        <CartesianGrid vertical={false} stroke={GRADE} />
+        <XAxis dataKey="mes" tickFormatter={mesLabel} {...eixo} />
+        <YAxis tickFormatter={reaisCurto} {...eixo} axisLine={false} width={72} />
+        <Tooltip cursor={tooltip.cursor} content={(p) => <TooltipParcelas active={p.active} payload={p.payload} series={series} />} />
+        <Legend wrapperStyle={{ fontSize: 12 }} itemSorter={(item) => series.findIndex((s) => s.cor === item.color)} formatter={(v) => <span style={{ color: TEXTO }}>{v}</span>} />
+        <BarStack radius={[4, 4, 0, 0]}>
+          {/* a primeira barra fica na base: do tom mais claro ao mais escuro, que termina no topo */}
+          {[...series].reverse().map((s) => (
+            <Bar
+              key={s.contaIds[0]}
+              dataKey={(m: ParcelasDoMes) => m.itens.filter((x) => s.contaIds.includes(x.contaId)).reduce((a, x) => a + x.valor, 0)}
+              name={s.nome}
+              fill={s.cor}
+              maxBarSize={40}
+              isAnimationActive={animar}
+            />
+          ))}
+        </BarStack>
+        {cabeRotulo(dados) && rotulosAcima('total')}
       </ComposedChart>
     </ResponsiveContainer>
   )
