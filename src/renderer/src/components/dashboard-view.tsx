@@ -1,13 +1,14 @@
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus, Settings } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { VERMELHO } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { andamentoParcelas, ehAPrazo, numeroParcela, valorNoMes } from '@shared/parcelas'
 import type { Dashboard, EconomiaComValor } from '@shared/types'
 import { DESTINO_LABEL } from '@renderer/lib/contas'
 import { CLIQUE, cn } from '@renderer/lib/utils'
-import { ChartEconomias, ChartContasReceitas, ChartParcelas, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
+import { ChartEconomias, ChartContasReceitas, ChartParcelas, ChartTransporte, VERDE, type TipoLancamento } from './charts'
 import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
 
 export function StatCard({

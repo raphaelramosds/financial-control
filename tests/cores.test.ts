@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
-import { corAutomaticaBanco, corDoBanco, CORES_AUTOMATICAS } from '@shared/cores'
+import { corAutomaticaBanco, corDoApp, corDoBanco, CORES_AUTOMATICAS, TONS_DESPESA } from '@shared/cores'
 import { aplicarMigracoes } from '../src/core/db'
 import inicial from '../src/core/db/migrations/0000_inicial.sql?raw'
 
@@ -24,6 +24,16 @@ describe('cor dos bancos', () => {
     expect(corDoBanco({ nome: 'Nubank', cor: '#123456' })).toBe('#123456')
     expect(corDoBanco({ nome: 'Nubank', cor: null })).toBe('#820ad1')
     expect(corDoBanco({ nome: 'Nubank', cor: 'roxo' })).toBe('#820ad1')
+  })
+})
+
+describe('cor dos aplicativos de transporte', () => {
+  it('usa tons de vermelho distintos, também com mais apps do que tons', () => {
+    expect(corDoApp('Uber', ['99', 'Uber'])).toBe(TONS_DESPESA[0])
+    const apps = ['99', 'Cabify', 'InDrive', 'Uber']
+    expect(new Set(apps.map((a) => corDoApp(a, apps))).size).toBe(4)
+    const muitos = Array.from({ length: 9 }, (_, i) => `App ${i}`)
+    for (const a of muitos) expect(TONS_DESPESA).toContain(corDoApp(a, muitos))
   })
 })
 

@@ -1,4 +1,4 @@
-/** Cores dos bancos. A cor salva pelo usuário tem prioridade; sem ela, usa-se a cor automática. */
+/** Cores dos bancos e dos gráficos de despesas. Nos bancos, a cor salva pelo usuário tem prioridade; sem ela, usa-se a cor automática. */
 
 export const COR_REGEX = /^#[0-9a-fA-F]{6}$/
 
@@ -45,15 +45,16 @@ export function corDoBanco(banco: { nome: string; cor: string | null }): string 
   return banco.cor && COR_REGEX.test(banco.cor) ? banco.cor : corAutomaticaBanco(banco.nome)
 }
 
-/** Cor fixa de cada aplicativo de transporte (a cor acompanha o app, não a posição na legenda). */
-const CORES_APPS: Record<string, string> = { uber: '#3c4043', '99': '#fbbc04' }
-const CORES_OUTROS_APPS = ['#4285f4', '#a142f4', '#12b5cb', '#fa7b17', '#f538a0', '#5f6368']
+export const VERMELHO = '#d93025'
+/** Tons das despesas nos gráficos empilhados, do mais escuro ao mais claro. */
+export const TONS_DESPESA = ['#7f0d0d', '#ad1c15', '#d93025', '#ef7b70', '#f6aea9', '#fad2cf']
 
-export function corDoApp(app: string): string {
-  const chave = app.trim().toLowerCase()
-  if (CORES_APPS[chave]) return CORES_APPS[chave]
-  // apps cadastrados pelo usuário: cor estável derivada do nome
-  let h = 0
-  for (const ch of chave) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return CORES_OUTROS_APPS[h % CORES_OUTROS_APPS.length]
+/** Tom da série `i` de `n`: com poucas séries, pula tons para que elas se distingam bem; com séries demais, os tons se repetem. */
+export function tomDespesa(i: number, n: number): string {
+  const total = TONS_DESPESA.length
+  if (n === 1) return VERMELHO
+  return TONS_DESPESA[n >= total ? i % total : Math.round((i * (total - 2)) / (n - 1))]
 }
+
+/** Tom de cada aplicativo de transporte. Depende da lista completa de apps, então não muda com o filtro de período. */
+export const corDoApp = (app: string, apps: string[]): string => tomDespesa(apps.length - 1 - apps.indexOf(app), apps.length)

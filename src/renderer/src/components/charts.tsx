@@ -14,7 +14,7 @@ import {
   YAxis
 } from 'recharts'
 import { useState } from 'react'
-import { corDoApp } from '@shared/cores'
+import { corDoApp, TONS_DESPESA, tomDespesa, VERMELHO } from '@shared/cores'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { valorParcela, type ContaAPrazo, type ParcelasDoMes } from '@shared/parcelas'
@@ -28,9 +28,6 @@ import { EmptyState } from './ui'
  * nome e valor, então a identificação nunca depende só da cor.
  */
 export const VERDE = '#1e8e3e'
-export const VERMELHO = '#d93025'
-/** Tons das contas a prazo, do mais escuro (maior parcela) ao mais claro (menor). */
-const VERMELHOS = ['#7f0d0d', '#ad1c15', '#d93025', '#ef7b70', '#f6aea9', '#fad2cf']
 
 const TEXTO = '#334155'
 const TEXTO_MUDO = '#64748b'
@@ -64,7 +61,7 @@ const eixoValores = (estreita: boolean) => ({ ...eixo, axisLine: false, width: e
 const tooltip = {
   formatter: (v: unknown) => reais(Number(v)),
   contentStyle: { borderRadius: 6, borderColor: GRADE, fontSize: 12, color: TEXTO },
-  // texto das linhas na cor padrão (por padrão o Recharts usa a cor da série, ilegível no amarelo do 99)
+  // texto das linhas na cor padrão (por padrão o Recharts usa a cor da série, ilegível nos tons claros)
   itemStyle: { color: TEXTO },
   labelStyle: { color: TEXTO },
   cursor: { fill: 'rgba(148,163,184,0.12)' }
@@ -125,7 +122,7 @@ export function ChartTransporte({ dados, apps, animar = true, altura = 260 }: Ch
             key={app}
             dataKey={app}
             stackId="t"
-            fill={corDoApp(app)}
+            fill={corDoApp(app, apps)}
             stroke="#ffffff"
             strokeWidth={1}
             radius={i === apps.length - 1 ? [4, 4, 0, 0] : 0}
@@ -145,12 +142,6 @@ interface SerieParcelas {
   contaIds: number[]
 }
 
-/** Tom da série `i` de `n`: com poucas séries, pula tons para que elas se distingam bem. */
-function tomParcela(i: number, n: number): string {
-  if (n === 1) return VERMELHO
-  return VERMELHOS[n >= VERMELHOS.length ? i : Math.round((i * (VERMELHOS.length - 2)) / (n - 1))]
-}
-
 /**
  * Uma série por conta, da maior parcela (tom mais escuro) à menor (mais claro).
  * Se não houver tons para todas, as menores viram "Outras contas".
@@ -158,10 +149,10 @@ function tomParcela(i: number, n: number): string {
 function seriesParcelas(contas: ContaAPrazo[]): SerieParcelas[] {
   const parcela = (c: ContaAPrazo) => valorParcela(c.valor, c.parcelas)
   const ordenadas = [...contas].sort((a, b) => parcela(b) - parcela(a) || a.descricao.localeCompare(b.descricao))
-  const cabem = ordenadas.length <= VERMELHOS.length ? ordenadas.length : VERMELHOS.length - 1
+  const cabem = ordenadas.length <= TONS_DESPESA.length ? ordenadas.length : TONS_DESPESA.length - 1
   const series = ordenadas.slice(0, cabem).map((c) => ({ nome: c.descricao, contaIds: [c.id] }))
   if (ordenadas.length > cabem) series.push({ nome: 'Outras contas', contaIds: ordenadas.slice(cabem).map((c) => c.id) })
-  return series.map((s, i) => ({ ...s, cor: tomParcela(i, series.length) }))
+  return series.map((s, i) => ({ ...s, cor: tomDespesa(i, series.length) }))
 }
 
 /** Caixa do gráfico de contas a prazo: as parcelas cobradas no mês e, se houver mais de uma, o total. */
