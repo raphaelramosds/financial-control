@@ -15,18 +15,26 @@ const nomeCurto = (mes: Mes): string => maiuscula(mesLabel(mes).slice(0, 3))
 
 function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void }) {
   const [antes, depois] = [mesAnterior(mes), proximoMes(mes)]
+  const atual = mesAtual()
   const classe = 'px-2 text-base font-normal text-muted'
   return (
-    <div className="mb-4 flex items-center justify-between @2xl:justify-start @2xl:gap-3">
-      <Button variant="ghost" className={classe} aria-label={`Mês anterior: ${mesLabel(antes)}`} onClick={() => onChange(antes)}>
-        <ChevronLeft className="h-6 w-6 text-foreground" /> {nomeCurto(antes)}
-      </Button>
-      <span className="flex h-10 items-center rounded-campo bg-tint px-4 font-semibold text-primary" aria-live="polite">
-        {maiuscula(mesLabel(mes).replace('/', ' '))}
-      </span>
-      <Button variant="ghost" className={classe} aria-label={`Próximo mês: ${mesLabel(depois)}`} onClick={() => onChange(depois)}>
-        {nomeCurto(depois)} <ChevronRight className="h-6 w-6 text-foreground" />
-      </Button>
+    <div className="mb-4 flex flex-col gap-2 @2xl:flex-row @2xl:items-center @2xl:gap-3">
+      <div className="flex items-center justify-between @2xl:justify-start @2xl:gap-3">
+        <Button variant="ghost" className={classe} aria-label={`Mês anterior: ${mesLabel(antes)}`} onClick={() => onChange(antes)}>
+          <ChevronLeft className="h-6 w-6 text-foreground" /> {nomeCurto(antes)}
+        </Button>
+        <span className="flex h-10 items-center rounded-campo bg-tint px-4 font-semibold text-primary" aria-live="polite">
+          {maiuscula(mesLabel(mes).replace('/', ' '))}
+        </span>
+        <Button variant="ghost" className={classe} aria-label={`Próximo mês: ${mesLabel(depois)}`} onClick={() => onChange(depois)}>
+          {nomeCurto(depois)} <ChevronRight className="h-6 w-6 text-foreground" />
+        </Button>
+      </div>
+      {mes !== atual && (
+        <Button variant="outline" size="sm" className="self-center" onClick={() => onChange(atual)}>
+          Mês atual
+        </Button>
+      )}
     </div>
   )
 }
