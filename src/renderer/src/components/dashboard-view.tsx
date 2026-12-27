@@ -195,10 +195,10 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3 print:grid-cols-3">
         <StatCard
-          titulo="Salário líquido"
-          valor={formatBRL(o.salarioLiquido)}
-          tom={o.salarioLiquido < 0 ? 'negativo' : undefined}
-          detalhe="Receitas fixas − contas fixas"
+          titulo="Quanto sobra?"
+          valor={formatBRL(o.quantoSobra)}
+          tom={o.quantoSobra < 0 ? 'negativo' : 'positivo'}
+          detalhe={detalheSobra(o)}
         />
         <StatCard titulo="Meta reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe="Múltiplo das contas fixas, sem as a prazo" />
         <StatCard
