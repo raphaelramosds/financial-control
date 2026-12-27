@@ -34,10 +34,10 @@ export function BotaoEntrar({ entrar, className, disabled }: { entrar: Entrar; c
 
 type Conflito = Extract<ResultadoSincronizacao, { status: 'conflito' }>
 
-/** Situação da sincronização, em uma linha. */
+/** Situação da sincronização, em uma linha, nas cores do menu. */
 function Situacao({ sessao, className }: { sessao: SessaoGoogle; className?: string }) {
-  if (sessao.alteracoesPendentes) return <p className={cn('text-xs font-medium text-amber-700', className)}>Alterações não sincronizadas</p>
-  return <p className={cn('text-xs text-muted', className)}>{sessao.ultimaSincronizacao ? `Última: ${dataHora(sessao.ultimaSincronizacao)}` : 'Ainda não sincronizado'}</p>
+  if (sessao.alteracoesPendentes) return <p className={cn('text-xs font-medium text-amber-300', className)}>Alterações não sincronizadas</p>
+  return <p className={cn('text-xs text-white/80', className)}>{sessao.ultimaSincronizacao ? `Última: ${dataHora(sessao.ultimaSincronizacao)}` : 'Ainda não sincronizado'}</p>
 }
 
 type Entrar = ReturnType<typeof useEntrar>
@@ -65,7 +65,7 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
     return (
       <div className="space-y-2">
         <BotaoEntrar entrar={entrar} className="w-full px-2" />
-        <p className="text-center text-xs text-muted">{entrar.isPending ? CONCLUA_LOGIN : 'Usando como visitante'}</p>
+        <p className="text-center text-xs text-white/80">{entrar.isPending ? CONCLUA_LOGIN : 'Usando como visitante'}</p>
       </div>
     )
   }

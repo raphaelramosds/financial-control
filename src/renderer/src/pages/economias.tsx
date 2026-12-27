@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
@@ -102,7 +103,7 @@ function BancoCard({ banco, economias, contas, saldos }: { banco: Banco; economi
 /** Lista de seleção da conta bancária a ver. */
 function EscolhaBanco({ bancos, escolhido, onEscolher }: { bancos: Banco[]; escolhido: Banco | undefined; onEscolher: (id: string) => void }) {
   return (
-    <Field label="Conta" className="@2xl:max-w-md">
+    <Field label="Conta" className="min-w-0 flex-1 @2xl:max-w-md">
       <Select value={escolhido?.id ?? ''} onChange={(e) => onEscolher(e.target.value)}>
         <option value="">Todas as contas</option>
         {bancos.map((b) => (
@@ -133,33 +134,41 @@ export function EconomiasPage() {
   // com um banco só não há o que escolher
   const escolhido = ordenados.length === 1 ? ordenados[0] : ordenados.find((b) => String(b.id) === busca.get('banco'))
   const podeCriar = bancos?.some((b) => b.ativo) ?? false
+  // no celular o texto encurta para "Nova" e, nas telas muito estreitas, fica só o ícone, para o título caber
+  const novaEconomia = (
+    <>
+      <Plus className="h-5 w-5" />
+      <span className="@max-xs:sr-only">
+        Nova<span className="@max-sm:sr-only"> economia</span>
+      </span>
+    </>
+  )
   return (
     <Page
       title="Economias"
-      rodape={
-        <div className="grid grid-cols-2 gap-3 @2xl:flex">
-          <Button asChild size="grande" variant={podeCriar ? 'tint' : 'default'} className="px-2">
-            <Link to="/bancos/novo">Novo banco</Link>
+      pai="/inicio"
+      acao={
+        podeCriar ? (
+          <Button asChild>
+            <Link to="/economias/nova">{novaEconomia}</Link>
           </Button>
-          {podeCriar ? (
-            <Button asChild size="grande" className="px-2">
-              <Link to="/economias/nova">Nova economia</Link>
-            </Button>
-          ) : (
-            <Button size="grande" variant="tint" className="px-2" disabled>
-              Nova economia
-            </Button>
-          )}
-        </div>
+        ) : (
+          <Button disabled>{novaEconomia}</Button>
+        )
       }
     >
       {!resumo || !bancos || !contas || !saldos ? (
         <Carregando />
       ) : (
         <div className="space-y-5">
-          {bancos.length > 1 && (
-            <EscolhaBanco bancos={ordenados} escolhido={escolhido} onEscolher={(id) => setBusca(id ? { banco: id } : {}, { replace: true })} />
-          )}
+          <div className="flex items-end gap-3">
+            {bancos.length > 1 && (
+              <EscolhaBanco bancos={ordenados} escolhido={escolhido} onEscolher={(id) => setBusca(id ? { banco: id } : {}, { replace: true })} />
+            )}
+            <Button asChild variant={podeCriar ? 'tint' : 'default'} className="h-12 shrink-0">
+              <Link to="/bancos/novo">Novo banco</Link>
+            </Button>
+          </div>
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}

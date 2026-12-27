@@ -21,8 +21,11 @@
   --color-muted: #64748b;
   --color-primary: #15803d;
   --color-primary-foreground: #ffffff;
-  /* Fundo do item ativo, dos botões secundários e do cabeçalho dos bancos. */
+  /* Fundo dos botões secundários e do cabeçalho dos bancos. */
   --color-tint: #e3f3e8;
+  /* Fundo do menu: mais escuro que o verde dos botões, para não se confundir com eles. */
+  --color-menu: #14532d;
+  --color-menu-ativo: #052e16;
   --color-positive: #15803d;
   --color-negative: #b91c1c;
   --radius-campo: 10px;

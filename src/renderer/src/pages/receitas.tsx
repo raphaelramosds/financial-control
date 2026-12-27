@@ -16,12 +16,13 @@ export function ReceitasPage() {
   const { data: receitas } = useReceitasFixas()
   return (
     <Page
-      title="Controle de receitas"
+      title="Receitas"
       pai="/inicio"
-      rodape={
-        <Button asChild size="grande">
+      acao={
+        <Button asChild>
           <Link to="/receitas/nova">
-            <Plus className="h-5 w-5" /> Nova receita
+            {/* só o ícone nas telas muito estreitas, para o título caber */}
+            <Plus className="h-5 w-5" /> <span className="@max-xs:sr-only">Nova receita</span>
           </Link>
         </Button>
       }
