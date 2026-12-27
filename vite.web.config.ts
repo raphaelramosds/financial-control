@@ -7,6 +7,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   root: resolve(__dirname, 'src/web'),
   envDir: __dirname,
+  // só estas variáveis entram no build, que é público: as DESKTOP_* (com o segredo) ficam de fora
+  envPrefix: 'WEB_',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

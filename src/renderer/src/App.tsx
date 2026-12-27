@@ -102,6 +102,7 @@ function Shell() {
           </div>
         )}
       </aside>
+      <SincronizarDados noTopo />
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <Routes>
           <Route path="/dashboard" element={<DashboardPage />} />

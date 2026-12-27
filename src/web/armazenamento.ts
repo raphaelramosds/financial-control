@@ -1,5 +1,6 @@
 import type { CopiaSeguranca } from '@shared/types'
 import { ErroNegocio } from '../core/repositories'
+import type { Contas } from './contas'
 
 const LIMITE_COPIAS = 5
 
@@ -15,11 +16,18 @@ export interface CopiaNova {
   bytes: Uint8Array
 }
 
+export interface Gravacao {
+  bytes?: Uint8Array
+  copia?: CopiaNova
+  contas?: Contas
+}
+
 /** Onde a versão web guarda os bancos (arquivos .db inteiros) e as cópias de segurança. */
 export interface Armazenamento {
   ler(banco: string): Promise<Uint8Array | undefined>
-  /** Grava o banco e, junto, a cópia de segurança: ou os dois ficam salvos, ou nenhum. */
-  gravar(banco: string, bytes: Uint8Array, copia?: CopiaNova): Promise<void>
+  contas(): Promise<Contas | undefined>
+  /** Grava o que mudou (o banco, a cópia de segurança dele, as contas): ou tudo fica salvo, ou nada. */
+  gravar(banco: string, novo: Gravacao): Promise<void>
   copias(banco: string): Promise<CopiaSeguranca[]>
   copia(id: number): Promise<CopiaNova | undefined>
 }
@@ -56,7 +64,8 @@ export async function abrirArmazenamento(): Promise<Armazenamento> {
 
   return {
     ler: (banco) => resultado<Uint8Array | undefined>(idb.transaction('bancos').objectStore('bancos').get(banco)),
-    async gravar(banco, bytes, copia) {
+    contas: () => resultado<Contas | undefined>(idb.transaction('meta').objectStore('meta').get('contas')),
+    async gravar(banco, { bytes, copia, contas }) {
       let outraAba = false
       try {
         await escrever((tx) => {
@@ -67,7 +76,8 @@ export async function abrirArmazenamento(): Promise<Armazenamento> {
               outraAba = true
               return tx.abort()
             }
-            tx.objectStore('bancos').put(bytes, banco)
+            if (bytes) tx.objectStore('bancos').put(bytes, banco)
+            if (contas) tx.objectStore('meta').put(contas, 'contas')
             if (!copia) return
             const copias = tx.objectStore('copias')
             copias.add({ ...copia, banco, criadaEm: new Date().toISOString() } satisfies Registro)

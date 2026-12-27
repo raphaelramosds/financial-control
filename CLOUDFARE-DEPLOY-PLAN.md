@@ -2,7 +2,7 @@
 
 **Resultado:** PWA em `https://financeiro.raphaelr.dev`, sem servidor. O app Electron continua funcionando, com a mesma interface e o mesmo formato `.db`.
 
-**Situação em 27/12/2026:** etapas 1 a 3 com commit na branch `web-prototipo`; etapa 4 pronta, ainda sem commit. Próxima: etapa 5.
+**Situação em 27/12/2026:** etapas 1 a 5 com commit na branch `web-prototipo`. Próxima: etapa 6.
 
 ## 1. Protótipo — concluído
 - O banco roda no navegador com `sql.js`, passa nos mesmos testes do desktop e persiste no IndexedDB. O `.db` vai e volta entre os dois.
@@ -21,26 +21,28 @@
 - Backup e Excel por download, e restauração por upload. As últimas 5 cópias automáticas ficam em Configurações → Backup.
 - Conferido no Edge: cadastro, recarga, backup, restauração de um `.db` do desktop, Excel e duas abas. Faltam Firefox, Chrome e Safari (etapa 7).
 
-## 4. Uso no celular — concluído, falta testar em aparelho
-- **Navegação:** abaixo de 896 px, barra inferior no lugar da lateral. O cabeçalho com sincronização e login entra na etapa 5, junto com o login.
+## 4. Uso no celular — concluído
+- **Navegação:** abaixo de 896 px, barra inferior no lugar da lateral.
 - **Páginas e tabelas:** título e filtros empilhados; contas e economias mostram os detalhes abaixo do nome; calendário em 2 colunas.
 - **Formulários:** em tela cheia, com uma coluna e o rodapé sempre à vista, descontando o teclado. Campos com letra de 16 px e sem foco automático.
 - **Toque:** botões e campos de 44 px (as amostras de cor têm 36 px); botão ± para saldo negativo; "Toque" no lugar de "Clique".
 - **Gráficos:** eixos e rótulos compactos. Tocar numa economia abre a composição, o que antes não funcionava.
 - Conferido no Edge em modo de toque, a 360, 390 e 768 px, sem rolagem horizontal. No desktop, as telas continuam iguais a 944 e 1280 px.
-- **Falta:** testar num iPhone e num Android reais, principalmente o teclado e as áreas seguras do iPhone.
+- Aprovado pelo usuário em 27/12/2026.
 
-## 5. Login e sincronização na web
-- Cliente OAuth "Aplicativo da Web" **já criado** no mesmo projeto do desktop, e `http://localhost:5173` já aceito.
-- Separar de `integracao.ts` a parte de arquivos, para a web usar a mesma regra de conflito.
-- Um banco por conta, mais o do visitante, como no desktop.
-- Usar o Google Identity Services: acesso de 60 minutos, só em memória e renovado por clique. O build leva só o ID, **nunca o segredo**.
-- No celular, cabeçalho compacto com a sincronização e o login.
-- Avisar quando houver alterações ainda não sincronizadas. A sincronização continua manual, e nada financeiro fica no Cloudflare.
+## 5. Login e sincronização na web — concluído, falta testar com a conta real
+- **Regra única:** o envio, a recuperação e o aviso de conflito são o mesmo código no desktop e na web (`src/core/google/sincronizacao.ts`).
+- **Contas:** um banco por conta e um do visitante; os dados do visitante passam para a primeira conta que entrar.
+- **Acesso ao Google:** dura cerca de 60 minutos e fica só em memória. Quando falta, a janela do Google abre ao sincronizar, e só a mesma conta é aceita.
+- **Sem segredo na web:** as variáveis são `DESKTOP_*` e `WEB_*`, e só as `WEB_*` entram no build da web.
+- **No celular:** topo da tela com a situação da sincronização e o botão de sincronizar ou entrar.
+- **Aviso de alterações não sincronizadas** no topo, na barra lateral e ao sair da conta. A sincronização continua manual.
+- Conferido no Edge com um Google simulado; a janela real do Google abre.
+- **Falta:** login e sincronização com a conta real em `http://localhost:5173`. No celular, só depois da publicação, porque o Google exige HTTPS.
 
 ## 6. Cloudflare e domínio
 - Transformar em PWA: manifesto, ícones e service worker para uso offline, com aviso de versão nova.
-- Criar o projeto no Pages ligado ao GitHub: build `pnpm build:web`, saída `dist-web`, `main` em produção, com `VITE_GOOGLE_CLIENT_ID` nas variáveis de build.
+- Criar o projeto no Pages ligado ao GitHub: build `pnpm build:web`, saída `dist-web`, `main` em produção, com `WEB_GOOGLE_CLIENT_ID` nas variáveis de build.
 - Impedir que o build do Cloudflare baixe o Electron: o `postinstall` atual sempre executa `install-electron`.
 - Definir em `_headers` a CSP (WebAssembly e Google) e o cache. A CSP do protótipo já funcionou e serve de base.
 - Adicionar `financeiro.raphaelr.dev` em Pages → Custom domains e **só depois** criar o CNAME `financeiro` → `<projeto>.pages.dev`.
@@ -55,5 +57,5 @@
 - Entregar em PRs separados: protótipo e núcleo, telas no navegador, celular, Google e publicação. Voltar uma versão = reverter o deploy no Pages.
 
 ## Preciso de você
-- **Agora:** testar num celular (`pnpm dev:web --host`) e autorizar o commit da etapa 4 e o início da etapa 5.
+- **Agora:** testar o login e a sincronização com a conta real e autorizar o início da etapa 6.
 - **Na publicação:** ligar o Cloudflare ao GitHub, criar o CNAME na Netlify e autorizar a origem de produção no Google.

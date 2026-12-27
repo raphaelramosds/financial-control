@@ -1,12 +1,15 @@
 import { CANAIS } from '@shared/canais'
-import type { Api, RecursosWeb } from '@shared/types'
+import type { Api, RecursosWeb, SessaoGoogle } from '@shared/types'
 import { criarApiDeDados, mensagemDeErro } from '../core/api'
 import { CONFIRMACAO_APAGAR, nomeBackup, PREFIXO_COPIA, validarArquivo } from '../core/backup'
 import { criarContexto, type Contexto } from '../core/contexto'
+import { criarExclusivo, criarSincronizacao } from '../core/google/sincronizacao'
 import { apagarTodosOsDados } from '../core/db'
 import { montarRelatorio, nomeRelatorio } from '../core/relatorio'
 import { ErroNegocio } from '../core/repositories'
-import { ErroOutraAba, type Armazenamento, type CopiaNova } from './armazenamento'
+import { ErroOutraAba, type Armazenamento, type CopiaNova, type Gravacao } from './armazenamento'
+import { alterarAtiva, bancoEmUso, comLogin, comoVisitante, contaAtiva, SEM_CONTAS, semLogin, type Contas } from './contas'
+import type { Conta, GoogleWeb } from './google'
 import { arquivos, type SqliteWeb } from './sqlite'
 
 const TIPO_DB = 'application/vnd.sqlite3'
@@ -35,13 +38,16 @@ const bytesDe = (ctx: Contexto): Uint8Array => (ctx.conexao.sqlite as unknown as
 /** A Api das telas, com o banco em memória e cada alteração gravada em `armazenamento` antes de ser confirmada. */
 export async function criarApiWeb(opcoes: {
   armazenamento: Armazenamento
-  /** Nome do banco em `armazenamento`. */
-  banco: string
   navegador: Navegador
+  /** Liga o login do Google; devolve null quando o build não tem o ID do cliente. */
+  criarGoogle: (contaAtiva: () => Conta | null) => GoogleWeb | null
   /** Chamado quando outra aba assume o app. */
   aoPerderAba: () => void
 }): Promise<{ api: Api; web: RecursosWeb }> {
-  const { armazenamento, banco, navegador, aoPerderAba } = opcoes
+  const { armazenamento, navegador, aoPerderAba } = opcoes
+  let contas = (await armazenamento.contas()) ?? SEM_CONTAS
+  /** Nome do banco aberto em `armazenamento`. */
+  let banco = bancoEmUso(contas)
   /** O que está gravado; é para onde a memória volta se uma gravação falhar. */
   let salvo = await armazenamento.ler(banco)
   if (salvo) comArquivo(salvo, validarArquivo)
@@ -53,31 +59,92 @@ export async function criarApiWeb(opcoes: {
     anterior.close()
   }
 
+  const gravar = async (novo: Gravacao, emQual = banco): Promise<void> => {
+    try {
+      await armazenamento.gravar(emQual, novo)
+    } catch (e) {
+      if (e instanceof ErroOutraAba) aoPerderAba()
+      throw e
+    }
+    if (novo.contas) contas = novo.contas
+  }
+
   let fila: Promise<unknown> = Promise.resolve()
-  /** Altera o banco e só conclui depois de gravar. Uma alteração por vez, na ordem em que foram pedidas. */
-  const alterar = <T>(fn: () => T, copia?: () => CopiaNova): Promise<T> => {
-    const vez = fila.then(async () => {
+  /** Uma gravação por vez, na ordem em que foram pedidas. */
+  const naFila = <T>(fn: () => Promise<T>): Promise<T> => {
+    const vez = fila.then(fn)
+    fila = vez.catch(() => {})
+    return vez
+  }
+  /** Altera o banco e só conclui depois de gravar. `aoGravar` diz como ficam as contas. */
+  const alterar = <T>(fn: () => T, copia?: () => CopiaNova, aoGravar = (c: Contas) => alterarAtiva(c, { pendente: true })): Promise<T> =>
+    naFila(async () => {
       const deSeguranca = copia?.()
       try {
         const r = fn()
         const bytes = bytesDe(ctx)
-        await armazenamento.gravar(banco, bytes, deSeguranca)
+        await gravar({ bytes, copia: deSeguranca, contas: aoGravar(contas) })
         salvo = bytes
         return r
       } catch (e) {
         usar(abrir(salvo))
-        if (e instanceof ErroOutraAba) aoPerderAba()
         throw e
       }
     })
-    fila = vez.catch(() => {})
-    return vez
-  }
   const copiaAgora = (motivo: string) => (): CopiaNova => ({ nome: `${PREFIXO_COPIA}${motivo}-${Date.now()}.db`, bytes: bytesDe(ctx) })
 
-  const semGoogle = (): never => {
-    throw new ErroNegocio('O login com o Google ainda não está disponível na versão web.')
+  /** Troca de conta. Só passa para o outro banco depois de ele abrir e de a sessão ser gravada: se algo falhar, nada muda. */
+  const trocarSessao = (trocar: (c: Contas) => Contas): Promise<void> =>
+    naFila(async () => {
+      const novas = trocar(contas)
+      const nome = bancoEmUso(novas)
+      if (nome === banco) {
+        // ao entrar pela primeira vez, os dados do visitante passam para a conta e ainda não estão no Drive
+        const herdou = salvo !== undefined && !contaAtiva(novas)?.sync
+        return gravar({ contas: herdou ? alterarAtiva(novas, { pendente: true }) : novas })
+      }
+      const bytes = await armazenamento.ler(nome)
+      if (bytes) comArquivo(bytes, validarArquivo)
+      const novo = abrir(bytes)
+      try {
+        await gravar({ contas: novas }, nome)
+      } catch (e) {
+        novo.conexao.sqlite.close()
+        throw e
+      }
+      usar(novo)
+      banco = nome
+      salvo = bytes
+    })
+
+  const google = opcoes.criarGoogle(() => contaAtiva(contas))
+  const exclusivo = criarExclusivo(google)
+  const sessao = (): SessaoGoogle => {
+    const conta = contaAtiva(contas)
+    return {
+      configurado: google !== null,
+      email: conta?.email ?? null,
+      visitante: contas.visitante,
+      precisaEntrarDeNovo: false, // o acesso é renovado ao sincronizar
+      ultimaSincronizacao: conta?.sync?.em ?? null,
+      alteracoesPendentes: conta?.pendente ?? false
+    }
   }
+  /** O que estava gravado quando o envio começou: o que mudar depois continua pendente. */
+  let enviado: Uint8Array | undefined
+  const { sincronizar, consultar, recuperar } = criarSincronizacao(ctx, {
+    ultimaSync: () => contaAtiva(contas)?.sync,
+    ler: () =>
+      naFila(async () => {
+        enviado = salvo
+        return salvo ?? bytesDe(ctx)
+      }),
+    registrarEnvio: (sync) => naFila(() => gravar({ contas: alterarAtiva(contas, { sync, pendente: salvo !== enviado }) })),
+    substituir: async (conteudo, sync) => {
+      comArquivo(conteudo, validarArquivo)
+      await alterar(() => usar(abrir(conteudo)), copiaAgora('antes-recuperacao'), (c) => alterarAtiva(c, { sync, pendente: false }))
+    }
+  })
   const grupos = {
     ...criarApiDeDados(ctx),
     backup: {
@@ -96,14 +163,27 @@ export async function criarApiWeb(opcoes: {
       }
     },
     google: {
-      sessao: () => ({ configurado: false, email: null, visitante: false, precisaEntrarDeNovo: false, ultimaSincronizacao: null }),
-      entrar: semGoogle,
-      entrarComoVisitante: semGoogle,
-      cancelarLogin: semGoogle,
-      sair: semGoogle,
-      sincronizar: semGoogle,
-      consultar: semGoogle,
-      recuperar: semGoogle
+      sessao,
+      entrar: () =>
+        exclusivo(async (g) => {
+          const { id, email } = await g.auth.login()
+          await trocarSessao((c) => comLogin(c, id, email))
+          return sessao()
+        }),
+      entrarComoVisitante: () =>
+        exclusivo(async () => {
+          await trocarSessao(comoVisitante)
+          return sessao()
+        }),
+      cancelarLogin: () => google?.auth.cancelarLogin(),
+      sair: () =>
+        exclusivo(async (g) => {
+          await trocarSessao(semLogin)
+          g.auth.esquecerAcesso()
+        }),
+      sincronizar: (revisaoConfirmada?: string) => exclusivo((g) => sincronizar(g.drive, revisaoConfirmada)),
+      consultar: () => exclusivo((g) => consultar(g.drive)),
+      recuperar: (revisao: string) => exclusivo((g) => recuperar(g.drive, revisao))
     },
     dados: {
       apagarTudo: async (confirmacao: string) => {

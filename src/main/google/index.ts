@@ -8,8 +8,8 @@ import type { Google } from './integracao'
 
 /** Liga a integração ao Electron. Sem credenciais no build (.env), devolve null e o app funciona sem login. */
 export function criarGoogle(): Google | null {
-  const clientId = import.meta.env.MAIN_VITE_GOOGLE_CLIENT_ID
-  const clientSecret = import.meta.env.MAIN_VITE_GOOGLE_CLIENT_SECRET
+  const clientId = import.meta.env.DESKTOP_GOOGLE_CLIENT_ID
+  const clientSecret = import.meta.env.DESKTOP_GOOGLE_CLIENT_SECRET
   if (!clientId || !clientSecret) return null
   const buscar: Buscar = (url, init) => net.fetch(url, init) // usa o proxy do sistema
   const estado = criarEstado(join(app.getPath('userData'), 'google.json'), {

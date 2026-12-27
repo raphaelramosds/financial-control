@@ -164,6 +164,8 @@ export interface SessaoGoogle {
   precisaEntrarDeNovo: boolean
   /** Último envio ou recuperação neste computador (ISO 8601). */
   ultimaSincronizacao: string | null
+  /** Há alterações que ainda não foram para o Drive. Só a versão web informa. */
+  alteracoesPendentes?: boolean
 }
 
 export type ResultadoSincronizacao =

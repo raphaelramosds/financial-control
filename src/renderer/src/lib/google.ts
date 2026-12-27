@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { SessaoGoogle } from '@shared/types'
-import { api, useAcao } from './api'
+import { api, useAcao, web } from './api'
 
 const CHAVE = ['google', 'sessao']
 
@@ -16,6 +16,8 @@ function useTrocarSessao(trocar: () => Promise<SessaoGoogle>) {
     client.setQueryData(CHAVE, sessao)
   })
 }
+
+export const CONCLUA_LOGIN = web ? 'Conclua o login na janela do Google' : 'Conclua o login no navegador'
 
 /** Login pelo navegador. */
 export const useEntrar = () => useTrocarSessao(() => api.google.entrar())
