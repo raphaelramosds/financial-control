@@ -44,7 +44,9 @@ export const contaFixa = sqliteTable('conta_fixa', {
   economiaDestinoId: integer('economia_destino_id').references(() => economia.id, { onDelete: 'set null' }),
   /** Só nas contas a prazo: número de parcelas e mês da primeira. */
   parcelas: integer('parcelas'),
-  mesInicio: text('mes_inicio')
+  mesInicio: text('mes_inicio'),
+  /** Dia do mês em que a conta vence (1 a 31); null = não informado. */
+  diaVencimento: integer('dia_vencimento')
 })
 
 export const receitaFixa = sqliteTable('receita_fixa', {

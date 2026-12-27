@@ -30,7 +30,7 @@ function Rodape({
   return (
     <>
       {temLancamento && (
-        <Button variant="outline" className="mr-auto text-negative hover:bg-red-50" onClick={onExcluir} disabled={salvando || excluindo}>
+        <Button variant="excluir" className="mr-auto" onClick={onExcluir} disabled={salvando || excluindo}>
           <Trash2 className="h-4 w-4" />
           {excluindo ? 'Excluindo…' : 'Excluir mês'}
         </Button>
@@ -116,7 +116,6 @@ export function TransporteMesDialog({ mes, registros, onFechar }: { mes: Mes | n
         ))}
         <div className="flex gap-2 pt-1">
           <Input
-            className="h-8"
             placeholder="Novo aplicativo"
             value={novoApp}
             onChange={(e) => setNovoApp(e.target.value)}
@@ -127,7 +126,7 @@ export function TransporteMesDialog({ mes, registros, onFechar }: { mes: Mes | n
               }
             }}
           />
-          <Button size="sm" variant="outline" className="shrink-0 whitespace-nowrap" onClick={adicionarApp} disabled={!novoApp.trim()}>
+          <Button variant="tint" className="shrink-0 whitespace-nowrap h-12" onClick={adicionarApp} disabled={!novoApp.trim()}>
             <Plus className="h-4 w-4" /> Adicionar app
           </Button>
         </div>

@@ -1,0 +1,1 @@
+ALTER TABLE `conta_fixa` ADD `dia_vencimento` integer;

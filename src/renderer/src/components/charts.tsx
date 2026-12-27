@@ -223,7 +223,7 @@ export function ChartParcelas({ dados, contas, animar = true, altura = 260 }: Ch
             />
           ))}
         </BarStack>
-        {(estreita ? dados.length <= MAX_ROTULOS_ESTREITA : cabeRotulo(dados)) && rotulosAcima('total', estreita)}
+        {(estreita ? dados.length <= MAX_ROTULOS_ESTREITA : cabeRotulo(dados)) && rotulosAcima('total', estreita || dados.length > MAX_ROTULOS_ESTREITA)}
       </ComposedChart>
     </ResponsiveContainer>
   )

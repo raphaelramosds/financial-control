@@ -39,6 +39,8 @@ export interface ContaFixa {
   /** Número de parcelas e mês da primeira; null se a conta não é a prazo. */
   parcelas: number | null
   mesInicio: Mes | null
+  /** Dia do vencimento (1 a 31); null = não informado. */
+  diaVencimento: number | null
 }
 
 export interface ReceitaFixa {
@@ -109,8 +111,8 @@ export interface ResumoOrcamento {
   maiorGastoTransporte: Cents
   economias: EconomiaComValor[]
   totalAportes: Cents
-  /** Parcelas do mês das contas a prazo que nenhuma economia paga (descontadas à parte de "Quanto sobra?"). */
-  parcelasAvulsas: Cents
+  /** Contas do mês que nenhuma economia paga (descontadas à parte de "Quanto sobra?"). */
+  contasAvulsas: Cents
   quantoSobra: Cents
 }
 

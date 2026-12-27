@@ -38,7 +38,9 @@ export const contaFixaInput = z
       .max(480, 'Máximo de 480 parcelas')
       .nullable()
       .default(null),
-    mesInicio: mes.nullable().default(null)
+    mesInicio: mes.nullable().default(null),
+    /** null = não informado */
+    diaVencimento: z.number({ error: 'Informe um dia de 1 a 31' }).int('Informe um dia de 1 a 31').min(1, 'Informe um dia de 1 a 31').max(31, 'Informe um dia de 1 a 31').nullable().default(null)
   })
   .superRefine((c, ctx) => {
     if (c.mesInicio !== null && c.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })

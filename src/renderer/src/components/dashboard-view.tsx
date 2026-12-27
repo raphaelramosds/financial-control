@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { andamentoParcelas, ehAPrazo, numeroParcela, valorNoMes } from '@shared/parcelas'
-import type { Dashboard, EconomiaComValor, ResumoOrcamento } from '@shared/types'
+import type { Dashboard, EconomiaComValor } from '@shared/types'
+import { DESTINO_LABEL } from '@renderer/lib/contas'
 import { CLIQUE, cn } from '@renderer/lib/utils'
 import { ChartEconomias, ChartContasReceitas, ChartParcelas, ChartTransporte, VERDE, VERMELHO, type TipoLancamento } from './charts'
 import { Button, Card, CardHeader, Dialog, EmptyState } from './ui'
@@ -48,13 +49,13 @@ export function StatCard({
       {...clicavel}
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
-        onClick && 'cursor-pointer transition hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-        preenchido === 'verde' && 'border-transparent bg-[#1e8e3e] text-white', preenchido === 'vermelho' && 'border-transparent bg-[#d93025] text-white'
+        onClick && 'cursor-pointer transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+        preenchido === 'verde' && 'border-transparent bg-primary text-white', preenchido === 'vermelho' && 'border-transparent bg-negative text-white'
       )}
     >
-      <p className={cn('text-xs font-semibold uppercase tracking-wide', preenchido ? 'text-white/85' : 'text-muted')}>{titulo}</p>
-      <p className={cn('mt-1 text-base font-semibold tabular @[8rem]:text-lg @[10rem]:text-2xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
-      {detalhe && <div className={cn('mt-1 text-xs', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
+      <p className={cn('text-sm', preenchido ? 'text-white/85' : 'text-muted')}>{titulo}</p>
+      <p className={cn('mt-1 text-base font-bold tabular @[8rem]:text-lg @[10rem]:text-2xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
+      {detalhe && <div className={cn('mt-1 text-sm', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
     </Card>
   )
 }
@@ -71,20 +72,17 @@ export function Evolucao({ valor, semCor }: { valor: Cents | null; semCor?: bool
   )
 }
 
-/** Seção da tela de Orçamento mensal (em Cadastros) que um gráfico do dashboard resume. */
-export type SecaoOrcamento = 'economias' | 'contas-receitas' | 'transporte'
-
-/** Ícone discreto que abre a seção de cadastro correspondente a um gráfico. */
-function LinkConfigurar({ secao, rotulo }: { secao: SecaoOrcamento; rotulo: string }) {
+/** Ícone discreto que abre a tela de cadastro correspondente a um gráfico. */
+function LinkConfigurar({ para, rotulo }: { para: string; rotulo: string }) {
   const navegar = useNavigate()
   return (
     <Button
       variant="ghost"
       size="icon"
-      className="h-7 w-7 text-muted hover:text-foreground"
+      className="h-9 w-9 text-muted hover:text-foreground"
       aria-label={rotulo}
       title={rotulo}
-      onClick={() => navegar('/orcamento', { state: { secao } })}
+      onClick={() => navegar(para)}
     >
       <Settings className="h-4 w-4" />
     </Button>
@@ -137,8 +135,6 @@ function LancamentosDialog({ tipo, d, onFechar }: { tipo: TipoLancamento | null;
   )
 }
 
-export const DESTINO_LABEL: Record<EconomiaComValor['destino'], string> = { caixinha: 'Caixinha', conta: 'Conta bancária' }
-
 /** O que compõe o valor de uma economia: contas incluídas, transporte e valor fixo. */
 function ComposicaoDialog({ economia, onFechar }: { economia: EconomiaComValor | null; onFechar: () => void }) {
   const itens = [...(economia?.composicao ?? [])].sort((a, b) => b.valor - a.valor || a.descricao.localeCompare(b.descricao))
@@ -177,10 +173,6 @@ function ComposicaoDialog({ economia, onFechar }: { economia: EconomiaComValor |
   )
 }
 
-/** Conta por trás de "Quanto sobra?" (a mesma no dashboard e no orçamento). */
-export const detalheSobra = (o: ResumoOrcamento): string =>
-  o.parcelasAvulsas > 0 ? `Receitas − aportes − ${formatBRL(o.parcelasAvulsas)} em parcelas a prazo` : 'Receitas − aportes'
-
 /** Conteúdo do dashboard. */
 export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boolean }) {
   const { orcamento: o, saldos: s } = d
@@ -198,15 +190,15 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           titulo="Quanto sobra?"
           valor={formatBRL(o.quantoSobra)}
           tom={o.quantoSobra < 0 ? 'negativo' : 'positivo'}
-          detalhe={detalheSobra(o)}
+          detalhe="Receitas − contas − dinheiro guardado"
         />
         <StatCard titulo="Meta reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe="Múltiplo das contas fixas, sem as a prazo" />
         <StatCard
           titulo="Evolução saldo bancário"
           valor={<Evolucao valor={s.evolucao} semCor={s.evolucao !== null} />}
           preenchido={s.evolucao === null ? undefined : s.evolucao < 0 ? 'vermelho' : 'verde'}
-          onClick={animar ? () => navegar('/contas-bancarias') : undefined}
-          rotuloClique="Abrir Contas bancárias"
+          onClick={animar ? () => navegar('/relatorios/saldos') : undefined}
+          rotuloClique="Abrir Saldos por mês"
           detalhe={
             s.mesAtual && s.mesAnterior
               ? `${mesLabel(s.mesAnterior)} → ${mesLabel(s.mesAtual)}${pct !== null ? ` (${pct > 0 ? '+' : ''}${pct.toFixed(1)}%)` : ''}`
@@ -219,7 +211,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
         <CardHeader
           title="Quanto devo guardar por mês?"
           description={`Total: ${formatBRL(o.totalAportes)} · Sobra: ${formatBRL(o.quantoSobra)}${animar && temCalculada ? ' · ' + CLIQUE + ' numa economia calculada para ver o que ela soma' : ''}`}
-          actions={animar && <LinkConfigurar secao="economias" rotulo="Configurar economias" />}
+          actions={animar && <LinkConfigurar para="/economias" rotulo="Configurar economias" />}
         />
         <div className="p-2 sm:p-4">
           <ChartEconomias
@@ -243,7 +235,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           <CardHeader
             title="Contas e receitas fixas no mês"
             description={animar ? CLIQUE + ' numa barra para ver os lançamentos' : undefined}
-            actions={animar && <LinkConfigurar secao="contas-receitas" rotulo="Configurar contas e receitas fixas" />}
+            actions={animar && <LinkConfigurar para="/contas/controle" rotulo="Configurar contas e receitas fixas" />}
           />
           <div className="p-2 sm:p-4">
             <ChartContasReceitas contas={o.totalContasFixas} receitas={o.totalReceitasFixas} animar={animar} onSelecionar={animar ? setDetalhe : undefined} />
@@ -253,7 +245,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
           <CardHeader
             title="Contas a prazo"
             description="Valor das parcelas em cada mês, do atual em diante"
-            actions={animar && <LinkConfigurar secao="contas-receitas" rotulo="Configurar contas a prazo" />}
+            actions={animar && <LinkConfigurar para="/contas/controle" rotulo="Configurar contas a prazo" />}
           />
           <div className="p-2 sm:p-4">
             {d.contasFixas.some(ehAPrazo) ? <ChartParcelas dados={d.parcelasPorMes} contas={contasAPrazo} animar={animar} /> : <EmptyState>Nenhuma conta a prazo cadastrada.</EmptyState>}
@@ -264,7 +256,7 @@ export function DashboardView({ d, animar = true }: { d: Dashboard; animar?: boo
       <Card className="break-inside-avoid">
         <CardHeader
           title="Gastos com aplicativos de transporte"
-          actions={animar && <LinkConfigurar secao="transporte" rotulo="Configurar gastos com transporte" />}
+          actions={animar && <LinkConfigurar para="/relatorios/transporte" rotulo="Configurar gastos com transporte" />}
         />
         <div className="p-2 sm:p-4">
           <ChartTransporte dados={d.transportePorMes} apps={d.apps} animar={animar} />

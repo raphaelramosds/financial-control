@@ -1,21 +1,26 @@
 # Controle Financeiro
 
-App desktop para controle financeiro pessoal: orçamento mensal (contas fixas, receitas, transporte, economias), saldos bancários mensais e dashboard.
+App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e relatórios.
 
-### Dashboard
-Indicadores do mês, quanto guardar em cada economia, contas × receitas fixas e gastos com transporte, com filtro de período e exportação para planilha.
+### Início
+A meta da reserva de emergência, quanto sobra no mês e os totais de contas e receitas.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Início](docs/screenshots/inicio.png)
 
-### Orçamento mensal
-Contas fixas, receitas fixas e economias mensais, com o cálculo de quanto sobra.
+### Contas
+O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. O cadastro fica em **Controle**.
 
-![Orçamento mensal](docs/screenshots/orcamento.png)
+![Contas](docs/screenshots/contas.png)
 
-### Contas bancárias
-Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em relação ao mês anterior.
+### Economias
+Quanto guardar por mês em cada banco e quais contas cada economia paga.
 
-![Contas bancárias](docs/screenshots/contas-bancarias.png)
+![Economias](docs/screenshots/economias.png)
+
+### Relatórios
+Gráficos com filtro de período, exportação para planilha, gastos com transporte e saldos dos bancos por mês.
+
+![Relatórios](docs/screenshots/relatorios.png)
 
 ## Requisitos
 - Node.js ≥ 22.12
@@ -37,7 +42,7 @@ Bancos cadastrados e o saldo de fechamento de cada mês, com a evolução em rel
 | `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
 
 ## Versão web
-As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o dashboard, o backup, a restauração, a planilha, o layout para celular, o login e a sincronização com o Google Drive; falta a publicação.
+As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, os relatórios, o backup, a restauração, a planilha, o layout para celular, o login e a sincronização com o Google Drive; falta a publicação.
 
 1. Instale as dependências: `pnpm install`.
 2. Inicie o servidor: `pnpm dev:web`.
@@ -63,7 +68,7 @@ Abra [http://localhost:4173](http://localhost:4173). É outro endereço, então 
 No build de produção, o app pode ser instalado e abre sem internet; só o login e a sincronização precisam de conexão. Quando há uma versão nova, um aviso oferece **Atualizar**. Até lá, a versão atual continua funcionando.
 
 ## Login e Google Drive
-O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Sincronizar dados** (na barra lateral ou, no celular, no topo da tela) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
+O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Sincronizar dados** (no menu) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
 
 O build precisa das credenciais de um projeto do Google Cloud:
 1. Crie um projeto em [console.cloud.google.com](https://console.cloud.google.com) e ative a **Google Drive API**.

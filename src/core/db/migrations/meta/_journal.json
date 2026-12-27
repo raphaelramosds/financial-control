@@ -36,6 +36,13 @@
       "when": 1798378493631,
       "tag": "0004_contas_a_prazo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798405673890,
+      "tag": "0005_dia_vencimento",
+      "breakpoints": true
     }
   ]
 }

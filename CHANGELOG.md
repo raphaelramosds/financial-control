@@ -4,6 +4,18 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Alterado
+- **Visual e navegação novos.** O menu tem **Início** e **Economias**, com **Relatórios** e **Configurações** no fim. No celular ele abre pelo botão do topo; no computador fica sempre à esquerda. Os cadastros abrem em telas próprias, no lugar das janelas.
+- **Contas** mostra o que há para pagar em cada mês. O cadastro fica em **Controle** e, nas contas parceladas, pede o **valor da parcela** no lugar do valor total.
+- **Economias** agrupa as economias por banco, com o saldo de cada um, e lista as contas que nenhuma economia paga.
+- **"Quanto sobra?"** desconta todas as contas do mês. Antes, as contas mensais sem economia ficavam de fora, então o valor pode diminuir. A planilha acompanha a mudança.
+- Os gráficos, a planilha, o transporte por aplicativo e os saldos por mês ficam em **Relatórios**.
+
+### Adicionado
+- **Dia do vencimento** nas contas (opcional nas mensais). As contas já cadastradas ficam sem o dia até serem editadas. Backups e dados do Drive gravados por esta versão não abrem em versões anteriores.
+
 ## [1.1.0] - 2026-12-27
 
 ### Adicionado

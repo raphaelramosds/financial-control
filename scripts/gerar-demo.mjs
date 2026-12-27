@@ -99,8 +99,8 @@ db.transaction(() => {
     ['Internet', aVista, reais(90, 130), contasAVista],
     ['Plano de saúde', aVista, reais(250, 550)]
   ]
-  for (const [descricao, categoria, valor, economia] of contas) {
-    inserir('conta_fixa', { descricao, categoria_id: categoria, valor, economia_destino_id: economia ?? null })
+  for (const [i, [descricao, categoria, valor, economia]] of contas.entries()) {
+    inserir('conta_fixa', { descricao, categoria_id: categoria, valor, economia_destino_id: economia ?? null, dia_vencimento: ((i * 7) % 28) + 1 })
   }
 
   // contas a prazo: valor total, número de parcelas e mês da primeira
@@ -111,7 +111,7 @@ db.transaction(() => {
   ]) {
     const inicio = new Date(hoje.getFullYear(), hoje.getMonth() - mesesAtras, 1)
     const mes_inicio = `${inicio.getFullYear()}-${String(inicio.getMonth() + 1).padStart(2, '0')}`
-    inserir('conta_fixa', { descricao, categoria_id: aPrazo, valor, economia_destino_id: economia, parcelas, mes_inicio })
+    inserir('conta_fixa', { descricao, categoria_id: aPrazo, valor, economia_destino_id: economia, parcelas, mes_inicio, dia_vencimento: 10 })
   }
 
   // receitas fixas

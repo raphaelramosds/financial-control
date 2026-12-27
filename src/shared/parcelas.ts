@@ -18,6 +18,12 @@ export function valorParcela(total: Cents, parcelas: number, numero = 1): Cents 
   return Math.floor(total / parcelas) + (numero <= total % parcelas ? 1 : 0)
 }
 
+/** Total a gravar quando a pessoa informa o valor da parcela. Se nada mudou, mantém o total original, que pode não ser múltiplo exato. */
+export function totalDasParcelas(parcela: Cents, parcelas: number, anterior: ContaFixa | null = null): Cents {
+  const igual = anterior !== null && ehAPrazo(anterior) && anterior.parcelas === parcelas && valorParcela(anterior.valor, parcelas) === parcela
+  return igual ? anterior.valor : parcela * parcelas
+}
+
 const indiceMes = (mes: Mes): number => {
   const [y, m] = mes.split('-').map(Number)
   return y * 12 + m - 1

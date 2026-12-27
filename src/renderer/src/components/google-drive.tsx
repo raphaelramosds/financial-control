@@ -1,5 +1,5 @@
 import { CloudDownload, CloudUpload, LogOut } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { cn } from '@renderer/lib/utils'
 import type { DadosNoDrive, ResultadoSincronizacao, SessaoGoogle } from '@shared/types'
 import { api, APARELHO, useAcao, web } from '@renderer/lib/api'
@@ -20,14 +20,14 @@ function IconeGoogle() {
 }
 
 /** Botão de login; enquanto o navegador não responde, vira "Cancelar". */
-export function BotaoEntrar({ entrar, className, disabled, curto = false }: { entrar: ReturnType<typeof useEntrar>; className?: string; disabled?: boolean; curto?: boolean }) {
+export function BotaoEntrar({ entrar, className, disabled }: { entrar: Entrar; className?: string; disabled?: boolean }) {
   return entrar.isPending ? (
     <Button variant="outline" className={className} onClick={() => void api.google.cancelarLogin()}>
-      {curto ? 'Cancelar' : 'Cancelar login'}
+      Cancelar login
     </Button>
   ) : (
     <Button variant="outline" className={className} onClick={() => entrar.mutate([])} disabled={disabled}>
-      <IconeGoogle /> {curto ? 'Entrar' : 'Entrar com o Google'}
+      <IconeGoogle /> Entrar com o Google
     </Button>
   )
 }
@@ -40,94 +40,76 @@ function Situacao({ sessao, className }: { sessao: SessaoGoogle; className?: str
   return <p className={cn('text-xs text-muted', className)}>{sessao.ultimaSincronizacao ? `Última: ${dataHora(sessao.ultimaSincronizacao)}` : 'Ainda não sincronizado'}</p>
 }
 
-/** Topo da tela no celular, onde não há barra lateral. */
-function Topo({ situacao, children }: { situacao: ReactNode; children: ReactNode }) {
-  return (
-    <header className="no-print flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-1.5 desk:hidden">
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold leading-tight">Controle Financeiro</p>
-        {situacao}
-      </div>
-      {children}
-    </header>
-  )
-}
+type Entrar = ReturnType<typeof useEntrar>
 
-/** Convite para o visitante entrar, no lugar de "Sincronizar dados". */
-function EntrarNaBarra({ noTopo }: { noTopo: boolean }) {
-  const entrar = useEntrar()
-  if (noTopo) {
-    return (
-      <Topo situacao={<p className="truncate text-xs text-muted">{entrar.isPending ? CONCLUA_LOGIN : 'Usando como visitante'}</p>}>
-        <BotaoEntrar entrar={entrar} curto className="shrink-0 px-3" />
-      </Topo>
-    )
-  }
-  return (
-    <div className="space-y-1.5 px-3 pb-3">
-      <BotaoEntrar entrar={entrar} className="w-full" />
-      <p className="text-center text-xs text-muted">{entrar.isPending ? CONCLUA_LOGIN : 'Usando como visitante'}</p>
-    </div>
-  )
-}
-
-/** Botão "Sincronizar dados" com a situação da sincronização: na barra lateral ou, no celular, no topo da tela. */
-export function SincronizarDados({ noTopo = false }: { noTopo?: boolean }) {
-  const { data: sessao } = useSessaoGoogle()
+/** Envio para o Drive. Quando os dados de lá mudaram por fora, guarda o conflito até a pessoa decidir. */
+export function useSincronizar() {
   const toast = useToast()
   const [conflito, setConflito] = useState<Conflito | null>(null)
-  const sincronizar = useAcao(async (revisaoConfirmada?: string) => {
+  const envio = useAcao(async (revisaoConfirmada?: string) => {
     const r = await api.google.sincronizar(revisaoConfirmada)
     setConflito(r.status === 'conflito' ? r : null)
     if (r.status !== 'ok') return
     if (r.erroPlanilha) toast.erro(`Os dados foram enviados, mas a planilha não: ${r.erroPlanilha}`)
     else toast.sucesso('Dados e planilha enviados para o seu Google Drive.')
   })
-  if (sessao?.visitante) return <EntrarNaBarra noTopo={noTopo} />
+  return { enviar: (revisao?: string) => envio.mutate([revisao]), enviando: envio.isPending, conflito, cancelar: () => setConflito(null) }
+}
+
+type Sincronizar = ReturnType<typeof useSincronizar>
+
+/** No menu: botão "Sincronizar dados" com a situação ou, para o visitante, o convite para entrar. */
+export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sincronizar: Sincronizar }) {
+  const { data: sessao } = useSessaoGoogle()
+  if (sessao?.visitante) {
+    return (
+      <div className="space-y-2">
+        <BotaoEntrar entrar={entrar} className="w-full px-2" />
+        <p className="text-center text-xs text-muted">{entrar.isPending ? CONCLUA_LOGIN : 'Usando como visitante'}</p>
+      </div>
+    )
+  }
   if (!sessao?.email) return null
-  const botao = (
-    <Button variant="outline" className={noTopo ? 'shrink-0 px-3' : 'w-full'} onClick={() => sincronizar.mutate([])} disabled={sincronizar.isPending}>
-      <CloudUpload className="h-4 w-4" />
-      {sincronizar.isPending ? 'Sincronizando…' : noTopo ? 'Sincronizar' : 'Sincronizar dados'}
-    </Button>
-  )
   return (
-    <>
-      {noTopo ? (
-        <Topo situacao={<Situacao sessao={sessao} className="truncate" />}>{botao}</Topo>
-      ) : (
-        <div className="space-y-1.5 px-3 pb-3">
-          {botao}
-          <Situacao sessao={sessao} className="text-center" />
+    <div className="space-y-2">
+      <Button variant="outline" className="w-full px-2" onClick={() => sincronizar.enviar()} disabled={sincronizar.enviando}>
+        <CloudUpload className="h-5 w-5" />
+        {sincronizar.enviando ? 'Sincronizando…' : 'Sincronizar dados'}
+      </Button>
+      <Situacao sessao={sessao} className="text-center" />
+    </div>
+  )
+}
+
+/** Confirmação para substituir dados do Drive que este aparelho não conhece. */
+export function ConflitoDialog({ sincronizar: { conflito, enviando, enviar, cancelar } }: { sincronizar: Sincronizar }) {
+  return (
+    <Dialog
+      open={conflito !== null}
+      onOpenChange={(o) => !o && !enviando && cancelar()}
+      title="Substituir os dados do Drive?"
+      footer={
+        <>
+          <Button variant="outline" onClick={cancelar} disabled={enviando}>
+            Cancelar
+          </Button>
+          <Button variant="danger" onClick={() => conflito && enviar(conflito.revisao)} disabled={enviando}>
+            {enviando ? 'Sincronizando…' : 'Substituir'}
+          </Button>
+        </>
+      }
+    >
+      {conflito && (
+        <div className="space-y-3 text-sm">
+          <p>
+            O Google Drive tem dados de <strong>{dataHora(conflito.modificadoEm)}</strong> que não foram enviados nem recuperados por este {APARELHO}.
+          </p>
+          <p className="text-muted">
+            Se continuar, eles serão substituídos pelos dados deste {APARELHO}. Para usar os do Drive, cancele e vá em Configurações → Recuperar dados (Google Drive).
+          </p>
         </div>
       )}
-      <Dialog
-        open={conflito !== null}
-        onOpenChange={(o) => !o && !sincronizar.isPending && setConflito(null)}
-        title="Substituir os dados do Drive?"
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setConflito(null)} disabled={sincronizar.isPending}>
-              Cancelar
-            </Button>
-            <Button variant="danger" onClick={() => conflito && sincronizar.mutate([conflito.revisao])} disabled={sincronizar.isPending}>
-              {sincronizar.isPending ? 'Sincronizando…' : 'Substituir'}
-            </Button>
-          </>
-        }
-      >
-        {conflito && (
-          <div className="space-y-3 text-sm">
-            <p>
-              O Google Drive tem dados de <strong>{dataHora(conflito.modificadoEm)}</strong> que não foram enviados nem recuperados por este {APARELHO}.
-            </p>
-            <p className="text-muted">
-              Se continuar, eles serão substituídos pelos dados deste {APARELHO}. Para usar os do Drive, cancele e vá em Configurações → Recuperar dados (Google Drive).
-            </p>
-          </div>
-        )}
-      </Dialog>
-    </>
+    </Dialog>
   )
 }
 

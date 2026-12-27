@@ -211,7 +211,7 @@ function abaDashboard(dados: DadosExportacao, quando: Date): Aba {
           : 'Precisa de pelo menos dois meses lançados'
       ],
       ['Economias por mês', reais(o.totalAportes), 'Quanto guardar por mês'],
-      ['Quanto sobra', reais(o.quantoSobra), o.parcelasAvulsas > 0 ? 'Receitas − aportes − parcelas a prazo' : 'Receitas − aportes']
+      ['Quanto sobra', reais(o.quantoSobra), 'Receitas − contas − dinheiro guardado']
     ]
   )
   linha = ind.fim + 2
@@ -566,7 +566,7 @@ export function montarResumoDrive(dados: Pick<DadosExportacao, 'dashboard' | 'ca
   const sobra = tabela(aba, linha, 0, [{ titulo: 'Item', tipo: 'texto' }, valor], [
     ['Receitas fixas', reais(o.totalReceitasFixas)],
     ['Economias por mês', reais(-o.totalAportes)],
-    ['Parcelas a prazo fora das economias', reais(-o.parcelasAvulsas)]
+    ['Contas fora das economias', reais(-o.contasAvulsas)]
   ])
   aba.set(sobra.fim, 0, 'Quanto sobra', 'totalTexto')
   aba.set(sobra.fim, 1, reais(o.quantoSobra), 'totalMoeda')

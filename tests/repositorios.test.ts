@@ -51,6 +51,13 @@ describe('repositórios (SQLite em memória)', () => {
     expect(repos.contasFixas.update(c.id, { ...base, categoriaId: id('a_vista'), parcelas: 12, mesInicio: '2026-10' })).toMatchObject({ parcelas: null, mesInicio: null })
   })
 
+  it('dia do vencimento é opcional e vai de 1 a 31', () => {
+    const base = { descricao: 'Internet', categoriaId: repos.categorias.list().find((c) => c.tipo === 'a_vista')!.id, valor: 100 }
+    expect(repos.contasFixas.create(base).diaVencimento).toBeNull()
+    expect(repos.contasFixas.create({ ...base, diaVencimento: 31 }).diaVencimento).toBe(31)
+    for (const diaVencimento of [0, 32, 1.5]) expect(() => repos.contasFixas.create({ ...base, diaVencimento })).toThrow()
+  })
+
   it('salva e altera a cor do banco (null = automática)', () => {
     const b = repos.bancos.create({ nome: 'Nubank' })
     expect(b.cor).toBeNull()
@@ -211,7 +218,7 @@ describe('repositórios (SQLite em memória)', () => {
         (5, 'Música', 1, 50, 3);
     `)
 
-    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo'])
+    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo', '0005_dia_vencimento'])
     expect(sqlite.prepare("SELECT count(*) AS n FROM categoria WHERE tipo = 'a_prazo'").get()).toEqual({ n: 1 })
     expect(sqlite.prepare('SELECT id, incluir_transporte AS t, valor_fixo AS v FROM economia ORDER BY id').all()).toEqual([
       { id: 1, t: 1, v: null },
