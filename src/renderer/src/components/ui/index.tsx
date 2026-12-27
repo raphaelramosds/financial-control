@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { ChevronRight, X } from 'lucide-react'
+import { Check, ChevronRight, X } from 'lucide-react'
 import { forwardRef, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@renderer/lib/utils'
@@ -148,6 +148,21 @@ export function Segmentado<T extends string>({ rotulo, valor, opcoes, onChange }
         ))}
       </div>
     </fieldset>
+  )
+}
+
+// ---- Caixa de marcação ------------------------------------------------------
+/** Para usar dentro de um <label>, que aumenta a área de toque. */
+export function CaixaMarcacao(props: Omit<ComponentProps<'input'>, 'type' | 'className'>) {
+  return (
+    <span className="relative h-6 w-6 shrink-0">
+      <input
+        {...props}
+        type="checkbox"
+        className="peer absolute inset-0 cursor-pointer appearance-none rounded-md border-[1.5px] border-muted checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      />
+      <Check className="pointer-events-none absolute inset-1 hidden h-4 w-4 text-white peer-checked:block" strokeWidth={3} aria-hidden />
+    </span>
   )
 }
 

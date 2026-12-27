@@ -7,17 +7,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Alterado
-- **Visual e navegação novos.** O menu tem **Início**, **Contas**, **Receitas** e **Economias**, com **Relatórios** e **Configurações** no fim. No celular ele abre e fecha pelo botão do topo, presente em todas as telas, com o de voltar em destaque no lado direito; no computador fica sempre à esquerda. Os cadastros abrem em telas próprias, no lugar das janelas. Em tablets, notebooks e monitores, as telas usam a largura disponível, com cartões e campos lado a lado.
-- **Contas** mostra o que há para pagar em cada mês. O cadastro fica em **Controle** e, nas contas parceladas, pede o **valor da parcela** no lugar do valor total.
-- **Economias** agrupa as economias por banco, com o saldo de cada um, e lista as contas que nenhuma economia paga.
+- **Visual e navegação novos.** O menu tem **Início**, **Contas**, **Receitas** e **Economias**, com **Configurações** no fim. No celular ele abre e fecha pelo botão do topo, presente em todas as telas, com o de voltar em destaque no lado direito; no computador fica sempre à esquerda. Os cadastros abrem em telas próprias, no lugar das janelas. Em tablets, notebooks e monitores, as telas usam a largura disponível, com cartões e campos lado a lado.
+- **Contas** mostra o que há para pagar em cada mês. Cada conta abre para editar ou excluir, e **Nova conta** fica no topo. Cada conta pode ser marcada como **paga** no mês (visto verde); as outras mostram um relógio cinza até o vencimento e, a partir dele, um calendário com X vermelho, e o topo mostra quanto já foi pago e quanto falta. O cadastro, nas contas parceladas, pede o **valor da parcela** no lugar do valor total.
+- **Economias** mostra todas as economias numa tabela, da maior para a menor, e tocar numa linha abre a economia. Uma lista de seleção mostra só as de um banco, com o saldo dele. A tela também lista as contas que nenhuma economia paga.
 - **"Quanto sobra?"** desconta todas as contas do mês. Antes, as contas mensais sem economia ficavam de fora, então o valor pode diminuir. A planilha acompanha a mudança.
-- O gráfico de gastos com transporte usa tons de vermelho, no app e na planilha.
-- Em **Contas e receitas fixas no mês**, a lista aberta pela barra das contas tem uma seção por categoria, com o subtotal de cada uma.
-- O gráfico **Contas a prazo** saiu de Relatórios; ele continua na planilha exportada.
-- Os gráficos, a planilha, o transporte por aplicativo e os saldos por mês ficam em **Relatórios**.
+- **Início** reúne o resumo do mês em números e substitui o Dashboard, sem gráficos nem filtro de período: reserva de emergência, quanto sobra, salário líquido, quanto guardar no mês, maior gasto com transporte (e em qual mês), evolução do saldo bancário, gastos por categoria (um toque mostra as contas de cada uma) e receitas. O transporte por aplicativo e os saldos por mês abrem pelos cartões. O botão **Exportar planilha** saiu; a planilha de resumo continua sendo enviada ao Google Drive em **Sincronizar dados**.
 
 ### Adicionado
-- **Dia do vencimento** nas contas (opcional nas mensais). As contas já cadastradas ficam sem o dia até serem editadas. Backups e dados do Drive gravados por esta versão não abrem em versões anteriores.
+- **Dia do vencimento** obrigatório nas contas. As já cadastradas ficam sem o dia até serem editadas e mostram "Informe o vencimento". Backups e dados do Drive gravados por esta versão não abrem em versões anteriores.
 
 ## [1.1.0] - 2026-12-27
 

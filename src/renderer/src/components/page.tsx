@@ -1,7 +1,5 @@
-import { ArrowLeft, FileSpreadsheet, Menu } from 'lucide-react'
+import { ArrowLeft, Menu } from 'lucide-react'
 import { createContext, useContext, type ReactNode } from 'react'
-import type { PeriodoInput } from '@shared/schemas'
-import { api, useAcao } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
 import { Button } from './ui'
 
@@ -72,17 +70,6 @@ export function MaisOpcoes({ aberto, children }: { aberto: boolean; children: Re
       <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-primary">Mais opções</summary>
       <div className={`mt-4 ${classeFormulario}`}>{children}</div>
     </details>
-  )
-}
-
-/** Exporta a planilha do Excel com as abas Dashboard, Orçamento e Contas bancárias. */
-export function BotaoXlsx({ periodo }: { periodo?: PeriodoInput }) {
-  const exportar = useAcao(async () => api.relatorio.exportarXlsx(periodo))
-  return (
-    <Button variant="tint" className="h-12 max-sm:w-full" disabled={exportar.isPending} onClick={() => exportar.mutate([])}>
-      <FileSpreadsheet className="h-4 w-4" />
-      {exportar.isPending ? 'Gerando planilha…' : 'Exportar planilha'}
-    </Button>
   )
 }
 

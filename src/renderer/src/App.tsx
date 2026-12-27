@@ -1,5 +1,5 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ArrowDownLeft, ArrowUpRight, ChartColumn, House, LogOut, Settings, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, House, LogOut, Settings, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { ConflitoDialog, SincronizarDados, useSincronizar } from './components/google-drive'
@@ -11,13 +11,13 @@ import { cn } from './lib/utils'
 import { ConfiguracoesPage } from './pages/configuracoes'
 import { BancoPage } from './pages/banco'
 import { ContaPage } from './pages/conta'
-import { ContasPage, ControleContasPage } from './pages/contas'
+import { ContasPage } from './pages/contas'
 import { EconomiaPage } from './pages/economia'
 import { EconomiasPage, QuemPagaPage } from './pages/economias'
 import { EntrarPage } from './pages/entrar'
 import { InicioPage } from './pages/inicio'
 import { ReceitaPage, ReceitasPage } from './pages/receitas'
-import { RelatoriosPage, SaldosPage, TransportePage } from './pages/relatorios'
+import { SaldosPage, TransportePage } from './pages/lancamentos'
 
 interface ItemNav {
   to: string
@@ -28,13 +28,12 @@ interface ItemNav {
 }
 
 const PRINCIPAIS: ItemNav[] = [
-  { to: '/inicio', label: 'Início', icon: House, telas: ['/inicio'] },
+  { to: '/inicio', label: 'Início', icon: House, telas: ['/inicio', '/transporte', '/saldos'] },
   { to: '/contas', label: 'Contas', icon: ArrowUpRight, telas: ['/contas'] },
   { to: '/receitas', label: 'Receitas', icon: ArrowDownLeft, telas: ['/receitas'] },
   { to: '/economias', label: 'Economias', icon: Wallet, telas: ['/economias', '/bancos'] }
 ]
 const OUTROS: ItemNav[] = [
-  { to: '/relatorios', label: 'Relatórios', icon: ChartColumn, telas: ['/relatorios'] },
   { to: '/configuracoes', label: 'Configurações', icon: Settings, telas: ['/configuracoes'] }
 ]
 
@@ -118,7 +117,6 @@ function Shell() {
           <Routes>
             <Route path="/inicio" element={<InicioPage />} />
             <Route path="/contas" element={<ContasPage />} />
-            <Route path="/contas/controle" element={<ControleContasPage />} />
             <Route path="/contas/:id" element={<ContaPage />} />
             <Route path="/receitas" element={<ReceitasPage />} />
             <Route path="/receitas/:id" element={<ReceitaPage />} />
@@ -126,9 +124,8 @@ function Shell() {
             <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
             <Route path="/economias/:id" element={<EconomiaPage />} />
             <Route path="/bancos/:id" element={<BancoPage />} />
-            <Route path="/relatorios" element={<RelatoriosPage />} />
-            <Route path="/relatorios/transporte" element={<TransportePage />} />
-            <Route path="/relatorios/saldos" element={<SaldosPage />} />
+            <Route path="/transporte" element={<TransportePage />} />
+            <Route path="/saldos" element={<SaldosPage />} />
             <Route path="/configuracoes" element={<ConfiguracoesPage />} />
             <Route path="*" element={<Navigate to="/inicio" replace />} />
           </Routes>

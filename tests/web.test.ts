@@ -151,6 +151,16 @@ describe('versão web: backup, restauração e planilha', () => {
     expect(nav.guardadas).toHaveLength(1)
   })
 
+  it('a marca de conta paga fica gravada ao reabrir e some ao apagar tudo', async () => {
+    const [categoria] = await api.categorias.list()
+    const c = await api.contasFixas.create({ descricao: 'Internet', categoriaId: categoria.id, valor: 100, parcelas: 1, mesInicio: '2026-12' })
+    await api.contasPagas.marcar({ contaId: c.id, mes: '2026-12', paga: true })
+    ;({ api } = await nav.abrir())
+    expect(await api.contasPagas.list()).toEqual([{ contaId: c.id, mes: '2026-12' }])
+    await api.dados.apagarTudo('APAGAR')
+    expect(await api.contasPagas.list()).toEqual([])
+  })
+
   it('exporta a planilha', async () => {
     expect(await api.relatorio.exportarXlsx({})).toMatch(/^controle-financeiro-.*\.xlsx$/)
     expect([...nav.baixados[0].bytes.slice(0, 4)]).toEqual([0x50, 0x4b, 3, 4])

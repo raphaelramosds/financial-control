@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -9,7 +8,7 @@ import { valorNoMes } from '@shared/parcelas'
 import { economiaInput, type DestinoEconomia, type EconomiaInput } from '@shared/schemas'
 import type { Banco, ContaFixa, EconomiaComValor } from '@shared/types'
 import { Carregando, classeFormulario, LINHA_INTEIRA, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
-import { Button, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Linha, Lista, Segmentado, Select, Textarea } from '@renderer/components/ui'
+import { Button, CaixaMarcacao, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Linha, Lista, Segmentado, Select, Textarea } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
 import { DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
@@ -66,15 +65,7 @@ function VincularContas({
           <li key={c.id}>
             <label className={cn(classeLinha, 'cursor-pointer hover:bg-slate-50')}>
               <ConteudoLinha titulo={c.descricao} detalhe={detalhes(formatBRL(valorMensal(c, mes)), situacao(c))}>
-                <span className="relative h-6 w-6 shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={marcadas.has(c.id)}
-                    onChange={() => alternar(c.id)}
-                    className="peer absolute inset-0 cursor-pointer appearance-none rounded-md border-[1.5px] border-muted checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                  />
-                  <Check className="pointer-events-none absolute inset-1 hidden h-4 w-4 text-white peer-checked:block" strokeWidth={3} aria-hidden />
-                </span>
+                <CaixaMarcacao checked={marcadas.has(c.id)} onChange={() => alternar(c.id)} />
               </ConteudoLinha>
             </label>
           </li>

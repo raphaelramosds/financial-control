@@ -11,7 +11,7 @@ import {
   totalContasFixas,
   valorEconomia
 } from '../src/core/services/calculos'
-import { andamentoParcelas, parcelasPorMes, totalDasParcelas, valorNoMes, valorParcela } from '@shared/parcelas'
+import { andamentoParcelas, parcelasPorMes, situacaoConta, totalDasParcelas, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { Banco, Economia, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
 
 // ---- Fixture -------------------------------------------------------------
@@ -151,6 +151,27 @@ describe('orçamento', () => {
     expect(r.contasAvulsas).toBe(63000) // Amortização, paga por fora das economias
     expect(r.quantoSobra).toBe(385700 - 310581 - 63000)
     expect(r.salarioLiquido).toBe(204071)
+  })
+})
+
+describe('situação da conta no mês', () => {
+  const conta = (diaVencimento: number | null): ContaFixa => ({ ...contas[0], diaVencimento })
+  const em = (ano: number, mes: number, dia: number) => new Date(ano, mes - 1, dia, 23, 59)
+
+  it('fica a vencer até a véspera e vence no dia', () => {
+    expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 9))).toBe('a_vencer')
+    expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 10))).toBe('vencida')
+    expect(situacaoConta(conta(10), '2026-11', false, em(2026, 12, 1))).toBe('vencida')
+    expect(situacaoConta(conta(10), '2027-01', false, em(2026, 12, 31))).toBe('a_vencer')
+    expect(situacaoConta(conta(10), '2026-11', true, em(2026, 12, 1))).toBe('paga')
+  })
+
+  it('dia 31 (ou não informado) vence no último dia dos meses curtos', () => {
+    for (const dia of [31, null]) {
+      expect(situacaoConta(conta(dia), '2027-02', false, em(2027, 2, 27))).toBe('a_vencer')
+      expect(situacaoConta(conta(dia), '2027-02', false, em(2027, 2, 28))).toBe('vencida')
+      expect(situacaoConta(conta(dia), '2028-02', false, em(2028, 2, 28))).toBe('a_vencer')
+    }
   })
 })
 

@@ -7,7 +7,7 @@ import { mesLabel } from '@shared/month'
 import { ehAPrazo, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
 import type { Categoria, ContaFixa, Economia } from '@shared/types'
-import { Carregando, classeFormulario, MaisOpcoes, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, Page, RodapeFormulario } from '@renderer/components/page'
 import { Field, Input, Segmentado, Select } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
@@ -18,18 +18,18 @@ const { descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVenciment
 const DATA_REGEX = /^2\d{3}-(0[1-9]|1[0-2])-\d{2}$/
 
 /** O formulário pede o valor da parcela e a data do primeiro vencimento; o banco guarda o total, o mês e o dia. */
-const criarSchema = (registro: ContaFixa | null) =>
-  z
-    .object({ descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento, parcelada: z.boolean(), primeiroVencimento: z.string() })
-    .superRefine((v, ctx) => {
-      if (!v.parcelada) return
-      if (v.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
-      // contas antigas têm só o mês, que continua valendo enquanto a data não é informada
-      const temMes = v.primeiroVencimento === '' && registro?.mesInicio
-      if (!temMes && !DATA_REGEX.test(v.primeiroVencimento)) ctx.addIssue({ code: 'custom', path: ['primeiroVencimento'], message: 'Informe a data do primeiro vencimento' })
-    })
+const formSchema = z
+  .object({ descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento, parcelada: z.boolean(), primeiroVencimento: z.string() })
+  .superRefine((v, ctx) => {
+    if (!v.parcelada) {
+      if (v.diaVencimento === null) ctx.addIssue({ code: 'custom', path: ['diaVencimento'], message: 'Informe o dia do vencimento' })
+      return
+    }
+    if (v.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
+    if (!DATA_REGEX.test(v.primeiroVencimento)) ctx.addIssue({ code: 'custom', path: ['primeiroVencimento'], message: 'Informe a data do primeiro vencimento' })
+  })
 
-type Valores = z.input<ReturnType<typeof criarSchema>>
+type Valores = z.input<typeof formSchema>
 
 function valoresIniciais(c: ContaFixa | null, categorias: Categoria[]): Valores {
   const padrao = (categorias.find((x) => x.tipo === 'a_vista') ?? categorias.find((x) => x.tipo !== 'a_prazo'))?.id ?? 0
@@ -57,8 +57,8 @@ function paraGravar(v: Valores, registro: ContaFixa | null, categorias: Categori
     categoriaId: categorias.find((c) => c.tipo === 'a_prazo')?.id ?? 0,
     valor: totalDasParcelas(v.valor, v.parcelas, registro),
     parcelas: v.parcelas,
-    mesInicio: v.primeiroVencimento ? v.primeiroVencimento.slice(0, 7) : (registro?.mesInicio ?? null),
-    diaVencimento: v.primeiroVencimento ? Number(v.primeiroVencimento.slice(8)) : null
+    mesInicio: v.primeiroVencimento.slice(0, 7),
+    diaVencimento: Number(v.primeiroVencimento.slice(8))
   }
 }
 
@@ -72,8 +72,8 @@ function resumoParcelas(v: Valores, registro: ContaFixa | null): string | null {
 }
 
 function Formulario({ registro, categorias, economias }: { registro: ContaFixa | null; categorias: Categoria[]; economias: Economia[] }) {
-  const voltar = useVoltar('/contas/controle')
-  const form = useForm<Valores, unknown, Valores>({ resolver: zodResolver(criarSchema(registro)) as never, defaultValues: valoresIniciais(registro, categorias) })
+  const voltar = useVoltar('/contas')
+  const form = useForm<Valores, unknown, Valores>({ resolver: zodResolver(formSchema) as never, defaultValues: valoresIniciais(registro, categorias) })
   const { errors } = form.formState
   const atual = form.watch()
   const { parcelada } = atual
@@ -93,12 +93,12 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
   return (
     <Page
       title={registro ? 'Editar conta' : 'Nova conta'}
-      pai="/contas/controle"
+      pai="/contas"
       rodape={
         <RodapeFormulario
           form="form-conta"
           salvando={salvar.isPending}
-          excluir={registro ? { rotulo: 'Excluir conta', excluindo: remover.isPending, onClick: () => window.confirm(`Excluir "${registro.descricao}"?`) && remover.mutate([registro.id]) } : undefined}
+          excluir={registro ? { rotulo: 'Excluir conta', excluindo: remover.isPending, onClick: () => window.confirm(`Excluir "${registro.descricao}"? A conta sai de todos os meses.`) && remover.mutate([registro.id]) } : undefined}
         />
       }
     >
@@ -126,7 +126,7 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
             <Field label="Primeiro vencimento" error={errors.primeiroVencimento?.message}>
               <Input type="date" min="2000-01-01" max="2999-12-31" {...form.register('primeiroVencimento')} />
               {registro?.mesInicio && registro.diaVencimento === null && !atual.primeiroVencimento && (
-                <span className="text-muted">Começa em {mesLabel(registro.mesInicio)}. Informe a data para registrar o dia do vencimento.</span>
+                <span className="text-muted">Começa em {mesLabel(registro.mesInicio)}. Informe a data completa.</span>
               )}
             </Field>
             <Field label="Número de parcelas" error={errors.parcelas?.message}>
@@ -166,19 +166,17 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
           </Field>
         )}
         {!parcelada && (
-          <MaisOpcoes aberto={!!errors.categoriaId}>
-            <Field label="Categoria nos relatórios" error={errors.categoriaId?.message}>
-              <Select {...form.register('categoriaId', { valueAsNumber: true })}>
-                {categorias
-                  .filter((c) => c.tipo !== 'a_prazo')
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nome}
-                    </option>
-                  ))}
-              </Select>
-            </Field>
-          </MaisOpcoes>
+          <Field label="Categoria" error={errors.categoriaId?.message}>
+            <Select {...form.register('categoriaId', { valueAsNumber: true })}>
+              {categorias
+                .filter((c) => c.tipo !== 'a_prazo')
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome}
+                  </option>
+                ))}
+            </Select>
+          </Field>
         )}
       </form>
     </Page>
@@ -193,6 +191,6 @@ export function ContaPage() {
   const { data: economias } = useEconomias()
   if (!contas || !categorias || !economias) return <Carregando />
   const registro = contas.find((c) => String(c.id) === id) ?? null
-  if (!registro && id !== 'nova') return <Navigate to="/contas/controle" replace />
+  if (!registro && id !== 'nova') return <Navigate to="/contas" replace />
   return <Formulario key={id} registro={registro} categorias={categorias} economias={economias} />
 }

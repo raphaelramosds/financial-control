@@ -51,7 +51,22 @@ describe('repositórios (SQLite em memória)', () => {
     expect(repos.contasFixas.update(c.id, { ...base, categoriaId: id('a_vista'), parcelas: 12, mesInicio: '2026-10' })).toMatchObject({ parcelas: null, mesInicio: null })
   })
 
-  it('dia do vencimento é opcional e vai de 1 a 31', () => {
+  it('conta é marcada como paga mês a mês e as marcas somem com ela', () => {
+    const categoriaId = repos.categorias.list().find((c) => c.tipo === 'a_vista')!.id
+    const [a, b] = ['Internet', 'Aluguel'].map((descricao) => repos.contasFixas.create({ descricao, categoriaId, valor: 100 }))
+    repos.contasPagas.marcar({ contaId: a.id, mes: '2026-12', paga: true })
+    repos.contasPagas.marcar({ contaId: a.id, mes: '2026-12', paga: true }) // repetir não duplica
+    repos.contasPagas.marcar({ contaId: a.id, mes: '2027-01', paga: true })
+    repos.contasPagas.marcar({ contaId: b.id, mes: '2026-12', paga: true })
+    repos.contasPagas.marcar({ contaId: a.id, mes: '2027-01', paga: false })
+    expect(repos.contasPagas.list()).toEqual([a, b].map((c) => ({ contaId: c.id, mes: '2026-12' })))
+    expect(() => repos.contasPagas.marcar({ contaId: 999, mes: '2026-12', paga: true })).toThrow('não existe mais')
+    expect(() => repos.contasPagas.marcar({ contaId: a.id, mes: '2026-13', paga: true })).toThrow()
+    repos.contasFixas.remove(a.id)
+    expect(repos.contasPagas.list()).toEqual([{ contaId: b.id, mes: '2026-12' }])
+  })
+
+  it('dia do vencimento vai de 1 a 31 e pode faltar nas contas antigas', () => {
     const base = { descricao: 'Internet', categoriaId: repos.categorias.list().find((c) => c.tipo === 'a_vista')!.id, valor: 100 }
     expect(repos.contasFixas.create(base).diaVencimento).toBeNull()
     expect(repos.contasFixas.create({ ...base, diaVencimento: 31 }).diaVencimento).toBe(31)
@@ -218,7 +233,7 @@ describe('repositórios (SQLite em memória)', () => {
         (5, 'Música', 1, 50, 3);
     `)
 
-    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo', '0005_dia_vencimento'])
+    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo', '0005_dia_vencimento', '0006_contas_pagas'])
     expect(sqlite.prepare("SELECT count(*) AS n FROM categoria WHERE tipo = 'a_prazo'").get()).toEqual({ n: 1 })
     expect(sqlite.prepare('SELECT id, incluir_transporte AS t, valor_fixo AS v FROM economia ORDER BY id').all()).toEqual([
       { id: 1, t: 1, v: null },

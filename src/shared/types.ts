@@ -7,6 +7,7 @@ import type {
   CategoriaInput,
   ConfigInput,
   ContaFixaInput,
+  ContaPagaInput,
   DestinoEconomia,
   ReceitaFixaInput,
   SaldoInput,
@@ -41,6 +42,12 @@ export interface ContaFixa {
   mesInicio: Mes | null
   /** Dia do vencimento (1 a 31); null = não informado. */
   diaVencimento: number | null
+}
+
+/** Uma conta marcada como paga num mês. */
+export interface ContaPaga {
+  contaId: number
+  mes: Mes
 }
 
 export interface ReceitaFixa {
@@ -208,6 +215,10 @@ export interface Api {
   bancos: Crud<Banco, BancoInput>
   categorias: Crud<Categoria, CategoriaInput>
   contasFixas: Crud<ContaFixa, ContaFixaInput>
+  contasPagas: {
+    list(): Promise<ContaPaga[]>
+    marcar(input: ContaPagaInput): Promise<void>
+  }
   receitasFixas: Crud<ReceitaFixa, ReceitaFixaInput>
   economias: Crud<Economia, EconomiaInput>
   transporte: {

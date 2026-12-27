@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray } from 'drizzle-orm'
 import type { AnySQLiteColumn, AnySQLiteTable } from 'drizzle-orm/sqlite-core'
 import type { z } from 'zod'
 import type { Db } from '../db'
@@ -9,6 +9,7 @@ import {
   categoriaInput,
   configInput,
   contaFixaInput,
+  contaPagaInput,
   mesSchema,
   idSchema,
   receitaFixaInput,
@@ -16,9 +17,10 @@ import {
   transporteInput,
   type ConfigInput,
   type ContaFixaInput,
+  type ContaPagaInput,
   type EconomiaInput
 } from '@shared/schemas'
-import type { Banco, Economia, Categoria, Config, ContaFixa, ReceitaFixa } from '@shared/types'
+import type { Banco, Economia, Categoria, Config, ContaFixa, ContaPaga, ReceitaFixa } from '@shared/types'
 
 /** Erro de regra de negócio com mensagem pronta para mostrar ao usuário. */
 export class ErroNegocio extends Error {}
@@ -128,6 +130,23 @@ export function criarRepositorios(db: Db) {
       ...contasFixas,
       create: (input: ContaFixaInput) => contasFixas.create(ajustarParcelas(input)),
       update: (id: number, input: ContaFixaInput) => contasFixas.update(id, ajustarParcelas(input))
+    },
+    contasPagas: {
+      list: (): ContaPaga[] => db.select().from(t.contaPaga).orderBy(asc(t.contaPaga.mes), asc(t.contaPaga.contaId)).all(),
+      marcar: (input: ContaPagaInput): void => {
+        const { paga, ...chave } = contaPagaInput.parse(input)
+        if (!paga) {
+          db.delete(t.contaPaga)
+            .where(and(eq(t.contaPaga.contaId, chave.contaId), eq(t.contaPaga.mes, chave.mes)))
+            .run()
+          return
+        }
+        try {
+          db.insert(t.contaPaga).values(chave).onConflictDoNothing().run()
+        } catch (e) {
+          traduzirErro(e, 'Esta conta não existe mais.')
+        }
+      }
     },
     receitasFixas: crud<ReceitaFixa, typeof receitaFixaInput>(db, t.receitaFixa, t.receitaFixa.id, receitaFixaInput, ''),
     economias: {

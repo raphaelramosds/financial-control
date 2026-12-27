@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
 import { Carregando, Page } from '@renderer/components/page'
-import { Button, Card, classeLinha, ConteudoLinha, Destaque, EmptyState, Linha, Lista } from '@renderer/components/ui'
+import { Button, Card, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Linha, Lista, Select } from '@renderer/components/ui'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
 import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, valorMensal } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
@@ -18,13 +18,63 @@ function saldoLabel(bancoId: number, saldos: SaldoBancario[]): string {
   return `Saldo em ${ultimo.mes.slice(0, 4) === mesAtual().slice(0, 4) ? mes.slice(0, 3) : mes}: ${formatBRL(ultimo.saldo)}`
 }
 
+/** "Paga 2 contas · Transporte" ou "Só guardar". */
+function oQuePaga(e: EconomiaComValor, contas: ContaFixa[]): string {
+  const n = contas.filter((c) => c.economiaDestinoId === e.id && cobradaNoMes(c, mesAtual())).length
+  return detalhes(n > 0 && `Paga ${plural(n, 'conta', 'contas')}`, e.incluirTransporte && 'Transporte') || 'Só guardar'
+}
+
+/** Economias de todos os bancos. No celular, o banco e o destino vão abaixo do nome, no lugar das colunas. */
+function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[]; contas: ContaFixa[] }) {
+  const larga = 'hidden @2xl:table-cell'
+  return (
+    <Card>
+      {economias.length === 0 ? (
+        <EmptyState>Nenhuma economia cadastrada.</EmptyState>
+      ) : (
+        <table className="w-full text-left">
+          <thead className="bg-tint text-sm">
+            <tr className="*:px-4 *:py-3 *:font-semibold">
+              <th scope="col">Economia</th>
+              <th scope="col" className={larga}>
+                Conta
+              </th>
+              <th scope="col" className={larga}>
+                Onde guardar
+              </th>
+              <th scope="col" className={larga}>
+                O que paga
+              </th>
+              <th scope="col" className="text-right">
+                Por mês
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {economias.map((e) => (
+              // o ::after do link estende o clique para a linha toda
+              <tr key={e.id} className="relative *:px-4 *:py-3 hover:bg-slate-50">
+                <th scope="row" className="break-words font-normal">
+                  <Link to={`/economias/${e.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">
+                    {e.nome}
+                  </Link>
+                  <span className="mt-0.5 block text-sm text-muted @2xl:hidden">{detalhes(e.bancoNome, DESTINO_LABEL[e.destino])}</span>
+                </th>
+                <td className={larga}>{e.bancoNome}</td>
+                <td className={cn(larga, 'text-muted')}>{DESTINO_LABEL[e.destino]}</td>
+                <td className={cn(larga, 'text-muted')}>{oQuePaga(e, contas)}</td>
+                <td className="whitespace-nowrap text-right font-semibold tabular">{formatBRL(e.valor)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Card>
+  )
+}
+
+/** Um banco, com o saldo e as economias guardadas nele. */
 function BancoCard({ banco, economias, contas, saldos }: { banco: Banco; economias: EconomiaComValor[]; contas: ContaFixa[]; saldos: SaldoBancario[] }) {
-  const mes = mesAtual()
-  const oQuePaga = (e: EconomiaComValor) => {
-    const n = contas.filter((c) => c.economiaDestinoId === e.id && cobradaNoMes(c, mes)).length
-    const partes = detalhes(n > 0 && `Paga ${plural(n, 'conta', 'contas')}`, e.incluirTransporte && 'Transporte')
-    return partes || 'Só guardar'
-  }
   return (
     <Card>
       <div className="flex min-h-16 items-center gap-3 bg-tint py-2 pl-4">
@@ -42,20 +92,46 @@ function BancoCard({ banco, economias, contas, saldos }: { banco: Banco; economi
       <ul className="divide-y divide-border">
         {economias.length === 0 && <li className="px-4 py-4 text-sm text-muted">Nenhuma economia neste banco.</li>}
         {economias.map((e) => (
-          <Linha key={e.id} para={`/economias/${e.id}`} titulo={e.nome} detalhe={detalhes(DESTINO_LABEL[e.destino], oQuePaga(e))} valor={formatBRL(e.valor)} />
+          <Linha key={e.id} para={`/economias/${e.id}`} titulo={e.nome} detalhe={detalhes(DESTINO_LABEL[e.destino], oQuePaga(e, contas))} valor={formatBRL(e.valor)} />
         ))}
       </ul>
     </Card>
   )
 }
 
+/** Lista de seleção da conta bancária a ver. */
+function EscolhaBanco({ bancos, escolhido, onEscolher }: { bancos: Banco[]; escolhido: Banco | undefined; onEscolher: (id: string) => void }) {
+  return (
+    <Field label="Conta" className="@2xl:max-w-md">
+      <Select value={escolhido?.id ?? ''} onChange={(e) => onEscolher(e.target.value)}>
+        <option value="">Todas as contas</option>
+        {bancos.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.ativo ? b.nome : `${b.nome} (inativo)`}
+          </option>
+        ))}
+      </Select>
+    </Field>
+  )
+}
+
 export function EconomiasPage() {
+  // na URL, para a escolha continuar ao abrir uma economia e voltar
+  const [busca, setBusca] = useSearchParams()
   const { data: resumo } = useResumoOrcamento()
   const { data: bancos } = useBancos()
   const { data: contas } = useContasFixas()
   const { data: saldos } = useSaldos()
   const mes = mesAtual()
   const semEconomia = porVencimento((contas ?? []).filter((c) => c.economiaDestinoId === null && !quitada(c, mes)))
+  // da economia de maior valor para a de menor, dentro de cada banco e entre eles
+  const economias = [...(resumo?.economias ?? [])].sort((a, b) => b.valor - a.valor || a.nome.localeCompare(b.nome))
+  const doBanco = (id: number) => economias.filter((e) => e.bancoId === id)
+  const maiorValor = (b: Banco) => doBanco(b.id)[0]?.valor ?? -1
+  // os inativos ficam por último
+  const ordenados = [...(bancos ?? [])].sort((a, b) => Number(b.ativo) - Number(a.ativo) || maiorValor(b) - maiorValor(a))
+  // com um banco só não há o que escolher
+  const escolhido = ordenados.length === 1 ? ordenados[0] : ordenados.find((b) => String(b.id) === busca.get('banco'))
   const podeCriar = bancos?.some((b) => b.ativo) ?? false
   return (
     <Page
@@ -81,21 +157,24 @@ export function EconomiasPage() {
         <Carregando />
       ) : (
         <div className="space-y-5">
-          <Destaque rotulo="Guardar por mês" valor={formatBRL(resumo.totalAportes)} />
+          {bancos.length > 1 && (
+            <EscolhaBanco bancos={ordenados} escolhido={escolhido} onEscolher={(id) => setBusca(id ? { banco: id } : {}, { replace: true })} />
+          )}
+          <Destaque
+            rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
+            valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
+          />
           {bancos.length === 0 && (
             <Card>
               <EmptyState>Cadastre um banco para criar economias.</EmptyState>
             </Card>
           )}
-          {/* os inativos ficam por último */}
-          <div className="grid grid-cols-1 items-start gap-5 @3xl:grid-cols-2">
-            {[...bancos]
-              .sort((a, b) => Number(b.ativo) - Number(a.ativo))
-              .map((b) => (
-                <BancoCard key={b.id} banco={b} economias={resumo.economias.filter((e) => e.bancoId === b.id)} contas={contas} saldos={saldos} />
-              ))}
-          </div>
-          {semEconomia.length > 0 && (
+          {escolhido ? (
+            <BancoCard banco={escolhido} economias={doBanco(escolhido.id)} contas={contas} saldos={saldos} />
+          ) : (
+            bancos.length > 0 && <TabelaEconomias economias={economias} contas={contas} />
+          )}
+          {(!escolhido || bancos.length === 1) && semEconomia.length > 0 && (
             <section>
               <h2 className="mb-2 font-bold">Contas sem economia</h2>
               <Lista>

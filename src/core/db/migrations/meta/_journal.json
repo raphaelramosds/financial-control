@@ -43,6 +43,13 @@
       "when": 1798405673890,
       "tag": "0005_dia_vencimento",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798408065689,
+      "tag": "0006_contas_pagas",
+      "breakpoints": true
     }
   ]
 }

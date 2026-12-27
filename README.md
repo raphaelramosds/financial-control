@@ -1,14 +1,14 @@
 # Controle Financeiro
 
-App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e relatórios.
+App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
 ### Início
-A meta da reserva de emergência, quanto sobra no mês e os totais de contas e receitas.
+O resumo do mês em números: reserva de emergência, quanto sobra, salário líquido, quanto guardar, maior gasto com transporte, evolução do saldo bancário, gastos por categoria e receitas.
 
 ![Início](docs/screenshots/inicio.png)
 
 ### Contas
-O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. O cadastro fica em **Controle**.
+O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. Marque as que já foram pagas e **clique numa conta** para editar ou excluir.
 
 ![Contas](docs/screenshots/contas.png)
 
@@ -16,11 +16,6 @@ O que há para pagar em cada mês, com o dia do vencimento e o andamento das par
 Quanto guardar por mês em cada banco e quais contas cada economia paga.
 
 ![Economias](docs/screenshots/economias.png)
-
-### Relatórios
-Gráficos com filtro de período, exportação para planilha, gastos com transporte e saldos dos bancos por mês.
-
-![Relatórios](docs/screenshots/relatorios.png)
 
 ## Requisitos
 - Node.js ≥ 22.12
@@ -42,7 +37,7 @@ Gráficos com filtro de período, exportação para planilha, gastos com transpo
 | `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
 
 ## Versão web
-As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, os relatórios, o backup, a restauração, a planilha, o layout para celular, o login e a sincronização com o Google Drive; falta a publicação.
+As mesmas telas do desktop, rodando no navegador e sem servidor: o banco SQLite fica guardado no próprio navegador. Está em construção. Já funcionam os cadastros, o resumo do mês, o backup, a restauração, a planilha, o layout para celular, o login e a sincronização com o Google Drive; falta a publicação.
 
 1. Instale as dependências: `pnpm install`.
 2. Inicie o servidor: `pnpm dev:web`.

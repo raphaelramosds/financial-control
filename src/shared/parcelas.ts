@@ -1,5 +1,5 @@
 import type { Cents } from './money'
-import { proximoMes, type Mes } from './month'
+import { dataNoMes, mesAtual, proximoMes, type Mes } from './month'
 import type { ContaFixa } from './types'
 
 /**
@@ -73,4 +73,13 @@ export function parcelasPorMes(contas: ContaFixa[]): ParcelasDoMes[] {
   const lista: ParcelasDoMes[] = []
   for (let mes = ordenados[0]; mes <= ultimo; mes = proximoMes(mes)) lista.push(meses.get(mes) ?? { mes, total: 0, itens: [] })
   return lista
+}
+
+export type SituacaoConta = 'paga' | 'a_vencer' | 'vencida'
+
+/** Situação da conta no mês. No dia do vencimento ela já conta como vencida; sem o dia, vence no fim do mês. */
+export function situacaoConta(c: ContaFixa, mes: Mes, paga: boolean, hoje = new Date()): SituacaoConta {
+  if (paga) return 'paga'
+  const data = dataNoMes(mesAtual(hoje), hoje.getDate())
+  return data < dataNoMes(mes, c.diaVencimento ?? 31) ? 'a_vencer' : 'vencida'
 }

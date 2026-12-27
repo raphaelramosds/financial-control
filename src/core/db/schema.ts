@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 // Valores monetários: INTEGER em centavos. Meses: TEXT 'YYYY-MM'.
 
@@ -48,6 +48,18 @@ export const contaFixa = sqliteTable('conta_fixa', {
   /** Dia do mês em que a conta vence (1 a 31); null = não informado. */
   diaVencimento: integer('dia_vencimento')
 })
+
+/** Contas marcadas como pagas, mês a mês. Sem registro = não paga. */
+export const contaPaga = sqliteTable(
+  'conta_paga',
+  {
+    contaId: integer('conta_id')
+      .notNull()
+      .references(() => contaFixa.id, { onDelete: 'cascade' }),
+    mes: text('mes').notNull()
+  },
+  (t) => [primaryKey({ columns: [t.contaId, t.mes] })]
+)
 
 export const receitaFixa = sqliteTable('receita_fixa', {
   id: integer('id').primaryKey({ autoIncrement: true }),
