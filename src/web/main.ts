@@ -1,5 +1,6 @@
 import wasm from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import '@renderer/styles.css'
+import '@renderer/lib/tema'
 import { mensagemDeErro } from '../core/api'
 import { nomeBackup } from '../core/backup'
 import { criarApiWeb } from './api'

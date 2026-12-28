@@ -30,7 +30,7 @@ export const contaFixaInput = z
     /** Valor mensal; nas contas a prazo, o valor total (dividido em `parcelas`). */
     valor: centsPositivo,
     economiaDestinoId: id.nullable().default(null),
-    /** Obrigatórios na categoria "A prazo" e null nas demais. */
+    /** Número de parcelas: obrigatório na categoria "A prazo" e null nas demais. */
     parcelas: z
       .number({ error: 'Informe o número de parcelas' })
       .int('Use um número inteiro')
@@ -38,12 +38,13 @@ export const contaFixaInput = z
       .max(480, 'Máximo de 480 parcelas')
       .nullable()
       .default(null),
+    /** Mês da primeira parcela ou, sem parcelas, o único mês em que a conta pontual é cobrada. */
     mesInicio: mes.nullable().default(null),
     /** Obrigatório no formulário; null só nas contas gravadas antes de o campo existir. */
     diaVencimento: z.number({ error: 'Informe um dia de 1 a 31' }).int('Informe um dia de 1 a 31').min(1, 'Informe um dia de 1 a 31').max(31, 'Informe um dia de 1 a 31').nullable().default(null)
   })
   .superRefine((c, ctx) => {
-    if (c.mesInicio !== null && c.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
+    if (c.mesInicio !== null && c.parcelas === null && c.diaVencimento === null) ctx.addIssue({ code: 'custom', path: ['diaVencimento'], message: 'Informe a data do vencimento' })
     if (c.parcelas !== null && c.mesInicio === null) ctx.addIssue({ code: 'custom', path: ['mesInicio'], message: 'Informe o mês em que começou' })
   })
 

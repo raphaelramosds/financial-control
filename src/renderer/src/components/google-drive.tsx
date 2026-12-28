@@ -43,9 +43,10 @@ function situacao(sessao: SessaoGoogle): string {
 
 type Entrar = ReturnType<typeof useEntrar>
 
-/** Envio para o Drive. Quando os dados de lá mudaram por fora, guarda o conflito até a pessoa decidir. */
+/** Envio para o Drive, só depois de a pessoa confirmar. Quando os dados de lá mudaram por fora, guarda o conflito até a pessoa decidir. */
 export function useSincronizar() {
   const toast = useToast()
+  const [confirmando, setConfirmando] = useState(false)
   const [conflito, setConflito] = useState<Conflito | null>(null)
   const envio = useAcao(async (revisaoConfirmada?: string) => {
     const r = await api.google.sincronizar(revisaoConfirmada)
@@ -54,7 +55,20 @@ export function useSincronizar() {
     if (r.erroPlanilha) toast.erro(`Os dados foram enviados, mas a planilha não: ${r.erroPlanilha}`)
     else toast.sucesso('Dados e planilha salvos no seu Google Drive.')
   })
-  return { enviar: (revisao?: string) => envio.mutate([revisao]), enviando: envio.isPending, conflito, cancelar: () => setConflito(null) }
+  return {
+    pedir: () => setConfirmando(true),
+    confirmando,
+    enviar: (revisao?: string) => {
+      setConfirmando(false)
+      envio.mutate([revisao])
+    },
+    enviando: envio.isPending,
+    conflito,
+    cancelar: () => {
+      setConfirmando(false)
+      setConflito(null)
+    }
+  }
 }
 
 type Sincronizar = ReturnType<typeof useSincronizar>
@@ -66,7 +80,7 @@ function TextoDock({ curto, nome, detalhe, alerta }: { curto: string; nome: stri
       <span className="md:hidden">{curto}</span>
       <span className="hidden text-left md:block">
         <span className="block text-xs font-semibold">{nome}</span>
-        <span className={cn('block text-[11px] font-normal leading-tight', alerta && 'font-medium text-amber-800')}>{detalhe}</span>
+        <span className={cn('block text-[11px] font-normal leading-tight', alerta && 'font-medium text-menu-alerta')}>{detalhe}</span>
       </span>
     </>
   )
@@ -91,13 +105,51 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
   const pendente = sessao.alteracoesPendentes && !enviando
   const rotulo = `Salvar no Google Drive. ${situacao(sessao)}`
   return (
-    <button type="button" className={classeDock} aria-label={rotulo} title={rotulo} onClick={() => sincronizar.enviar()} disabled={enviando}>
+    <button type="button" className={classeDock} aria-label={rotulo} title={rotulo} onClick={sincronizar.pedir} disabled={enviando}>
       <span className="relative">
         <CloudUpload className={classeIconeDock} aria-hidden />
-        {pendente && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-300 ring-2 ring-menu sm:bg-amber-500 sm:ring-slate-200" aria-hidden />}
+        {pendente && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-menu-alerta ring-2 ring-menu" aria-hidden />}
       </span>
       <TextoDock curto={enviando ? 'Salvando…' : 'Drive'} nome={enviando ? 'Salvando…' : 'Salvar no Google Drive'} detalhe={situacao(sessao)} alerta={pendente} />
     </button>
+  )
+}
+
+/** Confirmação de todo envio, com o que muda no Drive e o que não muda no aparelho. */
+export function EnvioDialog({ sincronizar: { confirmando, enviar, cancelar } }: { sincronizar: Sincronizar }) {
+  const { data: sessao } = useSessaoGoogle()
+  const ultima = sessao?.ultimaSincronizacao
+  return (
+    <Dialog
+      open={confirmando}
+      onOpenChange={(o) => !o && cancelar()}
+      title="Salvar no Google Drive?"
+      footer={
+        <>
+          <Button variant="outline" onClick={cancelar}>
+            Cancelar
+          </Button>
+          <Button onClick={() => enviar()}>Salvar no Drive</Button>
+        </>
+      }
+    >
+      <div className="space-y-3 text-sm">
+        <p>
+          Uma cópia de todos os dados deste {APARELHO} e uma planilha de resumo serão enviadas ao Google Drive de <strong className="break-words">{sessao?.email}</strong>.
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          {ultima ? (
+            <li>
+              A cópia salva em <strong>{dataHora(ultima)}</strong> e a planilha anterior serão <strong>substituídas</strong>. O que você alterou ou excluiu aqui também muda lá.
+            </li>
+          ) : (
+            <li>Se o Drive já tiver dados enviados por outro aparelho, você será avisado antes de substituí-los.</li>
+          )}
+          <li>Mudanças feitas direto na planilha do Drive serão perdidas.</li>
+          <li>Os dados deste {APARELHO} não mudam.</li>
+        </ul>
+      </div>
+    </Dialog>
   )
 }
 
@@ -182,7 +234,7 @@ export function GoogleDriveCard() {
           O que você cadastra fica salvo neste {APARELHO}. O botão &quot;Salvar no Google Drive&quot;, no menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
         </p>
         {sessao.precisaEntrarDeNovo && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-900">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-negative/15 px-3 py-2.5 text-sm text-foreground">
             <p>{entrar.isPending ? `${CONCLUA_LOGIN}.` : 'O acesso ao Google Drive foi perdido. Entre de novo para salvar e recuperar os dados.'}</p>
             <BotaoEntrar entrar={entrar} className="shrink-0" disabled={ocupado} />
           </div>

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
+import { ehPontual } from '@shared/parcelas'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
 import { BotaoNovo, Carregando, Page } from '@renderer/components/page'
-import { Button, Card, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Linha, Lista, Select } from '@renderer/components/ui'
+import { Button, classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
-import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, valorMensal } from '@renderer/lib/contas'
+import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
 import { cn } from '@renderer/lib/utils'
 
@@ -28,13 +29,13 @@ function oQuePaga(e: EconomiaComValor, contas: ContaFixa[]): string {
 function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[]; contas: ContaFixa[] }) {
   const larga = 'hidden @2xl:table-cell'
   return (
-    <Card>
+    <div>
       {economias.length === 0 ? (
         <EmptyState>Nenhuma economia cadastrada. Crie uma para cada objetivo, como &quot;Viagem&quot;, ou para separar o dinheiro das contas, como &quot;Saúde&quot; para o plano e a academia.</EmptyState>
       ) : (
-        <table className="w-full text-left">
-          <thead className="bg-tint text-sm">
-            <tr className="*:px-4 *:py-3 *:font-semibold">
+        <table className="w-full text-left max-sm:text-sm">
+          <thead className="border-b border-border text-xs text-muted sm:text-sm">
+            <tr className="*:px-2 *:py-2 *:font-semibold sm:*:px-4 sm:*:py-3">
               <th scope="col">Economia</th>
               <th scope="col" className={larga}>
                 Conta
@@ -50,15 +51,15 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className={classeLista}>
             {economias.map((e) => (
               // o ::after do link estende o clique para a linha toda
-              <tr key={e.id} className="relative *:px-4 *:py-3 hover:bg-slate-50">
+              <tr key={e.id} className="relative *:px-2 *:py-2 sm:*:px-4 sm:*:py-3 hover:bg-elevado/50">
                 <th scope="row" className="break-words font-normal">
                   <Link to={`/economias/${e.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">
                     {e.nome}
                   </Link>
-                  <span className="mt-0.5 block text-sm text-muted @2xl:hidden">{detalhes(e.bancoNome, DESTINO_LABEL[e.destino])}</span>
+                  <span className="mt-0.5 block text-xs text-muted sm:text-sm @2xl:hidden">{detalhes(e.bancoNome, DESTINO_LABEL[e.destino])}</span>
                 </th>
                 <td className={larga}>{e.bancoNome}</td>
                 <td className={cn(larga, 'text-muted')}>{DESTINO_LABEL[e.destino]}</td>
@@ -69,41 +70,41 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
           </tbody>
         </table>
       )}
-    </Card>
+    </div>
   )
 }
 
 /** Um banco, com o saldo e as economias guardadas nele. */
 function BancoCard({ banco, economias, contas, saldos }: { banco: Banco; economias: EconomiaComValor[]; contas: ContaFixa[]; saldos: SaldoBancario[] }) {
   return (
-    <Card>
-      <div className="flex min-h-16 items-center gap-3 bg-tint py-2 pl-4">
+    <div>
+      <div className="flex min-h-13 items-center gap-3 border-b border-border py-2 pl-2 sm:min-h-16 sm:pl-4">
         <div className="min-w-0 flex-1">
-          <h2 className="break-words font-bold">
+          <h2 className="break-words font-bold max-sm:text-sm">
             {banco.nome}
             {!banco.ativo && <span className="font-normal text-muted"> (inativo)</span>}
           </h2>
-          <p className="text-sm text-muted">{saldoLabel(banco.id, saldos)}</p>
+          <p className="text-xs text-muted sm:text-sm">{saldoLabel(banco.id, saldos)}</p>
         </div>
-        <Link to={`/bancos/${banco.id}`} aria-label={`Editar ${banco.nome}`} className="flex h-11 items-center px-4 text-sm font-medium text-primary hover:underline">
+        <Link to={`/bancos/${banco.id}`} aria-label={`Editar ${banco.nome}`} className="flex h-11 items-center px-2 text-sm sm:px-4 font-medium text-primary hover:underline">
           Editar
         </Link>
       </div>
-      <ul className="divide-y divide-border">
-        {economias.length === 0 && <li className="px-4 py-4 text-sm text-muted">Nenhuma economia neste banco.</li>}
+      <ul className={classeLista}>
+        {economias.length === 0 && <li className="px-2 py-4 text-sm text-muted sm:px-4">Nenhuma economia neste banco.</li>}
         {economias.map((e) => (
           <Linha key={e.id} para={`/economias/${e.id}`} titulo={e.nome} detalhe={detalhes(DESTINO_LABEL[e.destino], oQuePaga(e, contas))} valor={formatBRL(e.valor)} />
         ))}
       </ul>
-    </Card>
+    </div>
   )
 }
 
-/** Lista de seleção da conta bancária a ver. */
+/** Lista de seleção da conta bancária a ver. Fica no cabeçalho, ao lado do "+"; no celular, numa linha abaixo. */
 function EscolhaBanco({ bancos, escolhido, onEscolher }: { bancos: Banco[]; escolhido: Banco | undefined; onEscolher: (id: string) => void }) {
   return (
-    <Field label="Conta" className="min-w-0 flex-1 @2xl:max-w-md">
-      <Select value={escolhido?.id ?? ''} onChange={(e) => onEscolher(e.target.value)}>
+    <div className="order-last w-full @2xl:order-none @2xl:w-64">
+      <Select aria-label="Conta" className="h-11" value={escolhido?.id ?? ''} onChange={(e) => onEscolher(e.target.value)}>
         <option value="">Todas as contas</option>
         {bancos.map((b) => (
           <option key={b.id} value={b.id}>
@@ -111,7 +112,7 @@ function EscolhaBanco({ bancos, escolhido, onEscolher }: { bancos: Banco[]; esco
           </option>
         ))}
       </Select>
-    </Field>
+    </div>
   )
 }
 
@@ -132,46 +133,37 @@ export function EconomiasPage() {
   const ordenados = [...(bancos ?? [])].sort((a, b) => Number(b.ativo) - Number(a.ativo) || maiorValor(b) - maiorValor(a))
   // com um banco só não há o que escolher
   const escolhido = ordenados.length === 1 ? ordenados[0] : ordenados.find((b) => String(b.id) === busca.get('banco'))
-  const podeCriar = bancos?.some((b) => b.ativo) ?? false
   return (
     <Page
       title="Economias"
       pai="/inicio"
-      acao={<BotaoNovo nome="Nova economia" para="/economias/nova" disabled={!podeCriar} />}
+      acao={
+        <>
+          {ordenados.length > 1 && <EscolhaBanco bancos={ordenados} escolhido={escolhido} onEscolher={(id) => setBusca(id ? { banco: id } : {}, { replace: true })} />}
+          <BotaoNovo nome="Nova economia" para="/economias/nova" />
+        </>
+      }
     >
       {!resumo || !bancos || !contas || !saldos ? (
         <Carregando />
       ) : (
         <div className="space-y-5">
-          <div className="flex items-end gap-3">
-            {bancos.length > 1 && (
-              <EscolhaBanco bancos={ordenados} escolhido={escolhido} onEscolher={(id) => setBusca(id ? { banco: id } : {}, { replace: true })} />
-            )}
-            <Button asChild variant={podeCriar ? 'tint' : 'default'} className="h-12 shrink-0">
-              <Link to="/bancos/novo">Novo banco</Link>
-            </Button>
-          </div>
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
             detalhe="Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas."
           />
-          {bancos.length === 0 && (
-            <Card>
-              <EmptyState>Cadastre um banco para criar economias.</EmptyState>
-            </Card>
-          )}
           {escolhido ? (
             <BancoCard banco={escolhido} economias={doBanco(escolhido.id)} contas={contas} saldos={saldos} />
           ) : (
-            bancos.length > 0 && <TabelaEconomias economias={economias} contas={contas} />
+            <TabelaEconomias economias={economias} contas={contas} />
           )}
           {(!escolhido || bancos.length === 1) && semEconomia.length > 0 && (
             <section>
               <h2 className="mb-2 font-bold">Contas sem economia</h2>
               <Lista>
                 {semEconomia.map((c) => (
-                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(diaLabel(c), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
+                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(diaLabel(c), ehPontual(c) && repeticao(c, mes), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
                 ))}
               </Lista>
             </section>
@@ -205,7 +197,7 @@ function EscolhaEconomia({ conta, economias }: { conta: ContaFixa; economias: Ec
         <Lista>
           {opcoes.map((o) => (
             <li key={o.id ?? 0}>
-              <label className={cn(classeLinha, 'cursor-pointer hover:bg-slate-50')}>
+              <label className={cn(classeLinha, 'cursor-pointer hover:bg-elevado/50')}>
                 <ConteudoLinha titulo={o.nome} detalhe={o.detalhe}>
                   <input
                     type="radio"

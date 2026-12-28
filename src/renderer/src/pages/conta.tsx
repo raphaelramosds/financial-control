@@ -5,7 +5,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 import { formatBRL } from '@shared/money'
 import { mesLabel } from '@shared/month'
-import { ehAPrazo, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
+import { ehAPrazo, ehPontual, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
 import type { Categoria, ContaFixa, Economia } from '@shared/types'
 import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
@@ -18,16 +18,21 @@ import { TOQUE } from '@renderer/lib/utils'
 const { descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento } = contaFixaInput.shape
 const DATA_REGEX = /^2\d{3}-(0[1-9]|1[0-2])-\d{2}$/
 
-/** O formulário pede o valor da parcela e a data do primeiro vencimento; o banco guarda o total, o mês e o dia. */
+const REPETICOES = ['mensal', 'parcelada', 'pontual'] as const
+type Repeticao = (typeof REPETICOES)[number]
+const EXEMPLO: Record<Repeticao, string> = { mensal: 'Ex.: Internet', parcelada: 'Ex.: Geladeira', pontual: 'Ex.: IPVA' }
+
+/** O formulário pede o valor da parcela e a data (do primeiro vencimento ou da conta pontual); o banco guarda o total, o mês e o dia. */
 const formSchema = z
-  .object({ descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento, parcelada: z.boolean(), primeiroVencimento: z.string() })
+  .object({ descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento, repeticao: z.enum(REPETICOES), data: z.string() })
   .superRefine((v, ctx) => {
-    if (!v.parcelada) {
+    if (v.repeticao === 'mensal') {
       if (v.diaVencimento === null) ctx.addIssue({ code: 'custom', path: ['diaVencimento'], message: 'Informe o dia do vencimento' })
       return
     }
-    if (v.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
-    if (!DATA_REGEX.test(v.primeiroVencimento)) ctx.addIssue({ code: 'custom', path: ['primeiroVencimento'], message: 'Informe a data do primeiro vencimento' })
+    const parcelada = v.repeticao === 'parcelada'
+    if (parcelada && v.parcelas === null) ctx.addIssue({ code: 'custom', path: ['parcelas'], message: 'Informe o número de parcelas' })
+    if (!DATA_REGEX.test(v.data)) ctx.addIssue({ code: 'custom', path: ['data'], message: parcelada ? 'Informe a data do primeiro vencimento' : 'Informe a data do vencimento' })
   })
 
 type Valores = z.input<typeof formSchema>
@@ -35,7 +40,7 @@ type Valores = z.input<typeof formSchema>
 function valoresIniciais(c: ContaFixa | null, categorias: Categoria[]): Valores {
   const padrao = (categorias.find((x) => x.tipo === 'a_vista') ?? categorias.find((x) => x.tipo !== 'a_prazo'))?.id ?? 0
   if (!c) {
-    return { descricao: '', valor: undefined as unknown as number, categoriaId: padrao, economiaDestinoId: null, parcelas: null, diaVencimento: null, parcelada: false, primeiroVencimento: '' }
+    return { descricao: '', valor: undefined as unknown as number, categoriaId: padrao, economiaDestinoId: null, parcelas: null, diaVencimento: null, repeticao: 'mensal', data: '' }
   }
   const prazo = ehAPrazo(c)
   return {
@@ -45,28 +50,29 @@ function valoresIniciais(c: ContaFixa | null, categorias: Categoria[]): Valores 
     economiaDestinoId: c.economiaDestinoId,
     parcelas: c.parcelas,
     diaVencimento: c.diaVencimento,
-    parcelada: prazo,
-    primeiroVencimento: prazo && c.diaVencimento !== null ? `${c.mesInicio}-${String(c.diaVencimento).padStart(2, '0')}` : ''
+    repeticao: prazo ? 'parcelada' : ehPontual(c) ? 'pontual' : 'mensal',
+    data: c.mesInicio !== null && c.diaVencimento !== null ? `${c.mesInicio}-${String(c.diaVencimento).padStart(2, '0')}` : ''
   }
 }
 
 function paraGravar(v: Valores, registro: ContaFixa | null, categorias: Categoria[]): ContaFixaInput {
   const comum = { descricao: v.descricao, economiaDestinoId: v.economiaDestinoId }
-  if (!v.parcelada || !v.parcelas) return { ...comum, categoriaId: v.categoriaId, valor: v.valor, parcelas: null, mesInicio: null, diaVencimento: v.diaVencimento }
+  if (v.repeticao === 'mensal') return { ...comum, categoriaId: v.categoriaId, valor: v.valor, parcelas: null, mesInicio: null, diaVencimento: v.diaVencimento }
+  const vencimento = { mesInicio: v.data.slice(0, 7), diaVencimento: Number(v.data.slice(8)) }
+  if (v.repeticao === 'pontual' || !v.parcelas) return { ...comum, ...vencimento, categoriaId: v.categoriaId, valor: v.valor, parcelas: null }
   return {
     ...comum,
+    ...vencimento,
     categoriaId: categorias.find((c) => c.tipo === 'a_prazo')?.id ?? 0,
     valor: totalDasParcelas(v.valor, v.parcelas, registro),
-    parcelas: v.parcelas,
-    mesInicio: v.primeiroVencimento.slice(0, 7),
-    diaVencimento: Number(v.primeiroVencimento.slice(8))
+    parcelas: v.parcelas
   }
 }
 
 /** "Total de R$ 2.029,90 · última em jul/2027", ou null enquanto os campos não estão completos. */
 function resumoParcelas(v: Valores, registro: ContaFixa | null): string | null {
-  const mesInicio = DATA_REGEX.test(v.primeiroVencimento) ? v.primeiroVencimento.slice(0, 7) : v.primeiroVencimento === '' ? registro?.mesInicio : null
-  if (!v.parcelada || v.valor == null || !mesInicio || !parcelas.safeParse(v.parcelas).success || !v.parcelas) return null
+  const mesInicio = DATA_REGEX.test(v.data) ? v.data.slice(0, 7) : v.data === '' ? registro?.mesInicio : null
+  if (v.repeticao !== 'parcelada' || v.valor == null || !mesInicio || !parcelas.safeParse(v.parcelas).success || !v.parcelas) return null
   const total = totalDasParcelas(v.valor, v.parcelas, registro)
   const ultima = parcelasPorMes([{ id: 0, descricao: '', categoriaId: 0, economiaDestinoId: null, diaVencimento: null, valor: total, parcelas: v.parcelas, mesInicio }]).at(-1)!
   return `Total de ${formatBRL(total)} · última em ${mesLabel(ultima.mes)}`
@@ -77,7 +83,8 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
   const form = useForm<Valores, unknown, Valores>({ resolver: zodResolver(formSchema) as never, defaultValues: valoresIniciais(registro, categorias) })
   const { errors } = form.formState
   const atual = form.watch()
-  const { parcelada } = atual
+  const { repeticao } = atual
+  const parcelada = repeticao === 'parcelada'
   const resumo = resumoParcelas(atual, registro)
   const salvar = useAcao(async (v: Valores) => {
     const dados = paraGravar(v, registro, categorias)
@@ -107,7 +114,7 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
         <LegendaObrigatorio />
         <Campos>
           <Field label="Descrição" icone={PencilLine} obrigatorio error={errors.descricao?.message}>
-            <Input autoFocus={!TOQUE && !registro} placeholder={parcelada ? 'Ex.: Geladeira' : 'Ex.: Internet'} {...form.register('descricao')} />
+            <Input autoFocus={!TOQUE && !registro} placeholder={EXEMPLO[repeticao]} {...form.register('descricao')} />
           </Field>
           <Field label={parcelada ? 'Valor da parcela' : 'Valor'} icone={CircleDollarSign} destaque obrigatorio error={errors.valor?.message}>
             <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput className={VALOR_DESTAQUE} value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
@@ -118,13 +125,14 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
             rotulo="Repetição"
             icone={Repeat}
             obrigatorio
-            valor={parcelada ? 'parcelada' : 'mensal'}
+            valor={repeticao}
             opcoes={[
               { valor: 'mensal', rotulo: 'Todo mês' },
-              { valor: 'parcelada', rotulo: 'Parcelada' }
+              { valor: 'parcelada', rotulo: 'Parcelada' },
+              { valor: 'pontual', rotulo: 'Pontual' }
             ]}
             onChange={(v) => {
-              form.setValue('parcelada', v === 'parcelada')
+              form.setValue('repeticao', v)
               form.clearErrors()
             }}
           />
@@ -134,10 +142,10 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
                 label="Primeiro vencimento"
                 icone={CalendarDays}
                 obrigatorio
-                dica={registro?.mesInicio && registro.diaVencimento === null && !atual.primeiroVencimento && `Começa em ${mesLabel(registro.mesInicio)}. Informe a data completa.`}
-                error={errors.primeiroVencimento?.message}
+                dica={registro?.mesInicio && registro.diaVencimento === null && !atual.data && `Começa em ${mesLabel(registro.mesInicio)}. Informe a data completa.`}
+                error={errors.data?.message}
               >
-                <Input type="date" className="w-auto" min="2000-01-01" max="2999-12-31" {...form.register('primeiroVencimento')} />
+                <Input type="date" className="w-auto" min="2000-01-01" max="2999-12-31" {...form.register('data')} />
               </Field>
               <Field label="Número de parcelas" icone={ListOrdered} obrigatorio dica={resumo} error={errors.parcelas?.message}>
                 <Controller
@@ -149,13 +157,25 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
             </>
           ) : (
             <>
-              <Field label="Dia do vencimento" icone={CalendarDays} obrigatorio error={errors.diaVencimento?.message}>
-                <Controller
-                  control={form.control}
-                  name="diaVencimento"
-                  render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={31} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
-                />
-              </Field>
+              {repeticao === 'pontual' ? (
+                <Field
+                  label="Data do vencimento"
+                  icone={CalendarDays}
+                  obrigatorio
+                  dica={DATA_REGEX.test(atual.data) ? `A conta aparece só em ${mesLabel(atual.data.slice(0, 7))}.` : 'A conta aparece só no mês desta data.'}
+                  error={errors.data?.message}
+                >
+                  <Input type="date" className="w-auto" min="2000-01-01" max="2999-12-31" {...form.register('data')} />
+                </Field>
+              ) : (
+                <Field label="Dia do vencimento" icone={CalendarDays} obrigatorio error={errors.diaVencimento?.message}>
+                  <Controller
+                    control={form.control}
+                    name="diaVencimento"
+                    render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={31} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
+                  />
+                </Field>
+              )}
               <Field label="Categoria" icone={Shapes} obrigatorio error={errors.categoriaId?.message}>
                 <Select {...form.register('categoriaId', { valueAsNumber: true })}>
                   {categorias

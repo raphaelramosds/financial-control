@@ -27,7 +27,7 @@ function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nom
       aria-label={rotulo}
       aria-pressed={selecionada}
       onClick={aoClicar}
-      className={cn('h-7 w-7 pointer-coarse:h-9 pointer-coarse:w-9 cursor-pointer rounded-full ring-offset-2 transition', selecionada ? 'ring-2 ring-slate-700' : 'hover:scale-110')}
+      className={cn('h-7 w-7 pointer-coarse:h-9 pointer-coarse:w-9 cursor-pointer rounded-full border border-foreground/25 ring-offset-2 ring-offset-surface transition', selecionada ? 'ring-2 ring-foreground' : 'hover:scale-110')}
       style={{ background: cor }}
     />
   )
@@ -40,7 +40,7 @@ function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nom
       dica={
         <div className="space-y-3">
           <p className="flex items-center gap-2">
-            <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: atual }} />
+            <span className="h-3 w-3 shrink-0 rounded-sm ring-1 ring-foreground/25" style={{ background: atual }} />
             {valor === null ? 'Cor automática (marca do banco ou derivada do nome).' : `Cor escolhida: ${valor}`}
           </p>
           {/* Cores predefinidas e, logo depois, a cor personalizada, numa linha só quando cabem. */}
@@ -57,9 +57,9 @@ function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nom
         type="button"
         onClick={() => onChange(null)}
         aria-pressed={valor === null}
-        className={cn('flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm', valor === null ? 'bg-primary font-semibold text-white' : 'bg-slate-100 hover:bg-slate-200')}
+        className={cn('flex h-9 pointer-coarse:h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm', valor === null ? 'bg-primary font-semibold text-primary-foreground' : 'bg-elevado hover:bg-contorno/50')}
       >
-        <span className="h-3.5 w-3.5 rounded-full ring-1 ring-white" style={{ background: automatica }} />
+        <span className="h-3.5 w-3.5 rounded-full ring-1 ring-primary-foreground" style={{ background: automatica }} />
         Automática
       </button>
     </LinhaCampo>

@@ -208,7 +208,7 @@ export async function criarApiWeb(opcoes: {
         return nome
       }
     },
-    app: { sair: () => {} }
+    app: { sair: () => {}, tema: () => {} }
   } as unknown as Record<string, Record<string, (...args: unknown[]) => unknown>>
 
   /** Como no desktop: os erros chegam às telas com a mensagem já pronta para o usuário. */

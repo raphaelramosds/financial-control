@@ -2,7 +2,7 @@
 
 App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
-O menu é uma barra de ícones: no computador fica no topo, com **Salvar no Google Drive**, **Configurações** e **Sair** em cinza; no celular, embaixo. Passe o mouse num ícone para ver o nome da tela.
+O menu é uma barra com ícones e nomes: no computador fica no topo, com **Salvar no Google Drive**, **Configurações** e **Sair** à direita; no celular, embaixo. O tema, escuro ou claro, se escolhe em **Configurações → Aparência**.
 
 ### Início
 O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte (Uber, 99 e outros apps), evolução do saldo bancário e gastos por categoria. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
@@ -10,7 +10,7 @@ O resumo do mês em números: reserva de emergência, quanto sobra, quanto guard
 ![Início](docs/screenshots/inicio.png)
 
 ### Contas
-O que há para pagar em cada mês, em tons de vermelho, com o dia do vencimento e o andamento das parcelas. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
+O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. Uma conta pode se repetir **todo mês**, ser **parcelada** ou **pontual**, cobrada uma vez só, na data que você escolher. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
 - **visto verde:** paga;
 - **relógio cinza:** ainda não venceu;
 - **calendário vermelho:** venceu e não foi paga.
@@ -22,10 +22,10 @@ O botão **+** cria uma conta; receitas e economias funcionam do mesmo jeito. No
 ![Formulário de conta](docs/screenshots/conta.png)
 
 ### Receitas
-O que entra todo mês, como salário e renda extra, em tons de verde.
+O que entra todo mês, como salário e renda extra, em verde.
 
 ### Economias
-Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista para ver só as economias e o saldo dele.
+Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista, ao lado do **+**, para ver só as economias e o saldo dele. O banco pode ser cadastrado junto com a economia, em **Novo banco**.
 
 ![Economias](docs/screenshots/economias.png)
 
@@ -91,7 +91,7 @@ Sem o `.env`, o app é gerado sem login e sem sincronização.
 ## Backup e Recuperação
 Os dados ficam em `%APPDATA%\Controle Financeiro\financeiro.db` (app instalado). O backup em arquivo é manual, em **Configurações → Backup**. Detalhes de backup, restauração e migração para outro computador em [BACKUP.md](BACKUP.md).
 
-Backups e dados do Drive gravados pela versão 2.0.0 não abrem nas anteriores. Atualize o app em todos os computadores antes de sincronizar.
+Backups e dados do Drive gravados pela versão 2.0.0 não abrem nas anteriores. Atualize o app em todos os computadores antes de sincronizar. As contas pontuais, criadas a partir da 2.2.0, aparecem como mensais nas versões anteriores.
 
 ## Versões
 O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).

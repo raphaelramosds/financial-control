@@ -12,12 +12,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        tint: 'bg-tint text-primary hover:bg-primary/20',
-        outline: 'border border-border bg-surface text-foreground hover:bg-slate-100',
-        excluir: 'border border-border bg-surface text-negative hover:bg-red-50',
-        ghost: 'hover:bg-slate-100',
-        danger: 'bg-negative text-white hover:bg-negative/90'
+        // verde em todas as telas, inclusive em Contas, onde a cor principal é o vermelho
+        default: 'bg-positive text-primary-foreground hover:bg-positive/90 focus-visible:outline-positive',
+        tint: 'border border-contorno bg-surface text-primary hover:bg-elevado',
+        outline: 'border border-contorno bg-surface text-foreground hover:bg-elevado',
+        excluir: 'border border-negative bg-surface text-negative hover:bg-negative/15',
+        ghost: 'hover:bg-elevado',
+        danger: 'bg-negative text-primary-foreground hover:bg-negative/90'
       },
       size: {
         default: 'h-11 px-4',
@@ -45,7 +46,7 @@ Button.displayName = 'Button'
 // ---- Inputs -----------------------------------------------------------------
 // A fonte tem 16px porque o iPhone dá zoom ao focar um campo com letra menor.
 const campo =
-  'h-12 w-full min-w-0 rounded-campo border border-border bg-surface px-4 text-base outline-none placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 aria-invalid:border-negative'
+  'h-12 w-full min-w-0 rounded-campo border border-contorno bg-surface px-4 text-base outline-none placeholder:text-muted focus:border-primary disabled:opacity-50 aria-invalid:border-negative'
 
 /** Dentro de <Campos>, os campos ficam sem borda e à direita do rótulo: quem se destaca é a linha. */
 export const EmLinha = createContext(false)
@@ -109,7 +110,7 @@ export function LinhaCampo({
 }: PropsCampo & {
   /** "label" quando a linha tem um controle só: tocar em qualquer ponto dela o aciona. */
   como?: 'div' | 'label'
-  /** Fundo colorido, para o campo principal. */
+  /** Ícone colorido, para o campo principal. */
   destaque?: boolean
   /** Controle abaixo do rótulo, para textos longos. */
   empilhado?: boolean
@@ -122,17 +123,16 @@ export function LinhaCampo({
     <Como
       className={cn(
         'group grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 px-4 py-2.5 text-base transition-colors sm:px-5',
-        Como === 'label' && 'cursor-pointer hover:bg-slate-50 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-primary',
-        destaque && 'bg-tint hover:bg-tint',
+        Como === 'label' && 'cursor-pointer hover:bg-elevado/50 has-focus-visible:bg-elevado/50',
         className
       )}
     >
       <span
         className={cn(
-          'grid h-10 w-10 place-items-center self-start rounded-full bg-tint text-primary transition-colors group-focus-within:bg-primary group-focus-within:text-white',
+          'grid h-10 w-10 place-items-center self-start rounded-full bg-elevado text-muted transition-colors group-focus-within:bg-primary group-focus-within:text-primary-foreground',
           !empilhado && 'mt-0.5',
-          destaque && 'bg-primary text-white',
-          error && 'bg-negative text-white group-focus-within:bg-negative'
+          destaque && 'bg-primary text-primary-foreground',
+          error && 'bg-negative text-primary-foreground group-focus-within:bg-negative'
         )}
         aria-hidden
       >
@@ -142,14 +142,14 @@ export function LinhaCampo({
         className={cn(
           'min-h-11 items-center gap-x-3',
           quebra ? 'flex flex-wrap justify-between gap-y-1' : 'grid',
-          !quebra && !empilhado && (compacto ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,auto)_minmax(9rem,1fr)] has-[[type=number]]:grid-cols-[minmax(0,auto)_minmax(5rem,1fr)] has-[[type=date]]:grid-cols-[minmax(0,auto)_minmax(8rem,1fr)] has-[.valor-em-linha]:grid-cols-[minmax(5rem,1fr)_minmax(0,auto)]')
+          !quebra && !empilhado && (compacto ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,auto)_minmax(9rem,1fr)] @max-[21rem]:not-has-[.valor-em-linha,[type=date]]:grid-cols-[minmax(min-content,auto)_minmax(4.5rem,1fr)] has-[[type=number]]:grid-cols-[minmax(0,auto)_minmax(5rem,1fr)] has-[[type=date]]:grid-cols-[minmax(0,auto)_minmax(8rem,1fr)] @max-[21rem]:has-[[type=date]]:grid-cols-1 has-[.valor-em-linha]:grid-cols-[minmax(5rem,1fr)_minmax(0,auto)]')
         )}
       >
         <span className="break-words">
           {label}
           {obrigatorio && <Obrigatorio />}
         </span>
-        <div className={cn('flex min-w-0 items-center justify-end', quebra && 'flex-[1_1_10rem]')}>{children}</div>
+        <div className={cn('flex min-w-0 items-center justify-end', quebra && 'flex-[1_1_15rem]')}>{children}</div>
       </div>
       {dica && <div className="col-start-2 pb-1 text-sm text-muted">{dica}</div>}
       {error && <span className="col-start-2 pb-1 text-sm font-medium text-negative">{error}</span>}
@@ -180,8 +180,7 @@ export function Campos({ titulo, children }: { titulo?: string; children: ReactN
     <EmLinha.Provider value>
       <Card>
         {titulo && <CardHeader title={titulo} />}
-        {/* 15px: a curva do cartão (16px) por dentro da borda, para o contorno do foco acompanhá-la */}
-        <div className={cn('divide-y divide-border *:last:rounded-b-[15px]', !titulo && '*:first:rounded-t-[15px]')}>{children}</div>
+        <div className="divide-y divide-border">{children}</div>
       </Card>
     </EmLinha.Provider>
   )
@@ -195,7 +194,7 @@ export const Interruptor = forwardRef<HTMLInputElement, Omit<ComponentProps<'inp
       {...props}
       type="checkbox"
       role="switch"
-      className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-400 outline-none transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary checked:before:translate-x-5"
+      className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-contorno outline-none transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-foreground before:transition-transform checked:bg-primary checked:before:bg-primary-foreground checked:before:translate-x-5"
     />
   </LinhaCampo>
 ))
@@ -236,7 +235,7 @@ export function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-foreground/45" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/70" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className="fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border sm:pt-0 sm:shadow-xl"
@@ -257,7 +256,8 @@ export function Dialog({
   )
 }
 
-// ---- Escolha entre duas opções ----------------------------------------------
+// ---- Escolha entre poucas opções --------------------------------------------
+/** A opção ativa é cinza, para não se confundir com o botão de salvar. */
 export function Segmentado<T extends string>({
   rotulo,
   icone,
@@ -277,13 +277,13 @@ export function Segmentado<T extends string>({
 }) {
   return (
     <LinhaCampo quebra label={rotulo} icone={icone} obrigatorio={obrigatorio} dica={dica}>
-      <div role="radiogroup" aria-label={rotulo} className="flex w-full rounded-campo @2xl:max-w-72 bg-slate-100 p-1">
+      <div role="radiogroup" aria-label={rotulo} className="flex w-full rounded-campo @2xl:max-w-72 bg-elevado p-1">
         {opcoes.map((o) => (
           <label
             key={o.valor}
             className={cn(
-              'flex h-9 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-primary',
-              o.valor === valor ? 'bg-primary font-semibold text-white shadow-sm' : 'text-slate-600 hover:text-foreground'
+              'flex h-9 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-sm transition-colors @max-[20rem]:px-0.5 @max-[20rem]:text-xs has-focus-visible:outline-2 has-focus-visible:outline-primary',
+              o.valor === valor ? 'bg-muted font-semibold text-background' : 'text-muted hover:text-foreground'
             )}
           >
             <input type="radio" name={rotulo} className="sr-only" checked={o.valor === valor} onChange={() => onChange(o.valor)} />
@@ -305,19 +305,17 @@ export function CaixaMarcacao(props: Omit<ComponentProps<'input'>, 'type' | 'cla
         type="checkbox"
         className="peer absolute inset-0 cursor-pointer appearance-none rounded-md border-[1.5px] border-muted checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       />
-      <Check className="pointer-events-none absolute inset-1 hidden h-4 w-4 text-white peer-checked:block" strokeWidth={3} aria-hidden />
+      <Check className="pointer-events-none absolute inset-1 hidden h-4 w-4 text-primary-foreground peer-checked:block" strokeWidth={3} aria-hidden />
     </span>
   )
 }
 
 // ---- Lista ------------------------------------------------------------------
-/** Cartão com linhas separadas por uma borda. */
+/** As listagens não têm caixa em volta: só a borda de baixo de cada linha. */
+export const classeLista = 'divide-y divide-border border-b border-border'
+
 export function Lista({ children }: { children: ReactNode }) {
-  return (
-    <Card>
-      <ul className="divide-y divide-border">{children}</ul>
-    </Card>
-  )
+  return <ul className={classeLista}>{children}</ul>
 }
 
 /** Conteúdo de uma linha de lista: título, detalhe e, à direita, o valor ou um controle. */
@@ -325,28 +323,29 @@ export function ConteudoLinha({ titulo, detalhe, children }: { titulo: ReactNode
   return (
     <>
       <span className="min-w-0 flex-1">
-        <span className="block break-words text-base">{titulo}</span>
-        {detalhe && <span className="mt-0.5 block text-sm text-muted">{detalhe}</span>}
+        <span className="block break-words text-sm sm:text-base">{titulo}</span>
+        {detalhe && <span className="mt-0.5 block text-xs text-muted sm:text-sm">{detalhe}</span>}
       </span>
       {children}
     </>
   )
 }
 
-export const classeLinha = 'flex min-h-19 w-full items-center gap-3 px-4 py-3 text-left'
+/** No celular, as linhas são mais baixas e com letra menor. */
+export const classeLinha = 'flex min-h-19 w-full items-center gap-3 px-4 py-3 text-left max-sm:min-h-13 max-sm:gap-2 max-sm:px-2 max-sm:py-2'
 
 /** Linha com título, detalhe e valor; com `para`, leva a outra tela. */
 export function Linha({ titulo, detalhe, valor, para }: { titulo: ReactNode; detalhe?: ReactNode; valor?: ReactNode; para?: string }) {
   const conteudo = (
     <ConteudoLinha titulo={titulo} detalhe={detalhe}>
-      {valor !== undefined && <span className="shrink-0 text-base font-semibold tabular">{valor}</span>}
-      {para && <ChevronRight className="-mr-1 h-6 w-6 shrink-0 text-muted" aria-hidden />}
+      {valor !== undefined && <span className="shrink-0 text-sm font-semibold tabular sm:text-base">{valor}</span>}
+      {para && <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted sm:h-6 sm:w-6" aria-hidden />}
     </ConteudoLinha>
   )
   return (
     <li>
       {para ? (
-        <Link to={para} className={cn(classeLinha, 'hover:bg-slate-50 focus-visible:bg-slate-100 focus-visible:outline-none')}>
+        <Link to={para} className={cn(classeLinha, 'hover:bg-elevado/50 focus-visible:bg-elevado focus-visible:outline-none')}>
           {conteudo}
         </Link>
       ) : (

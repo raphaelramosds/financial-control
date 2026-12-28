@@ -32,7 +32,8 @@ export const CANAIS = [
   'google.recuperar',
   'dados.apagarTudo',
   'relatorio.exportarXlsx',
-  'app.sair'
+  'app.sair',
+  'app.tema'
 ] as const
 
 export type Canal = (typeof CANAIS)[number]

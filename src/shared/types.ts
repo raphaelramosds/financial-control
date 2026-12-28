@@ -16,6 +16,8 @@ import type {
   TransporteInput
 } from './schemas'
 
+export type Tema = 'escuro' | 'claro' | 'sistema'
+
 export interface Banco {
   id: number
   nome: string
@@ -37,7 +39,7 @@ export interface ContaFixa {
   /** Valor mensal; nas contas a prazo, o valor total. Use valorNoMes() para o que pesa no mês. */
   valor: Cents
   economiaDestinoId: number | null
-  /** Número de parcelas e mês da primeira; null se a conta não é a prazo. */
+  /** A prazo: número de parcelas e mês da primeira. Pontual: só o mês em que é cobrada. Todo mês: null nos dois. */
   parcelas: number | null
   mesInicio: Mes | null
   /** Dia do vencimento (1 a 31); null = não informado. */
@@ -269,5 +271,7 @@ export interface Api {
   app: {
     /** Fecha o aplicativo. */
     sair(): Promise<void>
+    /** Ajusta a barra de título e os menus do sistema ao tema. */
+    tema(tema: Tema): Promise<void>
   }
 }

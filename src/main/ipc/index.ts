@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, ipcMain, nativeTheme, type IpcMainInvokeEvent } from 'electron'
 import { CANAIS } from '@shared/canais'
 import type { Api, IpcResult } from '@shared/types'
 import { criarApiDeDados, mensagemDeErro, type ApiDeDados } from '../../core/api'
@@ -50,6 +50,11 @@ function implementacao(ctx: Contexto, google: Integracao): Implementacao {
       // Adiado para a resposta do IPC chegar ao renderer antes de as janelas fecharem.
       sair: () => {
         setImmediate(() => app.quit())
+      },
+      tema: (janela, tema) => {
+        nativeTheme.themeSource = ({ escuro: 'dark', claro: 'light', sistema: 'system' } as const)[tema]
+        // aparece nas bordas enquanto a janela é redimensionada
+        janela?.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#ffffff')
       }
     }
   }

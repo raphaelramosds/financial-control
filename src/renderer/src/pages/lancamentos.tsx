@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
 import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { Evolucao, StatCard } from '@renderer/components/indicadores'
 import { SaldoMesDialog, TransporteMesDialog } from '@renderer/components/mes-dialogs'
 import { Carregando, Page } from '@renderer/components/page'
-import { Card, CardHeader, EmptyState } from '@renderer/components/ui'
+import { Button, Card, CardHeader, EmptyState } from '@renderer/components/ui'
 import { useBancos, useResumoSaldos, useSaldos, useTransporte } from '@renderer/lib/api'
 import { CLIQUE } from '@renderer/lib/utils'
 
@@ -48,9 +49,17 @@ export function SaldosPage() {
           <StatCard titulo="Evolução" valor={<Evolucao valor={r.evolucao} />} />
         </div>
         <Card>
-          <CardHeader title="Saldo de fechamento por mês" description={`${CLIQUE} num mês para lançar ou editar o saldo de cada banco no último dia do mês`} />
+          <CardHeader
+            title="Saldo de fechamento por mês"
+            description={`${CLIQUE} num mês para lançar ou editar o saldo de cada banco no último dia do mês`}
+            actions={
+              <Button asChild variant="tint" size="sm">
+                <Link to="/bancos/novo">Novo banco</Link>
+              </Button>
+            }
+          />
           {!bancos.some((b) => b.ativo) && meses.length === 0 ? (
-            <EmptyState>Cadastre um banco em "Economias" para lançar saldos.</EmptyState>
+            <EmptyState>Cadastre um banco para lançar saldos.</EmptyState>
           ) : (
             <CalendarioAnual
               meses={meses}

@@ -19,8 +19,8 @@ export function criarSplash(): BrowserWindow {
     show: false,
     title: 'Controle Financeiro',
     icon: icone,
-    // mesmo verde do fundo da página, para não piscar branco antes de carregar
-    backgroundColor: '#15803d',
+    // mesma cor do fundo da página, para não piscar branco antes de carregar
+    backgroundColor: '#0a0a0a',
     webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
   })
   splash.once('ready-to-show', () => splash.show())

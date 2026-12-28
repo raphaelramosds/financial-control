@@ -13,7 +13,7 @@ export function criarJanela(opcoes: { show?: boolean } = {}): BrowserWindow {
     show: false,
     title: 'Controle Financeiro',
     icon: icone,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#0a0a0a',
     autoHideMenuBar: true,
     webPreferences: {
       preload: PRELOAD,

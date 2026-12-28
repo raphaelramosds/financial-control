@@ -1,11 +1,12 @@
-import { ArrowDownLeft, ArrowUpRight, House, LogOut, Settings, Wallet, type LucideIcon } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { classeDock, classeIconeDock, Dock } from './components/dock'
-import { ConflitoDialog, SincronizarDados, useSincronizar } from './components/google-drive'
+import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
 import { api, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
+import { CONFIGURACOES, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
 import { ConfiguracoesPage } from './pages/configuracoes'
 import { BancoPage } from './pages/banco'
 import { ContaPage } from './pages/conta'
@@ -17,31 +18,15 @@ import { InicioPage } from './pages/inicio'
 import { ReceitaPage, ReceitasPage } from './pages/receitas'
 import { SaldosPage, TransportePage } from './pages/lancamentos'
 
-interface ItemNav {
-  to: string
-  label: string
-  icon: LucideIcon
-  /** Começo do endereço das telas que pertencem ao item. */
-  telas: string[]
-}
-
-const PRINCIPAIS: ItemNav[] = [
-  { to: '/inicio', label: 'Início', icon: House, telas: ['/inicio', '/transporte', '/saldos'] },
-  { to: '/contas', label: 'Contas', icon: ArrowUpRight, telas: ['/contas'] },
-  { to: '/receitas', label: 'Receitas', icon: ArrowDownLeft, telas: ['/receitas'] },
-  { to: '/economias', label: 'Economias', icon: Wallet, telas: ['/economias', '/bancos'] }
-]
-const CONFIGURACOES: ItemNav = { to: '/configuracoes', label: 'Configurações', icon: Settings, telas: ['/configuracoes'] }
-
 /** Telas com cores próprias (ver styles.css). */
 const PALETAS = ['contas', 'receitas']
 
-function LinkNav({ to, label, icon: Icon, telas }: ItemNav) {
-  const { pathname } = useLocation()
-  const ativo = telas.some((t) => pathname.startsWith(t))
+function LinkNav({ to, label, icon: Icon }: ItemNav) {
+  const ativo = telaAtual(useLocation().pathname)?.to === to
   return (
     <Link to={to} aria-label={label} title={label} aria-current={ativo ? 'page' : undefined} className={classeDock}>
       <Icon className={classeIconeDock} aria-hidden />
+      {label}
     </Link>
   )
 }
@@ -67,7 +52,7 @@ function Shell() {
   return (
     <>
       {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé dos formulários ficar à vista */}
-      <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
+      <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] max-sm:pt-[env(safe-area-inset-top)]">
         <Dock
           aviso={entrar.isPending ? CONCLUA_LOGIN : undefined}
           telas={PRINCIPAIS.map((i) => (
@@ -86,7 +71,7 @@ function Shell() {
             </>
           }
         />
-        <main {...rolagem} className="min-h-0 flex-1 overflow-y-auto">
+        <main {...rolagem} className="min-h-0 flex-1 overflow-y-auto sm:[scrollbar-gutter:stable]">
           <Routes>
             <Route path="/inicio" element={<InicioPage />} />
             <Route path="/contas" element={<ContasPage />} />
@@ -104,6 +89,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      <EnvioDialog sincronizar={sincronizar} />
       <ConflitoDialog sincronizar={sincronizar} />
     </>
   )
