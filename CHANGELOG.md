@@ -4,7 +4,7 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.1.0] - 2026-12-28
 
 ### Alterado
 - **Menu mais compacto.** O menu lateral e a gaveta do celular deram lugar a uma barra de ícones. No computador ela fica no topo, ao centro: as telas em verde e, ao lado, em cinza, **Salvar no Google Drive**, **Configurações** e **Sair**. O nome de cada tela aparece ao passar o mouse. No celular fica embaixo, com tudo numa barra só, some enquanto o teclado está aberto e mostra um ponto amarelo quando há alterações fora do Drive.
