@@ -42,7 +42,7 @@
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-/* Contas em vermelho: a lista e os formulários. As outras telas ficam em verde. */
+/* Contas em vermelho: os ícones dos formulários. O total e os botões de cadastrar e salvar não mudam. As outras telas ficam em verde. */
 [data-paleta='contas'] {
   --color-primary: #f08080;
 }

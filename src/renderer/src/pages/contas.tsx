@@ -23,7 +23,7 @@ function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void 
         <Button variant="ghost" className={classe} aria-label={`Mês anterior: ${mesLabel(antes)}`} onClick={() => onChange(antes)}>
           <ChevronLeft className="h-6 w-6 text-foreground" /> {nomeCurto(antes)}
         </Button>
-        <span className="flex h-10 items-center rounded-campo border border-border bg-surface px-4 font-semibold text-primary" aria-live="polite">
+        <span className="flex h-10 items-center rounded-campo border border-border bg-surface px-4 font-semibold" aria-live="polite">
           {maiuscula(mesLabel(mes).replace('/', ' '))}
         </span>
         <Button variant="ghost" className={classe} aria-label={`Próximo mês: ${mesLabel(depois)}`} onClick={() => onChange(depois)}>
@@ -101,7 +101,6 @@ export function ContasPage() {
             <Destaque
               rotulo="Total do mês"
               valor={formatBRL(total)}
-              cor="text-primary"
               detalhe={contas.length === 0 ? undefined : todasPagas ? 'Todas as contas estão pagas' : `Pago: ${formatBRL(pago)} · Falta pagar: ${formatBRL(total - pago)}`}
             />
           </div>

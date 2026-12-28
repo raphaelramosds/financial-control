@@ -12,7 +12,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        // verde em todas as telas, inclusive em Contas, onde a cor principal é o vermelho
+        default: 'bg-positive text-primary-foreground hover:bg-positive/90 focus-visible:outline-positive',
         tint: 'border border-contorno bg-surface text-primary hover:bg-elevado',
         outline: 'border border-contorno bg-surface text-foreground hover:bg-elevado',
         excluir: 'border border-negative bg-surface text-negative hover:bg-negative/15',
@@ -148,7 +149,7 @@ export function LinhaCampo({
           {label}
           {obrigatorio && <Obrigatorio />}
         </span>
-        <div className={cn('flex min-w-0 items-center justify-end', quebra && 'flex-[1_1_10rem]')}>{children}</div>
+        <div className={cn('flex min-w-0 items-center justify-end', quebra && 'flex-[1_1_15rem]')}>{children}</div>
       </div>
       {dica && <div className="col-start-2 pb-1 text-sm text-muted">{dica}</div>}
       {error && <span className="col-start-2 pb-1 text-sm font-medium text-negative">{error}</span>}
@@ -255,7 +256,8 @@ export function Dialog({
   )
 }
 
-// ---- Escolha entre duas opções ----------------------------------------------
+// ---- Escolha entre poucas opções --------------------------------------------
+/** A opção ativa é cinza, para não se confundir com o botão de salvar. */
 export function Segmentado<T extends string>({
   rotulo,
   icone,
@@ -280,8 +282,8 @@ export function Segmentado<T extends string>({
           <label
             key={o.valor}
             className={cn(
-              'flex h-9 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-primary',
-              o.valor === valor ? 'bg-primary font-semibold text-primary-foreground' : 'text-muted hover:text-foreground'
+              'flex h-9 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-sm transition-colors @max-[20rem]:px-0.5 @max-[20rem]:text-xs has-focus-visible:outline-2 has-focus-visible:outline-primary',
+              o.valor === valor ? 'bg-muted font-semibold text-background' : 'text-muted hover:text-foreground'
             )}
           >
             <input type="radio" name={rotulo} className="sr-only" checked={o.valor === valor} onChange={() => onChange(o.valor)} />
