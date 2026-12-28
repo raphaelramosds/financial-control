@@ -4,6 +4,19 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Alterado
+- **Tema escuro ou claro**, à escolha em **Configurações → Aparência**, ou igual ao do aparelho. O escuro é o padrão. Cada um tem uma cor de fundo só: branco no claro e quase preto no escuro. O menu fica numa faixa verde de ponta a ponta, no topo ou, no celular, embaixo, e a cor fica também para os valores e os botões, em vermelho em Contas e em verde nas outras telas.
+- As **listagens** de contas, receitas e economias não têm mais uma caixa em volta: só uma linha embaixo de cada item.
+- Em **Contas**, o total do mês fica à esquerda, na mesma linha da escolha do mês em telas largas.
+- **Nova economia** permite cadastrar o banco ali mesmo, escolhendo **Novo banco** na lista. O botão **Novo banco** saiu de Economias e fica em **Saldos por mês**, e a escolha do banco foi para o lado do **+**.
+- As **contas que uma economia paga** são marcadas numa lista que abre no próprio formulário, sem mudar de página. Na edição, a escolha é gravada ao salvar a economia.
+- O **cabeçalho** das telas mostra o ícone do menu ao lado do título.
+- Nos **formulários**, o campo em uso não ganha mais um contorno: a linha muda de fundo e o ícone, de cor.
+- Em celulares muito estreitos, os nomes dos campos não quebram mais no meio da palavra.
+- O **menu** tem a mesma largura do conteúdo no computador, e todos os itens mostram o nome junto do ícone, inclusive no celular.
+
 ## [2.1.0] - 2026-12-28
 
 ### Alterado

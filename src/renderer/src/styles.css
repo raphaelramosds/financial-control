@@ -10,37 +10,73 @@
   src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
 }
 
-/* Tema claro (único tema do app). */
+/*
+ * Tema escuro (o padrão); o claro vem logo abaixo e a troca fica em lib/tema.ts. Nos dois, a página, o container de cada tela e as janelas têm a mesma cor de fundo. O menu é verde. Os cartões têm a cor do container e se separam pela borda.
+ * A cor fica para o que importa: valores, botões, o menu e o ícone do campo principal.
+ */
 @theme {
   /* Abaixo disto o app usa o layout de celular. A janela do desktop nunca fica tão estreita (mínimo de 960px, com a moldura). */
   --breakpoint-desk: 56rem;
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
-  --color-border: #e2e8f0;
-  --color-foreground: #0f172a;
-  --color-muted: #64748b;
-  --color-primary: #15803d;
-  --color-primary-foreground: #ffffff;
-  /* Fundo dos botões secundários e do cabeçalho dos bancos. */
-  --color-tint: #e3f3e8;
-  /* Fundo do dock: mais escuro que o verde dos botões, para não se confundir com eles. */
+  --color-background: #0a0a0a;
+  --color-surface: #0a0a0a;
+  /* Item atual, ícones, botões secundários e o que está sob o mouse. */
+  --color-elevado: #353535;
+  /* Divisórias; o contorno, mais claro, é o dos campos e botões. */
+  --color-border: #353535;
+  --color-contorno: #737373;
+  --color-foreground: #d0d0d0;
+  --color-muted: #a0a0a0;
+  --color-primary: #74c69d;
+  /* Texto sobre as cores. */
+  --color-primary-foreground: #0a0a0a;
+  --color-positive: #74c69d;
+  --color-negative: #f08080;
+  --color-alerta: #fcd34d;
+  /* Menu verde nos dois temas e em todas as telas. */
   --color-menu: #14532d;
-  --color-menu-ativo: #052e16;
-  --color-positive: #15803d;
-  --color-negative: #b91c1c;
+  --color-menu-texto: #e6f4ec;
+  --color-menu-atual: #0a3018;
+  --color-menu-atual-texto: #ffffff;
+  --color-menu-alerta: #fcd34d;
   --radius-campo: 10px;
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-/* Contas em vermelho e receitas em verde: a lista e os formulários trocam as cores do tema. O dock não muda. */
+/* Contas em vermelho: a lista e os formulários. As outras telas ficam em verde. */
 [data-paleta='contas'] {
-  --color-border: #f0dcda;
-  --color-primary: #b82e37;
-  --color-tint: #fbe4e3;
+  --color-primary: #f08080;
 }
-[data-paleta='receitas'] {
-  --color-border: #d3e8da;
-  --color-tint: #d9f2e1;
+
+/* O color-scheme vale para os campos, calendários e barras de rolagem do navegador. */
+:root {
+  color-scheme: dark;
+}
+
+/* A barra de rolagem fica sobre o fundo da tela, sem uma faixa de outra cor. */
+* {
+  scrollbar-color: var(--color-contorno) transparent;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-elevado: #e4e4e4;
+  --color-border: #dedede;
+  --color-contorno: #858585;
+  --color-foreground: #262626;
+  --color-muted: #595959;
+  --color-primary: #166534;
+  --color-primary-foreground: #fafafa;
+  --color-positive: #166534;
+  --color-negative: #b91c1c;
+  --color-alerta: #92400e;
+  --color-menu: #166534;
+  --color-menu-texto: #ffffff;
+  --color-menu-atual: #0d3d20;
+}
+[data-tema='claro'] [data-paleta='contas'] {
+  --color-primary: #b91c1c;
 }
 
 html,
@@ -59,7 +95,7 @@ body {
 /* Seta dos campos de escolha: a do navegador fica colada na borda. */
 select.campo-escolha {
   appearance: none;
-  background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
+  background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
 }
 
 /* Nos formulários em linha, o fundo é o da linha e a seta fica no fim dela. */

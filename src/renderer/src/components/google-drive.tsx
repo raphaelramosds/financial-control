@@ -66,7 +66,7 @@ function TextoDock({ curto, nome, detalhe, alerta }: { curto: string; nome: stri
       <span className="md:hidden">{curto}</span>
       <span className="hidden text-left md:block">
         <span className="block text-xs font-semibold">{nome}</span>
-        <span className={cn('block text-[11px] font-normal leading-tight', alerta && 'font-medium text-amber-800')}>{detalhe}</span>
+        <span className={cn('block text-[11px] font-normal leading-tight', alerta && 'font-medium text-menu-alerta')}>{detalhe}</span>
       </span>
     </>
   )
@@ -94,7 +94,7 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
     <button type="button" className={classeDock} aria-label={rotulo} title={rotulo} onClick={() => sincronizar.enviar()} disabled={enviando}>
       <span className="relative">
         <CloudUpload className={classeIconeDock} aria-hidden />
-        {pendente && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-300 ring-2 ring-menu sm:bg-amber-500 sm:ring-slate-200" aria-hidden />}
+        {pendente && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-menu-alerta ring-2 ring-menu" aria-hidden />}
       </span>
       <TextoDock curto={enviando ? 'Salvando…' : 'Drive'} nome={enviando ? 'Salvando…' : 'Salvar no Google Drive'} detalhe={situacao(sessao)} alerta={pendente} />
     </button>
@@ -182,7 +182,7 @@ export function GoogleDriveCard() {
           O que você cadastra fica salvo neste {APARELHO}. O botão &quot;Salvar no Google Drive&quot;, no menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
         </p>
         {sessao.precisaEntrarDeNovo && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-900">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-negative/15 px-3 py-2.5 text-sm text-foreground">
             <p>{entrar.isPending ? `${CONCLUA_LOGIN}.` : 'O acesso ao Google Drive foi perdido. Entre de novo para salvar e recuperar os dados.'}</p>
             <BotaoEntrar entrar={entrar} className="shrink-0" disabled={ocupado} />
           </div>

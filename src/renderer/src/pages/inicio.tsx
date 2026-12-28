@@ -29,7 +29,7 @@ const somar = (itens: Item[]): Cents => itens.reduce((s, x) => s + x.valor, 0)
 function Resumo({ titulo, itens, vazio, onAbrir }: { titulo: string; itens: Item[]; vazio: string; onAbrir?: () => void }) {
   const clicavel = onAbrir && itens.length > 0
   return (
-    <Card className={cn(clicavel && 'relative hover:bg-slate-50')}>
+    <Card className={cn(clicavel && 'relative hover:bg-elevado/50')}>
       <CardHeader
         title={
           clicavel ? (

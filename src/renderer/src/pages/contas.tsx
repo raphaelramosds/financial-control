@@ -18,12 +18,12 @@ function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void 
   const atual = mesAtual()
   const classe = 'px-2 text-base font-normal text-muted'
   return (
-    <div className="mb-4 flex flex-col gap-2 @2xl:flex-row @2xl:items-center @2xl:gap-3">
+    <div className="flex flex-col gap-2 @2xl:flex-row @2xl:items-center @2xl:gap-3">
       <div className="flex items-center justify-between @2xl:justify-start @2xl:gap-3">
         <Button variant="ghost" className={classe} aria-label={`Mês anterior: ${mesLabel(antes)}`} onClick={() => onChange(antes)}>
           <ChevronLeft className="h-6 w-6 text-foreground" /> {nomeCurto(antes)}
         </Button>
-        <span className="flex h-10 items-center rounded-campo bg-tint px-4 font-semibold text-primary" aria-live="polite">
+        <span className="flex h-10 items-center rounded-campo border border-border bg-surface px-4 font-semibold text-primary" aria-live="polite">
           {maiuscula(mesLabel(mes).replace('/', ' '))}
         </span>
         <Button variant="ghost" className={classe} aria-label={`Próximo mês: ${mesLabel(depois)}`} onClick={() => onChange(depois)}>
@@ -50,8 +50,8 @@ const SITUACAO = {
 function LinhaConta({ conta, mes, paga, onMarcar }: { conta: ContaFixa; mes: Mes; paga: boolean; onMarcar: (paga: boolean) => void }) {
   const { icone: Icone, cor, rotulo } = SITUACAO[situacaoConta(conta, mes, paga)]
   return (
-    <li className="flex items-stretch">
-      <label className="relative flex cursor-pointer items-center pl-4 pr-3 hover:bg-slate-50" title={`${rotulo}. ${paga ? 'Marcar como não paga' : 'Marcar como paga'}`}>
+    <li className="flex items-stretch hover:bg-elevado/50">
+      <label className="relative flex cursor-pointer items-center pl-4 pr-3" title={`${rotulo}. ${paga ? 'Marcar como não paga' : 'Marcar como paga'}`}>
         <input type="checkbox" className="peer sr-only" checked={paga} onChange={(e) => onMarcar(e.target.checked)} aria-label={`${conta.descricao}: paga`} />
         <span
           className={cn(
@@ -63,7 +63,7 @@ function LinhaConta({ conta, mes, paga, onMarcar }: { conta: ContaFixa; mes: Mes
           <Icone className="h-5 w-5" />
         </span>
       </label>
-      <Link to={`/contas/${conta.id}`} className={cn(classeLinha, 'min-w-0 flex-1 pl-1 hover:bg-slate-50 focus-visible:bg-slate-100 focus-visible:outline-none')}>
+      <Link to={`/contas/${conta.id}`} className={cn(classeLinha, 'min-w-0 flex-1 pl-1 focus-visible:bg-elevado focus-visible:outline-none')}>
         <ConteudoLinha titulo={conta.descricao} detalhe={detalhes(diaLabel(conta) ?? 'Informe o vencimento', repeticao(conta, mes))}>
           <span className={cn('shrink-0 text-base font-semibold tabular', paga && 'text-muted')}>{formatBRL(valorNoMes(conta, mes))}</span>
           <ChevronRight className="-mr-1 h-6 w-6 shrink-0 text-muted" aria-hidden />
@@ -93,24 +93,29 @@ export function ContasPage() {
       pai="/inicio"
       acao={<BotaoNovo nome="Nova conta" para="/contas/nova" />}
     >
-      <SeletorMes mes={mes} onChange={(m) => setParams({ mes: m }, { replace: true })} />
+      {/* em telas largas, o total fica à esquerda, como em Receitas, e a escolha do mês à direita, na mesma linha */}
+      <div className="mb-4 flex flex-col gap-4 @3xl:flex-row-reverse @3xl:items-center @3xl:justify-between">
+        <SeletorMes mes={mes} onChange={(m) => setParams({ mes: m }, { replace: true })} />
+        {data && pagas && (
+          <div>
+            <Destaque
+              rotulo="Total do mês"
+              valor={formatBRL(total)}
+              cor="text-primary"
+              detalhe={contas.length === 0 ? undefined : todasPagas ? 'Todas as contas estão pagas' : `Pago: ${formatBRL(pago)} · Falta pagar: ${formatBRL(total - pago)}`}
+            />
+          </div>
+        )}
+      </div>
       {!data || !pagas ? (
         <Carregando />
       ) : (
-        <div className="space-y-4">
-          <Destaque
-            rotulo="Total do mês"
-            valor={formatBRL(total)}
-            cor="text-primary"
-            detalhe={contas.length === 0 ? undefined : todasPagas ? 'Todas as contas estão pagas' : `Pago: ${formatBRL(pago)} · Falta pagar: ${formatBRL(total - pago)}`}
-          />
-          <Lista>
-            {contas.length === 0 && <EmptyState>{data.length === 0 ? `Nenhuma conta cadastrada. ${CLIQUE} em "+" para criar a primeira.` : 'Nenhuma conta neste mês.'}</EmptyState>}
-            {contas.map((c) => (
-              <LinhaConta key={c.id} conta={c} mes={mes} paga={idsPagos.has(c.id)} onMarcar={(paga) => marcar.mutate([c.id, paga])} />
-            ))}
-          </Lista>
-        </div>
+        <Lista>
+          {contas.length === 0 && <EmptyState>{data.length === 0 ? `Nenhuma conta cadastrada. ${CLIQUE} em "+" para criar a primeira.` : 'Nenhuma conta neste mês.'}</EmptyState>}
+          {contas.map((c) => (
+            <LinhaConta key={c.id} conta={c} mes={mes} paga={idsPagos.has(c.id)} onMarcar={(paga) => marcar.mutate([c.id, paga])} />
+          ))}
+        </Lista>
       )}
     </Page>
   )

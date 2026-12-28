@@ -16,6 +16,8 @@ import type {
   TransporteInput
 } from './schemas'
 
+export type Tema = 'escuro' | 'claro' | 'sistema'
+
 export interface Banco {
   id: number
   nome: string
@@ -269,5 +271,7 @@ export interface Api {
   app: {
     /** Fecha o aplicativo. */
     sair(): Promise<void>
+    /** Ajusta a barra de título e os menus do sistema ao tema. */
+    tema(tema: Tema): Promise<void>
   }
 }

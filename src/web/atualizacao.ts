@@ -21,7 +21,7 @@ function avisarVersaoNova(atualizar: () => void): void {
   }
   aviso.append(
     texto,
-    botao('Depois', 'text-slate-600 hover:bg-slate-100', () => aviso.remove()),
+    botao('Depois', 'text-muted hover:bg-elevado', () => aviso.remove()),
     botao('Atualizar', 'bg-primary text-primary-foreground', atualizar)
   )
   document.body.append(aviso)

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { DatabaseBackup, Download, RotateCcw, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
+import { DatabaseBackup, Download, RotateCcw, ShieldCheck, SunMoon, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ConfigInput } from '@shared/schemas'
@@ -7,12 +7,14 @@ import type { RecursosWeb } from '@shared/types'
 import { GoogleDriveCard } from '@renderer/components/google-drive'
 import { Carregando, Page } from '@renderer/components/page'
 import { useToast } from '@renderer/components/toast'
-import { Button, Campos, Card, CardHeader, Dialog, Field, Input } from '@renderer/components/ui'
+import { Button, Campos, Card, CardHeader, Dialog, Field, Input, Segmentado } from '@renderer/components/ui'
 import { api, useAcao, useConfig, web } from '@renderer/lib/api'
 import { dataHora } from '@renderer/lib/google'
+import { useTema } from '@renderer/lib/tema'
 
 export function ConfiguracoesPage() {
   const { data: config } = useConfig()
+  const [tema, setTema] = useTema()
   const toast = useToast()
   const [form, setForm] = useState<ConfigInput | null>(null)
   useEffect(() => {
@@ -36,6 +38,20 @@ export function ConfiguracoesPage() {
   return (
     <Page title="Configurações">
       <div className="grid gap-5">
+        <Campos titulo="Aparência">
+          <Segmentado
+            rotulo="Tema"
+            icone={SunMoon}
+            dica={tema === 'sistema' ? 'Acompanha o tema do seu aparelho.' : undefined}
+            valor={tema}
+            opcoes={[
+              { valor: 'escuro', rotulo: 'Escuro' },
+              { valor: 'claro', rotulo: 'Claro' },
+              { valor: 'sistema', rotulo: 'Sistema' }
+            ]}
+            onChange={setTema}
+          />
+        </Campos>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -125,7 +141,7 @@ function ApagarDadosCard() {
   const confirmado = texto.trim() === CONFIRMACAO
 
   return (
-    <Card className="border-red-200">
+    <Card className="border-negative/40">
       <CardHeader title="Apagar dados" description="Remove todos os dados do aplicativo" />
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="text-sm text-muted">Apaga bancos, saldos, contas, receitas, economias, transporte e configurações, deixando o app como recém-instalado.</p>
@@ -157,7 +173,7 @@ function ApagarDadosCard() {
         }
       >
         <div className="space-y-4 text-sm">
-          <div className="flex gap-3 rounded-campo bg-red-50 px-3 py-2.5 text-red-900">
+          <div className="flex gap-3 rounded-campo bg-negative/15 px-3 py-2.5 text-foreground">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
             <p>Esta operação remove permanentemente todos os dados do aplicativo:</p>
           </div>

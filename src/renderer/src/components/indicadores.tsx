@@ -43,16 +43,16 @@ export function StatCard({
       {...clicavel}
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
-        onClick && 'cursor-pointer transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-        preenchido === 'verde' && 'border-transparent bg-primary text-white', preenchido === 'vermelho' && 'border-transparent bg-negative text-white'
+        onClick && 'cursor-pointer transition-colors hover:bg-elevado/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+        preenchido === 'verde' && 'border-transparent bg-primary text-primary-foreground', preenchido === 'vermelho' && 'border-transparent bg-negative text-primary-foreground'
       )}
     >
-      <p className={cn('flex items-center justify-between gap-2 text-sm', preenchido ? 'text-white/85' : 'text-muted')}>
+      <p className={cn('flex items-center justify-between gap-2 text-sm', preenchido ? 'text-primary-foreground/80' : 'text-muted')}>
         {titulo}
         {onClick && <ChevronRight className="-mr-1 h-5 w-5 shrink-0" aria-hidden />}
       </p>
       <p className={cn('mt-1 text-base font-bold tabular @[8rem]:text-lg @[10rem]:text-2xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
-      {detalhe && <div className={cn('mt-1 text-sm', preenchido ? 'text-white/85' : 'text-muted')}>{detalhe}</div>}
+      {detalhe && <div className={cn('mt-1 text-sm', preenchido ? 'text-primary-foreground/80' : 'text-muted')}>{detalhe}</div>}
     </Card>
   )
 }
