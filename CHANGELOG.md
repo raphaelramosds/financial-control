@@ -7,7 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Alterado
-- **Sincronizar dados** agora se chama **Salvar no Google Drive**, e o texto abaixo do botão diz se os dados já estão no Drive. Configurações explica para que serve a cópia.
+- **Sincronizar dados** agora se chama **Salvar no Google Drive**, e o texto abaixo do botão diz se os dados já estão no Drive. Configurações explica para que serve a cópia. O botão ficou mais discreto, nas cores do menu.
 - **Economias** e **Nova economia** explicam o que é uma economia, e os campos ganharam dicas: a diferença entre guardar na caixinha e na conta, o que entra no valor por mês e quais contas ela paga.
 - A opção de transporte das economias diz quanto separa por mês e por quê: o valor do mês de maior gasto, para o próximo já estar coberto.
 - **Transporte** aparece como gastos com Uber, 99 e outros apps, no Início e na tela dos lançamentos. Sem nenhum gasto, o cartão do Início convida a lançar.

@@ -72,7 +72,7 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
   if (!sessao?.email) return null
   return (
     <div className="space-y-2">
-      <Button variant="outline" className="h-auto min-h-11 w-full px-2 py-2" onClick={() => sincronizar.enviar()} disabled={sincronizar.enviando}>
+      <Button variant="outline" className="h-auto min-h-11 w-full border-white/30 bg-transparent px-2 py-2 text-white hover:bg-white/10 focus-visible:outline-white" onClick={() => sincronizar.enviar()} disabled={sincronizar.enviando}>
         <CloudUpload className="h-5 w-5 shrink-0" />
         {sincronizar.enviando ? 'Salvando…' : 'Salvar no Google Drive'}
       </Button>
