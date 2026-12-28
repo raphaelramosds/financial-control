@@ -4,7 +4,7 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.2.0] - 2026-12-28
 
 ### Adicionado
 - **Conta pontual**, para o que se paga uma vez só, como o IPVA. Em **Nova conta**, escolha **Pontual** em Repetição e informe a data: a conta aparece e entra nos cálculos só naquele mês, e fica fora da reserva de emergência.
