@@ -79,6 +79,7 @@ export function acompanharTeclado(): void {
     const raiz = document.documentElement.style
     raiz.setProperty('--altura-visivel', `${area.height}px`)
     raiz.setProperty('--topo-visivel', `${area.offsetTop}px`)
+    document.documentElement.toggleAttribute('data-teclado', window.innerHeight - area.height > 150)
   }
   area.addEventListener('resize', publicar)
   area.addEventListener('scroll', publicar)

@@ -9,7 +9,7 @@ import { Carregando, Page } from '@renderer/components/page'
 import { Card, CardHeader, Dialog, EmptyState } from '@renderer/components/ui'
 import { useCategorias, useConfig, useDashboard } from '@renderer/lib/api'
 import { cobradaNoMes, plural } from '@renderer/lib/contas'
-import { cn } from '@renderer/lib/utils'
+import { CLIQUE, cn } from '@renderer/lib/utils'
 
 interface Item {
   id: number
@@ -145,7 +145,7 @@ export function InicioPage() {
           <StatCard
             titulo="Maior gasto com transporte"
             valor={maior ? formatBRL(maior.total) : '—'}
-            detalhe={maior ? `Em ${mesLabel(maior.mes)}` : 'Nenhum gasto lançado'}
+            detalhe={maior ? `Uber, 99 e outros apps, em ${mesLabel(maior.mes)}` : `${CLIQUE} para lançar o que você gasta com Uber, 99 e outros apps`}
             onClick={() => navegar('/transporte')}
             rotuloClique="Abrir Transporte por aplicativo"
           />

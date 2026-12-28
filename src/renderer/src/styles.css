@@ -23,13 +23,24 @@
   --color-primary-foreground: #ffffff;
   /* Fundo dos botões secundários e do cabeçalho dos bancos. */
   --color-tint: #e3f3e8;
-  /* Fundo do menu: mais escuro que o verde dos botões, para não se confundir com eles. */
+  /* Fundo do dock: mais escuro que o verde dos botões, para não se confundir com eles. */
   --color-menu: #14532d;
   --color-menu-ativo: #052e16;
   --color-positive: #15803d;
   --color-negative: #b91c1c;
   --radius-campo: 10px;
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Contas em vermelho e receitas em verde: a lista e os formulários trocam as cores do tema. O dock não muda. */
+[data-paleta='contas'] {
+  --color-border: #f0dcda;
+  --color-primary: #b82e37;
+  --color-tint: #fbe4e3;
+}
+[data-paleta='receitas'] {
+  --color-border: #d3e8da;
+  --color-tint: #d9f2e1;
 }
 
 html,
@@ -51,6 +62,33 @@ select.campo-escolha {
   background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
 }
 
+/* Nos formulários em linha, o fundo é o da linha e a seta fica no fim dela. */
+select.campo-escolha.em-linha {
+  background-color: transparent;
+  background-position: right center;
+  padding-right: 1.625rem;
+  text-align-last: right;
+}
+
+/* Valor em dinheiro com a largura do texto; nos navegadores sem field-sizing, uma estimativa pelo número de letras. */
+.valor-em-linha {
+  width: var(--largura);
+}
+@supports (field-sizing: content) {
+  .valor-em-linha {
+    field-sizing: content;
+    width: auto;
+  }
+}
+
+/* As setas dos campos de número desalinhariam os valores. */
+input.em-linha[type='number'] {
+  appearance: textfield;
+}
+input.em-linha::-webkit-inner-spin-button {
+  display: none;
+}
+
 /* O iPhone centraliza e encolhe os campos de data. */
 input[type='date'] {
   appearance: none;
@@ -58,58 +96,18 @@ input[type='date'] {
 input::-webkit-date-and-time-value {
   text-align: left;
 }
+input.em-linha::-webkit-date-and-time-value {
+  text-align: right;
+}
 
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Menu do celular: a gaveta desliza e o fundo escurece, ao abrir e ao fechar. */
-@keyframes gaveta-deslizar {
-  from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes gaveta-escurecer {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes gaveta-girar {
-  from {
-    transform: rotate(-90deg);
-  }
-}
-.gaveta {
-  animation: gaveta-deslizar 240ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.gaveta-fundo {
-  animation: gaveta-escurecer 240ms ease-out;
-}
-.gaveta-icone {
-  animation: gaveta-girar 240ms ease-out;
-}
-/* Ao fechar, os nomes mudam: o navegador não recomeça uma animação que só trocou de direção. */
-@keyframes gaveta-recolher {
-  to {
-    transform: translateX(-100%);
-  }
-}
-@keyframes gaveta-clarear {
-  to {
-    opacity: 0;
-  }
-}
-.gaveta[data-state='closed'] {
-  animation: gaveta-recolher 200ms ease-in forwards;
-}
-.gaveta-fundo[data-state='closed'] {
-  animation: gaveta-clarear 200ms ease-in forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .gaveta,
-  .gaveta-fundo,
-  .gaveta-icone {
-    animation: none !important;
+/* No celular, com o teclado aberto, o espaço da barra de baixo fica para o formulário. */
+@media (width < 40rem) {
+  :root[data-teclado] .dock {
+    display: none;
   }
 }
 

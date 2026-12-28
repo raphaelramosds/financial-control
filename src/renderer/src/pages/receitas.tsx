@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus } from 'lucide-react'
+import { CircleDollarSign, PencilLine } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { receitaFixaInput, type ReceitaFixaInput } from '@shared/schemas'
 import type { ReceitaFixa } from '@shared/types'
-import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario } from '@renderer/components/page'
-import { Button, Destaque, EmptyState, Field, Input, Linha, Lista } from '@renderer/components/ui'
+import { BotaoNovo, Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
+import { Campos, Destaque, EmptyState, Field, Input, Linha, Lista } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useReceitasFixas } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
@@ -18,20 +18,13 @@ export function ReceitasPage() {
     <Page
       title="Receitas"
       pai="/inicio"
-      acao={
-        <Button asChild>
-          <Link to="/receitas/nova">
-            {/* só o ícone nas telas muito estreitas, para o título caber */}
-            <Plus className="h-5 w-5" /> <span className="@max-xs:sr-only">Nova receita</span>
-          </Link>
-        </Button>
-      }
+      acao={<BotaoNovo nome="Nova receita" para="/receitas/nova" />}
     >
       {!receitas ? (
         <Carregando />
       ) : (
         <div className="space-y-4">
-          <Destaque rotulo="Total por mês" valor={formatBRL(receitas.reduce((s, r) => s + r.valor, 0))} />
+          <Destaque rotulo="Total por mês" valor={formatBRL(receitas.reduce((s, r) => s + r.valor, 0))} cor="text-primary" />
           <Lista>
             {receitas.length === 0 && <EmptyState>Nenhuma receita cadastrada.</EmptyState>}
             {receitas.map((r) => (
@@ -74,12 +67,14 @@ function Formulario({ registro }: { registro: ReceitaFixa | null }) {
     >
       <form id="form-receita" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
         <LegendaObrigatorio />
-        <Field label="Descrição" obrigatorio error={errors.descricao?.message}>
-          <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Salário" {...form.register('descricao')} />
-        </Field>
-        <Field label="Valor por mês" obrigatorio error={errors.valor?.message}>
-          <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
-        </Field>
+        <Campos>
+          <Field label="Descrição" icone={PencilLine} obrigatorio error={errors.descricao?.message}>
+            <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Salário" {...form.register('descricao')} />
+          </Field>
+          <Field label="Valor por mês" icone={CircleDollarSign} destaque obrigatorio error={errors.valor?.message}>
+            <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput className={VALOR_DESTAQUE} value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
+          </Field>
+        </Campos>
       </form>
     </Page>
   )

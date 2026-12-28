@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Car, ChevronRight, CircleDollarSign, Landmark, PencilLine, Percent, PiggyBank, Receipt, StickyNote } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -7,8 +8,8 @@ import { mesAtual } from '@shared/month'
 import { valorNoMes } from '@shared/parcelas'
 import { economiaInput, type DestinoEconomia, type EconomiaInput } from '@shared/schemas'
 import type { Banco, ContaFixa, EconomiaComValor } from '@shared/types'
-import { Carregando, classeFormulario, LegendaObrigatorio, LINHA_INTEIRA, Page, RodapeFormulario } from '@renderer/components/page'
-import { Button, CaixaMarcacao, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Linha, Lista, Segmentado, Select, Textarea } from '@renderer/components/ui'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
+import { Button, CaixaMarcacao, Campos, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Interruptor, Linha, Lista, Segmentado, Select, Textarea } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
 import { DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
@@ -51,7 +52,7 @@ function VincularContas({
     })
   return (
     <Page
-      title={nome ? `Contas pagas por ${nome}` : 'Contas pagas'}
+      title={nome ? `Contas pagas por ${nome}` : 'Contas que esta economia paga'}
       pai={pai}
       rodape={
         <Button size="grande" disabled={salvando} onClick={() => onSalvar([...marcadas])}>
@@ -73,6 +74,12 @@ function VincularContas({
       </Lista>
     </Page>
   )
+}
+
+/** O que muda entre os dois lugares onde o dinheiro pode ficar. */
+const DESTINO_DICA: Record<DestinoEconomia, string> = {
+  caixinha: 'Separado do saldo, numa caixinha ou cofrinho do banco.',
+  conta: 'Junto com o saldo da conta, sem separar no banco.'
 }
 
 const dadosDe = (e: EconomiaComValor): EconomiaInput => ({
@@ -113,7 +120,7 @@ function Formulario({
       : { bancoId: bancos.find((b) => b.ativo)?.id ?? 0, destino: 'caixinha', nome: '', percentualCdi: 100, observacoes: '', contaIds: [], incluirTransporte: false, valorFixo: null }
   })
   const { errors } = form.formState
-  const { nome, bancoId, destino = 'caixinha', contaIds = [], incluirTransporte, valorFixo } = form.watch()
+  const { nome, destino = 'caixinha', contaIds = [], incluirTransporte, valorFixo } = form.watch()
   const salvar = useAcao(async (v: EconomiaInput) => {
     if (registro) await api.economias.update(registro.id, v)
     else await api.economias.create(v)
@@ -154,37 +161,6 @@ function Formulario({
   const totalContas = pagas.reduce((s, c) => s + valorNoMes(c, mes), 0)
   const transporte = incluirTransporte ? maiorGastoTransporte : 0
   const bancosDisponiveis = bancos.filter((b) => b.ativo || b.id === registro?.bancoId)
-  const campoNome = (
-    <Field label="Nome" obrigatorio error={errors.nome?.message}>
-      <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Viagem" {...form.register('nome')} />
-    </Field>
-  )
-  const campoAporte = (rotulo: string) => (
-    <Field label={rotulo} error={errors.valorFixo?.message}>
-      <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
-    </Field>
-  )
-  const campoCdi = (
-    <Field label="% do CDI" error={errors.percentualCdi?.message}>
-      <Controller
-        control={form.control}
-        name="percentualCdi"
-        render={({ field }) => (
-          <Input type="number" inputMode="decimal" min={0} step="any" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
-        )}
-      />
-    </Field>
-  )
-  const campoTransporte = (
-    <label className={cn(LINHA_INTEIRA, 'flex min-h-11 cursor-pointer items-center gap-3')}>
-      <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('incluirTransporte')} />
-      <span>
-        Somar o transporte por aplicativo
-        <span className="block text-sm text-muted">Maior gasto mensal: {formatBRL(maiorGastoTransporte)}</span>
-      </span>
-    </label>
-  )
-
   return (
     <Page
       title={registro ? registro.nome : 'Nova economia'}
@@ -202,85 +178,103 @@ function Formulario({
       }
     >
       <form id="form-economia" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
-        <LegendaObrigatorio />
         {registro ? (
-          <>
-            <div className={LINHA_INTEIRA}>
-              <Destaque
-                rotulo="Guardar por mês"
-                valor={formatBRL(totalContas + transporte + (valorFixo ?? 0))}
-                detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de aporte extra`}
-              />
-            </div>
-            {campoNome}
-            <Field label="Onde guardar" obrigatorio error={errors.bancoId?.message}>
-              <Select
-                value={`${destino}:${bancoId}`}
-                onChange={(e) => {
-                  const [d, b] = e.target.value.split(':')
-                  form.setValue('destino', d as DestinoEconomia)
-                  form.setValue('bancoId', Number(b))
-                }}
-              >
-                {bancosDisponiveis.flatMap((b) => [
-                  <option key={`caixinha:${b.id}`} value={`caixinha:${b.id}`}>{`Caixinha · ${b.nome}`}</option>,
-                  <option key={`conta:${b.id}`} value={`conta:${b.id}`}>{`Na conta · ${b.nome}`}</option>
-                ])}
-              </Select>
-            </Field>
-            {campoAporte('Aporte extra por mês')}
-            {campoCdi}
-            {campoTransporte}
-            <section className={LINHA_INTEIRA}>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <h2 className="font-bold">Contas pagas</h2>
-                <Button variant="tint" onClick={vincular}>
-                  Vincular
-                </Button>
-              </div>
-              <Lista>
-                {pagas.length === 0 && <EmptyState>Nenhuma conta vinculada.</EmptyState>}
-                {pagas.map((c) => (
-                  <Linha key={c.id} titulo={c.descricao} detalhe={detalhes(diaLabel(c), repeticao(c, mes))} valor={formatBRL(valorNoMes(c, mes))} />
-                ))}
-              </Lista>
-            </section>
-          </>
+          <Destaque
+            rotulo="Guardar por mês"
+            valor={formatBRL(totalContas + transporte + (valorFixo ?? 0))}
+            detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de valor extra`}
+          />
         ) : (
-          <>
-            {campoNome}
-            <Field label="Banco" obrigatorio error={errors.bancoId?.message}>
-              <Select {...form.register('bancoId', { valueAsNumber: true })}>
-                {bancosDisponiveis.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.nome}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Segmentado
-              rotulo="Onde guardar"
-              obrigatorio
-              valor={destino}
-              opcoes={[
-                { valor: 'caixinha', rotulo: DESTINO_LABEL.caixinha },
-                { valor: 'conta', rotulo: DESTINO_LABEL.conta }
-              ]}
-              onChange={(v) => form.setValue('destino', v)}
+          <p className="text-muted">
+            Economia é o dinheiro que você separa todo mês para um objetivo, como uma viagem, ou para pagar contas, como &quot;Saúde&quot; para o plano e a academia.
+          </p>
+        )}
+        <LegendaObrigatorio />
+        <Campos>
+          <Field label="Nome" icone={PencilLine} obrigatorio error={errors.nome?.message}>
+            <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Saúde ou Viagem" {...form.register('nome')} />
+          </Field>
+          <Field
+            label={registro ? 'Valor extra por mês' : 'Valor para guardar por mês'}
+            icone={CircleDollarSign}
+            destaque
+            dica="Sem contar as contas que ela paga: o valor delas já é somado."
+            error={errors.valorFixo?.message}
+          >
+            <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput className={VALOR_DESTAQUE} value={field.value ?? null} onChange={field.onChange} />} />
+          </Field>
+        </Campos>
+        <Campos>
+          <Field label="Banco" icone={Landmark} obrigatorio error={errors.bancoId?.message}>
+            <Select {...form.register('bancoId', { valueAsNumber: true })}>
+              {bancosDisponiveis.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.nome}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Segmentado
+            rotulo="Onde guardar"
+            icone={PiggyBank}
+            obrigatorio
+            dica={DESTINO_DICA[destino]}
+            valor={destino}
+            opcoes={[
+              { valor: 'caixinha', rotulo: DESTINO_LABEL.caixinha },
+              { valor: 'conta', rotulo: DESTINO_LABEL.conta }
+            ]}
+            onChange={(v) => form.setValue('destino', v)}
+          />
+          <Field label="% do CDI" icone={Percent} error={errors.percentualCdi?.message}>
+            <Controller
+              control={form.control}
+              name="percentualCdi"
+              render={({ field }) => (
+                <Input type="number" inputMode="decimal" min={0} step="any" value={field.value ?? ''} onChange={(e) => field.onChange(e.target.value === '' ? null : Number(e.target.value))} />
+              )}
             />
-            {campoAporte('Aporte por mês')}
-            <Field label="Contas pagas">
-              <button type="button" onClick={vincular} className={cn('h-12 w-full cursor-pointer truncate rounded-campo border border-border bg-surface px-4 text-left text-base', pagas.length === 0 && 'text-muted')}>
-                {pagas.length === 0 ? 'Nenhuma conta vinculada' : detalhes(plural(pagas.length, 'conta', 'contas'), formatBRL(totalContas))}
+          </Field>
+        </Campos>
+        <Campos>
+          {!registro && (
+            <Field label="Contas que ela paga" icone={Receipt} dica="Ex.: plano de saúde e academia. O valor delas entra no total a guardar por mês.">
+              <button type="button" onClick={vincular} className={cn('flex min-h-11 w-full cursor-pointer items-center justify-end gap-1 text-right font-medium outline-none', pagas.length === 0 && 'text-primary')}>
+                {pagas.length === 0 ? 'Escolher contas' : detalhes(plural(pagas.length, 'conta', 'contas'), formatBRL(totalContas))}
+                <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted" aria-hidden />
               </button>
             </Field>
-            {campoCdi}
-            {campoTransporte}
-          </>
+          )}
+          <Interruptor
+            label="Guardar também para Uber, 99 e outros apps de transporte"
+            icone={Car}
+            dica={
+              maiorGastoTransporte > 0
+                ? `Separa ${formatBRL(maiorGastoTransporte)} por mês, o valor do mês em que você mais gastou, para o próximo já estar coberto.`
+                : 'Separa o valor do mês em que você mais gastou, para o próximo já estar coberto. Você ainda não lançou gastos: use o cartão "Maior gasto com transporte", no Início.'
+            }
+            {...form.register('incluirTransporte')}
+          />
+          <Field label="Observações" icone={StickyNote} empilhado error={errors.observacoes?.message}>
+            <Textarea rows={2} placeholder="Escreva aqui, se quiser" {...form.register('observacoes')} />
+          </Field>
+        </Campos>
+        {registro && (
+          <section>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="font-bold">Contas que esta economia paga</h2>
+              <Button variant="tint" onClick={vincular}>
+                Vincular
+              </Button>
+            </div>
+            <Lista>
+              {pagas.length === 0 && <EmptyState>Nenhuma conta vinculada.</EmptyState>}
+              {pagas.map((c) => (
+                <Linha key={c.id} titulo={c.descricao} detalhe={detalhes(diaLabel(c), repeticao(c, mes))} valor={formatBRL(valorNoMes(c, mes))} />
+              ))}
+            </Lista>
+          </section>
         )}
-        <Field label="Observações" className={LINHA_INTEIRA} error={errors.observacoes?.message}>
-          <Textarea rows={3} {...form.register('observacoes')} />
-        </Field>
       </form>
     </Page>
   )

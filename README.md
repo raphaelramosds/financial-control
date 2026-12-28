@@ -2,24 +2,30 @@
 
 App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
+O menu é uma barra de ícones: no computador fica no topo, com **Salvar no Google Drive**, **Configurações** e **Sair** em cinza; no celular, embaixo. Passe o mouse num ícone para ver o nome da tela.
+
 ### Início
-O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte, evolução do saldo bancário e gastos por categoria. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
+O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte (Uber, 99 e outros apps), evolução do saldo bancário e gastos por categoria. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
 
 ![Início](docs/screenshots/inicio.png)
 
 ### Contas
-O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
+O que há para pagar em cada mês, em tons de vermelho, com o dia do vencimento e o andamento das parcelas. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
 - **visto verde:** paga;
 - **relógio cinza:** ainda não venceu;
 - **calendário vermelho:** venceu e não foi paga.
 
 ![Contas](docs/screenshots/contas.png)
 
+O botão **+** cria uma conta; receitas e economias funcionam do mesmo jeito. Nos formulários, cada linha é um campo, com o valor em destaque:
+
+![Formulário de conta](docs/screenshots/conta.png)
+
 ### Receitas
-O que entra todo mês, como salário e renda extra.
+O que entra todo mês, como salário e renda extra, em tons de verde.
 
 ### Economias
-Quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista para ver só as economias e o saldo dele.
+Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista para ver só as economias e o saldo dele.
 
 ![Economias](docs/screenshots/economias.png)
 
@@ -69,7 +75,7 @@ Abra [http://localhost:4173](http://localhost:4173). É outro endereço, então 
 No build de produção, o app pode ser instalado e abre sem internet; só o login e a sincronização precisam de conexão. Quando há uma versão nova, um aviso oferece **Atualizar**. Até lá, a versão atual continua funcionando.
 
 ## Login e Google Drive
-O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Sincronizar dados** (no menu) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
+O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Salvar no Google Drive** (no menu) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
 
 O build precisa das credenciais de um projeto do Google Cloud:
 1. Crie um projeto em [console.cloud.google.com](https://console.cloud.google.com) e ative a **Google Drive API**.

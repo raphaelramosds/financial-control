@@ -1,10 +1,9 @@
-import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
-import { Carregando, Page } from '@renderer/components/page'
+import { BotaoNovo, Carregando, Page } from '@renderer/components/page'
 import { Button, Card, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Linha, Lista, Select } from '@renderer/components/ui'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
 import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, valorMensal } from '@renderer/lib/contas'
@@ -31,7 +30,7 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
   return (
     <Card>
       {economias.length === 0 ? (
-        <EmptyState>Nenhuma economia cadastrada.</EmptyState>
+        <EmptyState>Nenhuma economia cadastrada. Crie uma para cada objetivo, como &quot;Viagem&quot;, ou para separar o dinheiro das contas, como &quot;Saúde&quot; para o plano e a academia.</EmptyState>
       ) : (
         <table className="w-full text-left">
           <thead className="bg-tint text-sm">
@@ -134,28 +133,11 @@ export function EconomiasPage() {
   // com um banco só não há o que escolher
   const escolhido = ordenados.length === 1 ? ordenados[0] : ordenados.find((b) => String(b.id) === busca.get('banco'))
   const podeCriar = bancos?.some((b) => b.ativo) ?? false
-  // no celular o texto encurta para "Nova" e, nas telas muito estreitas, fica só o ícone, para o título caber
-  const novaEconomia = (
-    <>
-      <Plus className="h-5 w-5" />
-      <span className="@max-xs:sr-only">
-        Nova<span className="@max-sm:sr-only"> economia</span>
-      </span>
-    </>
-  )
   return (
     <Page
       title="Economias"
       pai="/inicio"
-      acao={
-        podeCriar ? (
-          <Button asChild>
-            <Link to="/economias/nova">{novaEconomia}</Link>
-          </Button>
-        ) : (
-          <Button disabled>{novaEconomia}</Button>
-        )
-      }
+      acao={<BotaoNovo nome="Nova economia" para="/economias/nova" disabled={!podeCriar} />}
     >
       {!resumo || !bancos || !contas || !saldos ? (
         <Carregando />
@@ -172,6 +154,7 @@ export function EconomiasPage() {
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
+            detalhe="Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas."
           />
           {bancos.length === 0 && (
             <Card>
