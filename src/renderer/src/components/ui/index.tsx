@@ -1,8 +1,8 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Check, ChevronRight, X } from 'lucide-react'
-import { forwardRef, type ComponentProps, type ReactNode } from 'react'
+import { Check, ChevronRight, X, type LucideIcon } from 'lucide-react'
+import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@renderer/lib/utils'
 
@@ -47,18 +47,24 @@ Button.displayName = 'Button'
 const campo =
   'h-12 w-full min-w-0 rounded-campo border border-border bg-surface px-4 text-base outline-none placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 aria-invalid:border-negative'
 
+/** Dentro de <Campos>, os campos ficam sem borda e à direita do rótulo: quem se destaca é a linha. */
+export const EmLinha = createContext(false)
+const campoEmLinha =
+  'em-linha h-11 w-full min-w-0 bg-transparent text-right text-base font-medium outline-none placeholder:font-normal placeholder:text-muted disabled:opacity-50'
+const useClasseCampo = () => (useContext(EmLinha) ? campoEmLinha : campo)
+
 export const Input = forwardRef<HTMLInputElement, ComponentProps<'input'>>(({ className, ...props }, ref) => (
-  <input ref={ref} className={cn(campo, className)} {...props} />
+  <input ref={ref} className={cn(useClasseCampo(), className)} {...props} />
 ))
 Input.displayName = 'Input'
 
 export const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(({ className, ...props }, ref) => (
-  <select ref={ref} className={cn(campo, 'campo-escolha cursor-pointer truncate pr-9', className)} {...props} />
+  <select ref={ref} className={cn(useClasseCampo(), 'campo-escolha cursor-pointer truncate pr-9', className)} {...props} />
 ))
 Select.displayName = 'Select'
 
 export const Textarea = forwardRef<HTMLTextAreaElement, ComponentProps<'textarea'>>(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn(campo, 'h-auto min-h-24 py-3', className)} {...props} />
+  <textarea ref={ref} className={cn(useClasseCampo(), 'h-auto min-h-24 py-3', useContext(EmLinha) && 'min-h-20 py-1 text-left', className)} {...props} />
 ))
 Textarea.displayName = 'Textarea'
 
@@ -67,15 +73,94 @@ function Obrigatorio() {
   return (
     <>
       <span className="text-negative" aria-hidden>
-        {' *'}
+        {'\u00a0*'}
       </span>
       <span className="sr-only"> (obrigatório)</span>
     </>
   )
 }
 
-/** `dica` explica o campo, em letra menor, abaixo dele. */
-export function Field({ label, obrigatorio, dica, error, children, className }: { label: string; obrigatorio?: boolean; dica?: string; error?: string; children: ReactNode; className?: string }) {
+interface PropsCampo {
+  label: string
+  /** Aparece nos campos em linha. */
+  icone?: LucideIcon
+  obrigatorio?: boolean
+  /** Explica o campo, em letra menor, abaixo dele. */
+  dica?: ReactNode
+  error?: string
+  children: ReactNode
+  className?: string
+}
+
+/** Linha de um formulário: ícone, rótulo à esquerda e controle à direita; dica e erro vão embaixo. */
+export function LinhaCampo({
+  como: Como = 'div',
+  label,
+  icone: Icone,
+  obrigatorio,
+  dica,
+  error,
+  destaque,
+  empilhado,
+  compacto,
+  quebra,
+  children,
+  className
+}: PropsCampo & {
+  /** "label" quando a linha tem um controle só: tocar em qualquer ponto dela o aciona. */
+  como?: 'div' | 'label'
+  /** Fundo colorido, para o campo principal. */
+  destaque?: boolean
+  /** Controle abaixo do rótulo, para textos longos. */
+  empilhado?: boolean
+  /** O controle ocupa só a própria largura. */
+  compacto?: boolean
+  /** O controle desce para a linha de baixo quando não cabe ao lado do rótulo. */
+  quebra?: boolean
+}) {
+  return (
+    <Como
+      className={cn(
+        'group grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 px-4 py-2.5 text-base transition-colors sm:px-5',
+        Como === 'label' && 'cursor-pointer hover:bg-slate-50 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-primary',
+        destaque && 'bg-tint hover:bg-tint',
+        className
+      )}
+    >
+      <span
+        className={cn(
+          'grid h-10 w-10 place-items-center self-start rounded-full bg-tint text-primary transition-colors group-focus-within:bg-primary group-focus-within:text-white',
+          !empilhado && 'mt-0.5',
+          destaque && 'bg-primary text-white',
+          error && 'bg-red-50 text-negative'
+        )}
+        aria-hidden
+      >
+        {Icone && <Icone className="h-5 w-5" />}
+      </span>
+      <div
+        className={cn(
+          'min-h-11 items-center gap-x-3',
+          quebra ? 'flex flex-wrap justify-between gap-y-1' : 'grid',
+          !quebra && !empilhado && (compacto ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,auto)_minmax(9rem,1fr)] has-[[type=number]]:grid-cols-[minmax(0,auto)_minmax(5rem,1fr)] has-[[type=date]]:grid-cols-[minmax(0,auto)_minmax(8rem,1fr)] has-[.valor-em-linha]:grid-cols-[minmax(5rem,1fr)_minmax(0,auto)]')
+        )}
+      >
+        <span className="break-words">
+          {label}
+          {obrigatorio && <Obrigatorio />}
+        </span>
+        <div className={cn('flex min-w-0 items-center justify-end', quebra && 'flex-[1_1_10rem]')}>{children}</div>
+      </div>
+      {dica && <div className="col-start-2 pb-1 text-sm text-muted">{dica}</div>}
+      {error && <span className="col-start-2 pb-1 text-sm font-medium text-negative">{error}</span>}
+    </Como>
+  )
+}
+
+/** Um campo com rótulo: em linha dentro de <Campos>; fora dele, com o rótulo em cima. */
+export function Field({ destaque, empilhado, ...props }: PropsCampo & { destaque?: boolean; empilhado?: boolean }) {
+  const { label, obrigatorio, dica, error, children, className } = props
+  if (useContext(EmLinha)) return <LinhaCampo como="label" destaque={destaque} empilhado={empilhado} {...props} />
   return (
     <label className={cn('flex flex-col gap-2 text-sm', className)}>
       <span className="font-medium">
@@ -88,6 +173,33 @@ export function Field({ label, obrigatorio, dica, error, children, className }: 
     </label>
   )
 }
+
+/** Cartão com os campos de um formulário, um por linha. */
+export function Campos({ titulo, children }: { titulo?: string; children: ReactNode }) {
+  return (
+    <EmLinha.Provider value>
+      <Card>
+        {titulo && <CardHeader title={titulo} />}
+        {/* 15px: a curva do cartão (16px) por dentro da borda, para o contorno do foco acompanhá-la */}
+        <div className={cn('divide-y divide-border *:last:rounded-b-[15px]', !titulo && '*:first:rounded-t-[15px]')}>{children}</div>
+      </Card>
+    </EmLinha.Provider>
+  )
+}
+
+/** Linha com um interruptor de liga e desliga. */
+export const Interruptor = forwardRef<HTMLInputElement, Omit<ComponentProps<'input'>, 'type' | 'className'> & Pick<PropsCampo, 'label' | 'icone' | 'dica'>>(({ label, icone, dica, ...props }, ref) => (
+  <LinhaCampo como="label" compacto label={label} icone={icone} dica={dica}>
+    <input
+      ref={ref}
+      {...props}
+      type="checkbox"
+      role="switch"
+      className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-slate-400 outline-none transition-colors before:absolute before:left-1 before:top-1 before:h-5 before:w-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary checked:before:translate-x-5"
+    />
+  </LinhaCampo>
+))
+Interruptor.displayName = 'Interruptor'
 
 // ---- Card -------------------------------------------------------------------
 export function Card({ className, ...props }: ComponentProps<'div'>) {
@@ -146,20 +258,32 @@ export function Dialog({
 }
 
 // ---- Escolha entre duas opções ----------------------------------------------
-export function Segmentado<T extends string>({ rotulo, obrigatorio, dica, valor, opcoes, onChange }: { rotulo: string; obrigatorio?: boolean; dica?: string; valor: T; opcoes: { valor: T; rotulo: string }[]; onChange: (valor: T) => void }) {
+export function Segmentado<T extends string>({
+  rotulo,
+  icone,
+  obrigatorio,
+  dica,
+  valor,
+  opcoes,
+  onChange
+}: {
+  rotulo: string
+  icone: LucideIcon
+  obrigatorio?: boolean
+  dica?: string
+  valor: T
+  opcoes: { valor: T; rotulo: string }[]
+  onChange: (valor: T) => void
+}) {
   return (
-    <fieldset className="text-sm">
-      <legend className="mb-2 font-medium">
-        {rotulo}
-        {obrigatorio && <Obrigatorio />}
-      </legend>
-      <div className="flex rounded-campo border border-border bg-surface">
+    <LinhaCampo quebra label={rotulo} icone={icone} obrigatorio={obrigatorio} dica={dica}>
+      <div role="radiogroup" aria-label={rotulo} className="flex w-full rounded-campo @2xl:max-w-72 bg-slate-100 p-1">
         {opcoes.map((o) => (
           <label
             key={o.valor}
             className={cn(
-              'flex h-11 flex-1 cursor-pointer items-center justify-center rounded-[9px] text-base has-focus-visible:outline-2 has-focus-visible:outline-primary',
-              o.valor === valor ? 'bg-tint font-semibold text-primary' : 'text-muted'
+              'flex h-9 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 text-sm transition-colors has-focus-visible:outline-2 has-focus-visible:outline-primary',
+              o.valor === valor ? 'bg-primary font-semibold text-white shadow-sm' : 'text-slate-600 hover:text-foreground'
             )}
           >
             <input type="radio" name={rotulo} className="sr-only" checked={o.valor === valor} onChange={() => onChange(o.valor)} />
@@ -167,8 +291,7 @@ export function Segmentado<T extends string>({ rotulo, obrigatorio, dica, valor,
           </label>
         ))}
       </div>
-      {dica && <p className="mt-2 text-muted">{dica}</p>}
-    </fieldset>
+    </LinhaCampo>
   )
 }
 

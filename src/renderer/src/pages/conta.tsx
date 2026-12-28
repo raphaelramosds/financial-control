@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CalendarDays, CircleDollarSign, ListOrdered, PencilLine, PiggyBank, Repeat, Shapes } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { Navigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
@@ -7,8 +8,8 @@ import { mesLabel } from '@shared/month'
 import { ehAPrazo, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
 import type { Categoria, ContaFixa, Economia } from '@shared/types'
-import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario } from '@renderer/components/page'
-import { Field, Input, Segmentado, Select } from '@renderer/components/ui'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
+import { Campos, Field, Input, Segmentado, Select } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
@@ -104,82 +105,89 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
     >
       <form id="form-conta" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
         <LegendaObrigatorio />
-        <Field label="Descrição" obrigatorio error={errors.descricao?.message}>
-          <Input autoFocus={!TOQUE && !registro} placeholder={parcelada ? 'Ex.: Geladeira' : 'Ex.: Internet'} {...form.register('descricao')} />
-        </Field>
-        <Field label={parcelada ? 'Valor da parcela' : 'Valor'} obrigatorio error={errors.valor?.message}>
-          <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
-        </Field>
-        <Segmentado
-          rotulo="Repetição"
-          obrigatorio
-          valor={parcelada ? 'parcelada' : 'mensal'}
-          opcoes={[
-            { valor: 'mensal', rotulo: 'Todo mês' },
-            { valor: 'parcelada', rotulo: 'Parcelada' }
-          ]}
-          onChange={(v) => {
-            form.setValue('parcelada', v === 'parcelada')
-            form.clearErrors()
-          }}
-        />
-        {parcelada ? (
-          <>
-            <Field label="Primeiro vencimento" obrigatorio error={errors.primeiroVencimento?.message}>
-              <Input type="date" min="2000-01-01" max="2999-12-31" {...form.register('primeiroVencimento')} />
-              {registro?.mesInicio && registro.diaVencimento === null && !atual.primeiroVencimento && (
-                <span className="text-muted">Começa em {mesLabel(registro.mesInicio)}. Informe a data completa.</span>
-              )}
-            </Field>
-            <Field label="Número de parcelas" obrigatorio error={errors.parcelas?.message}>
+        <Campos>
+          <Field label="Descrição" icone={PencilLine} obrigatorio error={errors.descricao?.message}>
+            <Input autoFocus={!TOQUE && !registro} placeholder={parcelada ? 'Ex.: Geladeira' : 'Ex.: Internet'} {...form.register('descricao')} />
+          </Field>
+          <Field label={parcelada ? 'Valor da parcela' : 'Valor'} icone={CircleDollarSign} destaque obrigatorio error={errors.valor?.message}>
+            <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput className={VALOR_DESTAQUE} value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />
+          </Field>
+        </Campos>
+        <Campos>
+          <Segmentado
+            rotulo="Repetição"
+            icone={Repeat}
+            obrigatorio
+            valor={parcelada ? 'parcelada' : 'mensal'}
+            opcoes={[
+              { valor: 'mensal', rotulo: 'Todo mês' },
+              { valor: 'parcelada', rotulo: 'Parcelada' }
+            ]}
+            onChange={(v) => {
+              form.setValue('parcelada', v === 'parcelada')
+              form.clearErrors()
+            }}
+          />
+          {parcelada ? (
+            <>
+              <Field
+                label="Primeiro vencimento"
+                icone={CalendarDays}
+                obrigatorio
+                dica={registro?.mesInicio && registro.diaVencimento === null && !atual.primeiroVencimento && `Começa em ${mesLabel(registro.mesInicio)}. Informe a data completa.`}
+                error={errors.primeiroVencimento?.message}
+              >
+                <Input type="date" className="w-auto" min="2000-01-01" max="2999-12-31" {...form.register('primeiroVencimento')} />
+              </Field>
+              <Field label="Número de parcelas" icone={ListOrdered} obrigatorio dica={resumo} error={errors.parcelas?.message}>
+                <Controller
+                  control={form.control}
+                  name="parcelas"
+                  render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={480} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
+                />
+              </Field>
+            </>
+          ) : (
+            <>
+              <Field label="Dia do vencimento" icone={CalendarDays} obrigatorio error={errors.diaVencimento?.message}>
+                <Controller
+                  control={form.control}
+                  name="diaVencimento"
+                  render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={31} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
+                />
+              </Field>
+              <Field label="Categoria" icone={Shapes} obrigatorio error={errors.categoriaId?.message}>
+                <Select {...form.register('categoriaId', { valueAsNumber: true })}>
+                  {categorias
+                    .filter((c) => c.tipo !== 'a_prazo')
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            </>
+          )}
+          {registro && (
+            <Field label="Paga pela economia" icone={PiggyBank} error={errors.economiaDestinoId?.message}>
               <Controller
                 control={form.control}
-                name="parcelas"
-                render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={480} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
+                name="economiaDestinoId"
+                render={({ field }) => (
+                  <Select value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))}>
+                    <option value="">Nenhuma</option>
+                    {economias.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.nome}
+                      </option>
+                    ))}
+                  </Select>
+                )}
               />
-              {resumo && <span className="text-muted">{resumo}</span>}
             </Field>
-          </>
-        ) : (
-          <Field label="Dia do vencimento" obrigatorio error={errors.diaVencimento?.message}>
-            <Controller
-              control={form.control}
-              name="diaVencimento"
-              render={({ field }) => <Input type="number" inputMode="numeric" min={1} max={31} placeholder="Ex.: 10" value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))} />}
-            />
-          </Field>
-        )}
-        {!parcelada && (
-          <Field label="Categoria" obrigatorio error={errors.categoriaId?.message}>
-            <Select {...form.register('categoriaId', { valueAsNumber: true })}>
-              {categorias
-                .filter((c) => c.tipo !== 'a_prazo')
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-            </Select>
-          </Field>
-        )}
-        {registro && (
-          <Field label="Paga pela economia" error={errors.economiaDestinoId?.message}>
-            <Controller
-              control={form.control}
-              name="economiaDestinoId"
-              render={({ field }) => (
-                <Select value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))}>
-                  <option value="">Nenhuma</option>
-                  {economias.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.nome}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            />
-          </Field>
-        )}
+          )}
+        </Campos>
       </form>
     </Page>
   )

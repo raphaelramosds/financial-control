@@ -51,12 +51,42 @@ select.campo-escolha {
   background: var(--color-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
 }
 
+/* Nos formulários em linha, o fundo é o da linha e a seta fica no fim dela. */
+select.campo-escolha.em-linha {
+  background-color: transparent;
+  background-position: right center;
+  padding-right: 1.625rem;
+  text-align-last: right;
+}
+
+/* Valor em dinheiro com a largura do texto; nos navegadores sem field-sizing, uma estimativa pelo número de letras. */
+.valor-em-linha {
+  width: var(--largura);
+}
+@supports (field-sizing: content) {
+  .valor-em-linha {
+    field-sizing: content;
+    width: auto;
+  }
+}
+
+/* As setas dos campos de número desalinhariam os valores. */
+input.em-linha[type='number'] {
+  appearance: textfield;
+}
+input.em-linha::-webkit-inner-spin-button {
+  display: none;
+}
+
 /* O iPhone centraliza e encolhe os campos de data. */
 input[type='date'] {
   appearance: none;
 }
 input::-webkit-date-and-time-value {
   text-align: left;
+}
+input.em-linha::-webkit-date-and-time-value {
+  text-align: right;
 }
 
 .tabular {

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { DatabaseBackup, Download, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
+import { DatabaseBackup, Download, RotateCcw, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { ConfigInput } from '@shared/schemas'
@@ -7,7 +7,7 @@ import type { RecursosWeb } from '@shared/types'
 import { GoogleDriveCard } from '@renderer/components/google-drive'
 import { Carregando, Page } from '@renderer/components/page'
 import { useToast } from '@renderer/components/toast'
-import { Button, Card, CardHeader, Dialog, Field, Input } from '@renderer/components/ui'
+import { Button, Campos, Card, CardHeader, Dialog, Field, Input } from '@renderer/components/ui'
 import { api, useAcao, useConfig, web } from '@renderer/lib/api'
 import { dataHora } from '@renderer/lib/google'
 
@@ -36,33 +36,28 @@ export function ConfiguracoesPage() {
   return (
     <Page title="Configurações">
       <div className="grid gap-5">
-        <Card>
-          <CardHeader title="Cálculos" />
-          <form
-            className="space-y-4 p-4 sm:p-5"
-            onSubmit={(e) => {
-              e.preventDefault()
-              salvar.mutate([form])
-            }}
-          >
-            <Field label="Multiplicador da reserva de emergência" obrigatorio>
-              <Input
-                type="number"
-                min={1}
-                max={60}
-                className="w-32"
-                value={form.multiplicadorReserva}
-                onChange={(e) => set('multiplicadorReserva', Number(e.target.value))}
-              />
-              <span className="text-xs text-muted">Meta da reserva = multiplicador × total das contas fixas, sem as contas a prazo (meses de custo fixo).</span>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            salvar.mutate([form])
+          }}
+        >
+          <Campos titulo="Cálculos">
+            <Field
+              label="Multiplicador da reserva de emergência"
+              icone={ShieldCheck}
+              obrigatorio
+              dica="Meta da reserva = multiplicador × total das contas fixas, sem as contas a prazo (meses de custo fixo)."
+            >
+              <Input type="number" min={1} max={60} value={form.multiplicadorReserva} onChange={(e) => set('multiplicadorReserva', Number(e.target.value))} />
             </Field>
-            <div className="flex justify-end">
+            <div className="flex justify-end px-4 py-3 sm:px-5">
               <Button type="submit" disabled={salvar.isPending}>
                 Salvar
               </Button>
             </div>
-          </form>
-        </Card>
+          </Campos>
+        </form>
 
         <Card>
           <CardHeader title="Backup" description={web ? 'Cópias dos dados num arquivo' : 'Cópias dos dados num arquivo deste computador'} />

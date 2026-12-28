@@ -1,10 +1,10 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { Car, Landmark, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
 import type { Banco, SaldoBancario, TransporteMes } from '@shared/types'
 import { api, useAcao } from '@renderer/lib/api'
-import { Button, Dialog, Input } from './ui'
+import { Button, Campos, Dialog, Field, Input } from './ui'
 import { MoneyInput } from './ui/money-input'
 
 /** Apps que sempre aparecem no formulário de transporte. */
@@ -42,15 +42,6 @@ function Rodape({
         {salvando ? 'Salvando…' : 'Salvar'}
       </Button>
     </>
-  )
-}
-
-function LinhaValor({ rotulo, valor, onChange, allowNegative }: { rotulo: string; valor: Cents | null; onChange: (v: Cents | null) => void; allowNegative?: boolean }) {
-  return (
-    <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] sm:grid-cols-[1fr_12rem] items-center gap-3 text-sm">
-      <span className="font-medium">{rotulo}</span>
-      <MoneyInput value={valor} onChange={onChange} allowNegative={allowNegative} aria-label={rotulo} />
-    </label>
   )
 }
 
@@ -111,9 +102,13 @@ export function TransporteMesDialog({ mes, registros, onFechar }: { mes: Mes | n
       }
     >
       <div className="space-y-3">
-        {Object.entries(valores).map(([app, v]) => (
-          <LinhaValor key={app} rotulo={app} valor={v} onChange={(nv) => setValores((x) => ({ ...x, [app]: nv }))} />
-        ))}
+        <Campos>
+          {Object.entries(valores).map(([app, v]) => (
+            <Field key={app} label={app} icone={Car}>
+              <MoneyInput value={v} onChange={(nv) => setValores((x) => ({ ...x, [app]: nv }))} />
+            </Field>
+          ))}
+        </Campos>
         <div className="flex gap-2 pt-1">
           <Input
             placeholder="Novo aplicativo"
@@ -184,9 +179,13 @@ export function SaldoMesDialog({ mes, bancos, saldos, onFechar }: { mes: Mes | n
     >
       <div className="space-y-3">
         <p className="text-xs text-muted">Saldo de cada banco no último dia do mês.</p>
-        {linhas.map((b) => (
-          <LinhaValor key={b.id} rotulo={b.nome} allowNegative valor={valores[String(b.id)] ?? null} onChange={(nv) => setValores((x) => ({ ...x, [String(b.id)]: nv }))} />
-        ))}
+        <Campos>
+          {linhas.map((b) => (
+            <Field key={b.id} label={b.nome} icone={Landmark}>
+              <MoneyInput allowNegative value={valores[String(b.id)] ?? null} onChange={(nv) => setValores((x) => ({ ...x, [String(b.id)]: nv }))} />
+            </Field>
+          ))}
+        </Campos>
         <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold">
           <span>Total</span>
           <span className="tabular">{formatBRL(total)}</span>

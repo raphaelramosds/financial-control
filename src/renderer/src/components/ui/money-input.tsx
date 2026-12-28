@@ -1,7 +1,7 @@
 import { Diff } from 'lucide-react'
-import { forwardRef, type ComponentProps } from 'react'
+import { forwardRef, useContext, type ComponentProps, type CSSProperties } from 'react'
 import { formatarMascara, mascaraMoeda, parseToCents, type Cents } from '@shared/money'
-import { Button, Input } from '.'
+import { Button, EmLinha, Input } from '.'
 import { cn } from '@renderer/lib/utils'
 
 type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
@@ -16,16 +16,20 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
  * formatado a cada tecla (1 -> 0,01 -> 0,12 -> 1,23 -> 12,34). Apagar tudo deixa o campo vazio.
  */
 export const MoneyInput = forwardRef<HTMLInputElement, Props>(({ value, onChange, allowNegative, className, placeholder, ...props }, ref) => {
+  const emLinha = useContext(EmLinha)
+  const texto = formatarMascara(value)
   const campo = (
-    <div className="relative min-w-0 flex-1">
-      <span className={cn('pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base', value === null && 'text-muted')}>R$</span>
+    <div className={cn('min-w-0', emLinha ? 'flex max-w-full items-center justify-end gap-1.5 font-medium' : 'relative flex-1', emLinha && className)}>
+      <span className={cn(!emLinha && 'pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-base', value === null && 'text-muted')}>R$</span>
       <Input
         ref={ref}
         inputMode="numeric"
         autoComplete="off"
-        className={cn('pl-[2.65rem]', className)}
+        className={emLinha ? 'valor-em-linha text-[length:inherit] font-[inherit] tabular' : cn('pl-[2.65rem]', className)}
+        // em linha, o campo tem a largura do texto, para o "R$" ficar junto do valor
+        style={emLinha ? ({ '--largura': `${Math.max(texto.length, 4) }ch` } as CSSProperties) : undefined}
         placeholder={placeholder ?? '0,00'}
-        value={formatarMascara(value)}
+        value={texto}
         onChange={(e) => onChange(mascaraMoeda(e.target.value, allowNegative))}
         onPaste={(e) => {
           // Texto colado já formatado ("1.234,56", "R$ 10") é interpretado como valor, não como dígitos soltos.
@@ -45,7 +49,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, Props>(({ value, onChange
   )
   if (!allowNegative) return campo
   return (
-    <div className="flex gap-1.5">
+    <div className={cn('flex gap-1.5', emLinha && 'min-w-0 items-center justify-end')}>
       {campo}
       {/* o teclado numérico do celular não tem "-" */}
       <Button variant="outline" size="icon" className="hidden shrink-0 pointer-coarse:inline-flex" aria-label="Trocar o sinal" disabled={!value} onClick={() => value && onChange(-value)}>

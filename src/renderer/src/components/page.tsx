@@ -18,7 +18,7 @@ function BotaoVoltar({ pai }: { pai: string }) {
 /**
  * Estrutura de uma tela: título com o botão de menu à esquerda (no celular) e o de voltar à direita
  * (com `pai`, a tela de cima), conteúdo e botões no rodapé, sempre à vista. É um @container: com largura de sobra
- * (tablet, notebook, monitor), as telas põem cartões e campos lado a lado.
+ * (tablet, notebook, monitor), as telas põem cartões lado a lado.
  */
 export function Page({ title, pai, acao, rodape, children }: { title: string; pai?: string; acao?: ReactNode; rodape?: ReactNode; children: ReactNode }) {
   const abrirMenu = useContext(AbrirMenu)
@@ -42,10 +42,10 @@ export function Page({ title, pai, acao, rodape, children }: { title: string; pa
   )
 }
 
-/** Campos de um formulário: em duas colunas quando a tela é larga. */
-export const classeFormulario = 'grid grid-cols-1 items-start gap-6 *:min-w-0 @2xl:grid-cols-2'
-/** Ocupa as duas colunas do formulário. */
-export const LINHA_INTEIRA = 'col-span-full'
+/** Espaço entre os cartões de um formulário. */
+export const classeFormulario = 'space-y-4'
+/** Valor em dinheiro do campo principal. */
+export const VALOR_DESTAQUE = 'text-xl font-bold @md:text-2xl'
 
 /** Rodapé dos formulários: "Salvar" e, na edição, "Excluir". */
 export function RodapeFormulario({ form, salvando, excluir }: { form: string; salvando: boolean; excluir?: { rotulo: string; excluindo: boolean; onClick: () => void } }) {
@@ -66,7 +66,7 @@ export function RodapeFormulario({ form, salvando, excluir }: { form: string; sa
 /** Legenda do asterisco, no começo do formulário. */
 export function LegendaObrigatorio() {
   return (
-    <p className={`${LINHA_INTEIRA} -mb-2 text-sm text-muted`} aria-hidden>
+    <p className={"text-sm text-muted"} aria-hidden>
       <span className="text-negative">*</span> Campo obrigatório
     </p>
   )
