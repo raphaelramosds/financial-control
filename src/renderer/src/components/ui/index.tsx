@@ -15,7 +15,7 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         tint: 'border border-contorno bg-surface text-primary hover:bg-elevado',
         outline: 'border border-contorno bg-surface text-foreground hover:bg-elevado',
-        excluir: 'border border-contorno bg-surface text-negative hover:bg-negative/15',
+        excluir: 'border border-negative bg-surface text-negative hover:bg-negative/15',
         ghost: 'hover:bg-elevado',
         danger: 'bg-negative text-primary-foreground hover:bg-negative/90'
       },

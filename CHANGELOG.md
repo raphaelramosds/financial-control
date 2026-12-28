@@ -12,6 +12,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Em **Contas**, o total do mês fica à esquerda, na mesma linha da escolha do mês em telas largas.
 - **Nova economia** permite cadastrar o banco ali mesmo, escolhendo **Novo banco** na lista. O botão **Novo banco** saiu de Economias e fica em **Saldos por mês**, e a escolha do banco foi para o lado do **+**.
 - As **contas que uma economia paga** são marcadas numa lista que abre no próprio formulário, sem mudar de página. Na edição, a escolha é gravada ao salvar a economia.
+- Fora do celular, o botão **+** das listas mostra também **Cadastrar**, e os botões de excluir têm a borda vermelha.
 - O **cabeçalho** das telas mostra o ícone do menu ao lado do título.
 - Nos **formulários**, o campo em uso não ganha mais um contorno: a linha muda de fundo e o ícone, de cor.
 - Em celulares muito estreitos, os nomes dos campos não quebram mais no meio da palavra.

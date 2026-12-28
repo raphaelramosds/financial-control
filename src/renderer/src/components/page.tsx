@@ -14,12 +14,13 @@ function BotaoVoltar({ pai }: { pai: string }) {
   )
 }
 
-/** Botão "+" do topo das listas. O nome aparece ao passar o mouse e para os leitores de tela. */
+/** Botão "+" do topo das listas; fora do celular, "+ Cadastrar". O nome aparece ao passar o mouse e para os leitores de tela. */
 export function BotaoNovo({ nome, para }: { nome: string; para: string }) {
   return (
-    <Button asChild size="icon" className="shrink-0">
-      <Link to={para} aria-label={nome} title={nome}>
+    <Button asChild size="icon" className="shrink-0 sm:w-auto sm:px-4">
+      <Link to={para} aria-label={`Cadastrar ${nome.toLowerCase()}`} title={nome}>
         <Plus className="h-6 w-6" aria-hidden />
+        <span className="max-sm:hidden">Cadastrar</span>
       </Link>
     </Button>
   )
