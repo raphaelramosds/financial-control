@@ -51,22 +51,22 @@ function LinhaConta({ conta, mes, paga, onMarcar }: { conta: ContaFixa; mes: Mes
   const { icone: Icone, cor, rotulo } = SITUACAO[situacaoConta(conta, mes, paga)]
   return (
     <li className="flex items-stretch hover:bg-elevado/50">
-      <label className="relative flex cursor-pointer items-center pl-4 pr-3" title={`${rotulo}. ${paga ? 'Marcar como não paga' : 'Marcar como paga'}`}>
+      <label className="relative flex cursor-pointer items-center pl-4 pr-3 max-sm:px-2" title={`${rotulo}. ${paga ? 'Marcar como não paga' : 'Marcar como paga'}`}>
         <input type="checkbox" className="peer sr-only" checked={paga} onChange={(e) => onMarcar(e.target.checked)} aria-label={`${conta.descricao}: paga`} />
         <span
           className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
+            'flex h-7 w-7 shrink-0 items-center sm:h-9 sm:w-9 justify-center rounded-full border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
             cor
           )}
           aria-hidden
         >
-          <Icone className="h-5 w-5" />
+          <Icone className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
       </label>
-      <Link to={`/contas/${conta.id}`} className={cn(classeLinha, 'min-w-0 flex-1 pl-1 focus-visible:bg-elevado focus-visible:outline-none')}>
+      <Link to={`/contas/${conta.id}`} className={cn(classeLinha, 'min-w-0 flex-1 pl-1 max-sm:pl-1 focus-visible:bg-elevado focus-visible:outline-none')}>
         <ConteudoLinha titulo={conta.descricao} detalhe={detalhes(diaLabel(conta) ?? 'Informe o vencimento', repeticao(conta, mes))}>
-          <span className={cn('shrink-0 text-base font-semibold tabular', paga && 'text-muted')}>{formatBRL(valorNoMes(conta, mes))}</span>
-          <ChevronRight className="-mr-1 h-6 w-6 shrink-0 text-muted" aria-hidden />
+          <span className={cn('shrink-0 text-sm font-semibold tabular sm:text-base', paga && 'text-muted')}>{formatBRL(valorNoMes(conta, mes))}</span>
+          <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted sm:h-6 sm:w-6" aria-hidden />
         </ConteudoLinha>
       </Link>
     </li>

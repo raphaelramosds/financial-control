@@ -321,22 +321,23 @@ export function ConteudoLinha({ titulo, detalhe, children }: { titulo: ReactNode
   return (
     <>
       <span className="min-w-0 flex-1">
-        <span className="block break-words text-base">{titulo}</span>
-        {detalhe && <span className="mt-0.5 block text-sm text-muted">{detalhe}</span>}
+        <span className="block break-words text-sm sm:text-base">{titulo}</span>
+        {detalhe && <span className="mt-0.5 block text-xs text-muted sm:text-sm">{detalhe}</span>}
       </span>
       {children}
     </>
   )
 }
 
-export const classeLinha = 'flex min-h-19 w-full items-center gap-3 px-4 py-3 text-left'
+/** No celular, as linhas são mais baixas e com letra menor. */
+export const classeLinha = 'flex min-h-19 w-full items-center gap-3 px-4 py-3 text-left max-sm:min-h-13 max-sm:gap-2 max-sm:px-2 max-sm:py-2'
 
 /** Linha com título, detalhe e valor; com `para`, leva a outra tela. */
 export function Linha({ titulo, detalhe, valor, para }: { titulo: ReactNode; detalhe?: ReactNode; valor?: ReactNode; para?: string }) {
   const conteudo = (
     <ConteudoLinha titulo={titulo} detalhe={detalhe}>
-      {valor !== undefined && <span className="shrink-0 text-base font-semibold tabular">{valor}</span>}
-      {para && <ChevronRight className="-mr-1 h-6 w-6 shrink-0 text-muted" aria-hidden />}
+      {valor !== undefined && <span className="shrink-0 text-sm font-semibold tabular sm:text-base">{valor}</span>}
+      {para && <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted sm:h-6 sm:w-6" aria-hidden />}
     </ConteudoLinha>
   )
   return (

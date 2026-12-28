@@ -8,7 +8,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Alterado
 - **Tema escuro ou claro**, à escolha em **Configurações → Aparência**, ou igual ao do aparelho. O escuro é o padrão. Cada um tem uma cor de fundo só: branco no claro e quase preto no escuro. O menu fica numa faixa verde de ponta a ponta, no topo ou, no celular, embaixo, e a cor fica também para os valores e os botões, em vermelho em Contas e em verde nas outras telas.
-- As **listagens** de contas, receitas e economias não têm mais uma caixa em volta: só uma linha embaixo de cada item.
+- **Salvar no Google Drive** pede confirmação e explica o que será substituído no Drive.
+- As **listagens** de contas, receitas e economias não têm mais uma caixa em volta: só uma linha embaixo de cada item. No celular, as linhas são mais baixas e com letra menor.
 - Em **Contas**, o total do mês fica à esquerda, na mesma linha da escolha do mês em telas largas.
 - **Nova economia** permite cadastrar o banco ali mesmo, escolhendo **Novo banco** na lista. O botão **Novo banco** saiu de Economias e fica em **Saldos por mês**, e a escolha do banco foi para o lado do **+**.
 - As **contas que uma economia paga** são marcadas numa lista que abre no próprio formulário, sem mudar de página. Na edição, a escolha é gravada ao salvar a economia.

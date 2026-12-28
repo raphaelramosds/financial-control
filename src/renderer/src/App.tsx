@@ -2,7 +2,7 @@ import { LogOut } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { classeDock, classeIconeDock, Dock } from './components/dock'
-import { ConflitoDialog, SincronizarDados, useSincronizar } from './components/google-drive'
+import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
 import { api, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
@@ -89,6 +89,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      <EnvioDialog sincronizar={sincronizar} />
       <ConflitoDialog sincronizar={sincronizar} />
     </>
   )

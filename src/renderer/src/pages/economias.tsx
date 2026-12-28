@@ -32,9 +32,9 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
       {economias.length === 0 ? (
         <EmptyState>Nenhuma economia cadastrada. Crie uma para cada objetivo, como &quot;Viagem&quot;, ou para separar o dinheiro das contas, como &quot;Saúde&quot; para o plano e a academia.</EmptyState>
       ) : (
-        <table className="w-full text-left">
-          <thead className="border-b border-border text-sm text-muted">
-            <tr className="*:px-4 *:py-3 *:font-semibold">
+        <table className="w-full text-left max-sm:text-sm">
+          <thead className="border-b border-border text-xs text-muted sm:text-sm">
+            <tr className="*:px-2 *:py-2 *:font-semibold sm:*:px-4 sm:*:py-3">
               <th scope="col">Economia</th>
               <th scope="col" className={larga}>
                 Conta
@@ -53,12 +53,12 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
           <tbody className={classeLista}>
             {economias.map((e) => (
               // o ::after do link estende o clique para a linha toda
-              <tr key={e.id} className="relative *:px-4 *:py-3 hover:bg-elevado/50">
+              <tr key={e.id} className="relative *:px-2 *:py-2 sm:*:px-4 sm:*:py-3 hover:bg-elevado/50">
                 <th scope="row" className="break-words font-normal">
                   <Link to={`/economias/${e.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">
                     {e.nome}
                   </Link>
-                  <span className="mt-0.5 block text-sm text-muted @2xl:hidden">{detalhes(e.bancoNome, DESTINO_LABEL[e.destino])}</span>
+                  <span className="mt-0.5 block text-xs text-muted sm:text-sm @2xl:hidden">{detalhes(e.bancoNome, DESTINO_LABEL[e.destino])}</span>
                 </th>
                 <td className={larga}>{e.bancoNome}</td>
                 <td className={cn(larga, 'text-muted')}>{DESTINO_LABEL[e.destino]}</td>
@@ -77,20 +77,20 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
 function BancoCard({ banco, economias, contas, saldos }: { banco: Banco; economias: EconomiaComValor[]; contas: ContaFixa[]; saldos: SaldoBancario[] }) {
   return (
     <div>
-      <div className="flex min-h-16 items-center gap-3 border-b border-border py-2 pl-4">
+      <div className="flex min-h-13 items-center gap-3 border-b border-border py-2 pl-2 sm:min-h-16 sm:pl-4">
         <div className="min-w-0 flex-1">
-          <h2 className="break-words font-bold">
+          <h2 className="break-words font-bold max-sm:text-sm">
             {banco.nome}
             {!banco.ativo && <span className="font-normal text-muted"> (inativo)</span>}
           </h2>
-          <p className="text-sm text-muted">{saldoLabel(banco.id, saldos)}</p>
+          <p className="text-xs text-muted sm:text-sm">{saldoLabel(banco.id, saldos)}</p>
         </div>
-        <Link to={`/bancos/${banco.id}`} aria-label={`Editar ${banco.nome}`} className="flex h-11 items-center px-4 text-sm font-medium text-primary hover:underline">
+        <Link to={`/bancos/${banco.id}`} aria-label={`Editar ${banco.nome}`} className="flex h-11 items-center px-2 text-sm sm:px-4 font-medium text-primary hover:underline">
           Editar
         </Link>
       </div>
       <ul className={classeLista}>
-        {economias.length === 0 && <li className="px-4 py-4 text-sm text-muted">Nenhuma economia neste banco.</li>}
+        {economias.length === 0 && <li className="px-2 py-4 text-sm text-muted sm:px-4">Nenhuma economia neste banco.</li>}
         {economias.map((e) => (
           <Linha key={e.id} para={`/economias/${e.id}`} titulo={e.nome} detalhe={detalhes(DESTINO_LABEL[e.destino], oQuePaga(e, contas))} valor={formatBRL(e.valor)} />
         ))}

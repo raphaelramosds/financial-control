@@ -53,12 +53,12 @@ function ContasPagas({ contas, economias, economiaId, marcadas, onChange }: { co
         {visiveis.map((c) => (
           <li key={c.id}>
             {/* no computador, o nome fica alinhado aos dos campos */}
-            <label className={cn(classeLinha, 'min-h-16 cursor-pointer py-2 hover:bg-elevado/50 sm:px-5')}>
+            <label className={cn(classeLinha, 'min-h-16 cursor-pointer py-2 hover:bg-elevado/50 max-sm:px-4 sm:px-5')}>
               <span className="grid w-10 shrink-0 place-items-center">
                 <CaixaMarcacao checked={marcadas.includes(c.id)} onChange={(e) => onChange(e.target.checked ? [...marcadas, c.id] : marcadas.filter((id) => id !== c.id))} />
               </span>
               <ConteudoLinha titulo={c.descricao} detalhe={situacao(c)}>
-                <span className="shrink-0 font-semibold tabular">{formatBRL(valorMensal(c, mes))}</span>
+                <span className="shrink-0 font-semibold tabular max-sm:text-sm">{formatBRL(valorMensal(c, mes))}</span>
               </ConteudoLinha>
             </label>
           </li>
