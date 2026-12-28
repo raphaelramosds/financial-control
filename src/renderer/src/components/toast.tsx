@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <div className="no-print pointer-events-none fixed inset-x-4 top-[calc(5.25rem+env(safe-area-inset-top))] z-[60] flex flex-col gap-2 sm:left-auto sm:w-80 desk:bottom-4 desk:top-auto" role="status" aria-live="polite">
+      <div className="no-print pointer-events-none fixed inset-x-4 top-[calc(5.25rem+env(safe-area-inset-top))] z-[60] flex flex-col gap-2 sm:left-auto sm:w-80 desk:bottom-24 desk:top-auto" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div
             key={t.id}

@@ -2,7 +2,7 @@
 
 App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
-O menu é uma barra com ícones e nomes: no computador fica no topo, com **Salvar no Google Drive**, **Configurações** e **Sair** à direita; no celular, embaixo. O tema, escuro ou claro, se escolhe em **Configurações → Aparência**.
+O menu fica embaixo, com ícones e nomes: no computador é um dock ao centro; no celular, uma barra de ponta a ponta. O tema, escuro ou claro, se escolhe em **Configurações → Aparência**.
 
 ### Início
 O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte (Uber, 99 e outros apps), evolução do saldo bancário e gastos por categoria. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
@@ -75,7 +75,7 @@ Abra [http://localhost:4173](http://localhost:4173). É outro endereço, então 
 No build de produção, o app pode ser instalado e abre sem internet; só o login e a sincronização precisam de conexão. Quando há uma versão nova, um aviso oferece **Atualizar**. Até lá, a versão atual continua funcionando.
 
 ## Login e Google Drive
-O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Salvar no Google Drive** (no menu) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
+O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Drive** (no menu) para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
 
 O build precisa das credenciais de um projeto do Google Cloud:
 1. Crie um projeto em [console.cloud.google.com](https://console.cloud.google.com) e ative a **Google Drive API**.

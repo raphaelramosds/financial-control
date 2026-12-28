@@ -52,7 +52,7 @@ function Shell() {
   return (
     <>
       {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé dos formulários ficar à vista */}
-      <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] max-sm:pt-[env(safe-area-inset-top)]">
+      <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <Dock
           aviso={entrar.isPending ? CONCLUA_LOGIN : undefined}
           telas={PRINCIPAIS.map((i) => (

@@ -73,20 +73,7 @@ export function useSincronizar() {
 
 type Sincronizar = ReturnType<typeof useSincronizar>
 
-/** Texto dos itens do Drive, ao lado do ícone: curto no celular e, com espaço, inteiro e com a situação. */
-function TextoDock({ curto, nome, detalhe, alerta }: { curto: string; nome: string; detalhe: string; alerta?: boolean }) {
-  return (
-    <>
-      <span className="md:hidden">{curto}</span>
-      <span className="hidden text-left md:block">
-        <span className="block text-xs font-semibold">{nome}</span>
-        <span className={cn('block text-[11px] font-normal leading-tight', alerta && 'font-medium text-menu-alerta')}>{detalhe}</span>
-      </span>
-    </>
-  )
-}
-
-/** No dock: "Salvar no Google Drive" com a situação ou, para o visitante, o convite para entrar. */
+/** No dock: o envio para o Drive ou, para o visitante, o convite para entrar. O nome completo e a situação aparecem ao passar o mouse. */
 export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sincronizar: Sincronizar }) {
   const { data: sessao } = useSessaoGoogle()
   if (sessao?.visitante) {
@@ -96,7 +83,7 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
         <span className={cn(classeIconeDock, 'grid place-items-center rounded-full bg-white')}>
           <IconeGoogle className="h-3.5 w-3.5" />
         </span>
-        <TextoDock curto={entrar.isPending ? 'Cancelar' : 'Entrar'} nome={nome} detalhe="Usando como visitante" />
+        {entrar.isPending ? 'Cancelar' : 'Entrar'}
       </button>
     )
   }
@@ -110,7 +97,7 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
         <CloudUpload className={classeIconeDock} aria-hidden />
         {pendente && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-menu-alerta ring-2 ring-menu" aria-hidden />}
       </span>
-      <TextoDock curto={enviando ? 'Salvando…' : 'Drive'} nome={enviando ? 'Salvando…' : 'Salvar no Google Drive'} detalhe={situacao(sessao)} alerta={pendente} />
+      {enviando ? 'Salvando…' : 'Drive'}
     </button>
   )
 }
@@ -196,7 +183,7 @@ export function GoogleDriveCard() {
   const consultar = useAcao(async () => {
     const r = await api.google.consultar()
     if (r) setDados(r)
-    else toast.erro('Ainda não há dados no seu Google Drive. Use "Salvar no Google Drive", no menu, para enviar os deste ' + APARELHO + '.')
+    else toast.erro('Ainda não há dados no seu Google Drive. Use "Drive", no menu, para enviar os deste ' + APARELHO + '.')
   })
   const recuperar = useAcao(async (revisao: string) => {
     await api.google.recuperar(revisao)
@@ -231,7 +218,7 @@ export function GoogleDriveCard() {
       />
       <div className="space-y-4 p-4 sm:p-5">
         <p className="text-sm text-muted">
-          O que você cadastra fica salvo neste {APARELHO}. O botão &quot;Salvar no Google Drive&quot;, no menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
+          O que você cadastra fica salvo neste {APARELHO}. O botão &quot;Drive&quot;, no menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
         </p>
         {sessao.precisaEntrarDeNovo && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-negative/15 px-3 py-2.5 text-sm text-foreground">

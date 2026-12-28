@@ -79,6 +79,15 @@
   --color-primary: #b91c1c;
 }
 
+/* No computador, com mouse, tudo fica menor: as medidas são em rem. As telas de toque mantêm o tamanho, para os dedos e para o iPhone não dar zoom nos campos. */
+@media (width >= 40rem) and (pointer: fine) {
+  html {
+    font-size: 87.5%;
+    /* a menor letra não encolhe tanto */
+    --text-xs: 0.8rem;
+  }
+}
+
 html,
 body,
 #root {
@@ -140,11 +149,9 @@ input.em-linha::-webkit-date-and-time-value {
   font-variant-numeric: tabular-nums;
 }
 
-/* No celular, com o teclado aberto, o espaço da barra de baixo fica para o formulário. */
-@media (width < 40rem) {
-  :root[data-teclado] .dock {
-    display: none;
-  }
+/* Com o teclado do aparelho aberto, o espaço do menu fica para o formulário. */
+:root[data-teclado] .dock {
+  display: none;
 }
 
 @media print {
