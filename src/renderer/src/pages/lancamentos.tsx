@@ -18,7 +18,7 @@ export function TransportePage() {
   return (
     <Page title="Transporte por aplicativo" pai="/inicio">
       <Card>
-        <CardHeader title="Gastos por mês" description={`${CLIQUE} num mês para lançar ou editar. O maior mês entra nas economias que somam o transporte.`} />
+        <CardHeader title="Gastos por mês" description={`Quanto você gasta por mês com Uber, 99 e outros apps. ${CLIQUE} num mês para lançar ou editar. Para guardar dinheiro para esses gastos, marque a opção de transporte numa economia.`} />
         <CalendarioAnual
           meses={[...new Set(registros.map((r) => r.mes))]}
           onSelecionar={setMesAberto}

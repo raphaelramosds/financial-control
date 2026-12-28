@@ -31,7 +31,7 @@ function TabelaEconomias({ economias, contas }: { economias: EconomiaComValor[];
   return (
     <Card>
       {economias.length === 0 ? (
-        <EmptyState>Nenhuma economia cadastrada.</EmptyState>
+        <EmptyState>Nenhuma economia cadastrada. Crie uma para cada objetivo, como &quot;Viagem&quot;, ou para separar o dinheiro das contas, como &quot;Saúde&quot; para o plano e a academia.</EmptyState>
       ) : (
         <table className="w-full text-left">
           <thead className="bg-tint text-sm">
@@ -172,6 +172,7 @@ export function EconomiasPage() {
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
+            detalhe="Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas."
           />
           {bancos.length === 0 && (
             <Card>

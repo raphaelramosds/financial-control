@@ -74,7 +74,8 @@ function Obrigatorio() {
   )
 }
 
-export function Field({ label, obrigatorio, error, children, className }: { label: string; obrigatorio?: boolean; error?: string; children: ReactNode; className?: string }) {
+/** `dica` explica o campo, em letra menor, abaixo dele. */
+export function Field({ label, obrigatorio, dica, error, children, className }: { label: string; obrigatorio?: boolean; dica?: string; error?: string; children: ReactNode; className?: string }) {
   return (
     <label className={cn('flex flex-col gap-2 text-sm', className)}>
       <span className="font-medium">
@@ -82,6 +83,7 @@ export function Field({ label, obrigatorio, error, children, className }: { labe
         {obrigatorio && <Obrigatorio />}
       </span>
       {children}
+      {dica && <span className="text-muted">{dica}</span>}
       {error && <span className="text-xs text-negative">{error}</span>}
     </label>
   )
@@ -144,7 +146,7 @@ export function Dialog({
 }
 
 // ---- Escolha entre duas opções ----------------------------------------------
-export function Segmentado<T extends string>({ rotulo, obrigatorio, valor, opcoes, onChange }: { rotulo: string; obrigatorio?: boolean; valor: T; opcoes: { valor: T; rotulo: string }[]; onChange: (valor: T) => void }) {
+export function Segmentado<T extends string>({ rotulo, obrigatorio, dica, valor, opcoes, onChange }: { rotulo: string; obrigatorio?: boolean; dica?: string; valor: T; opcoes: { valor: T; rotulo: string }[]; onChange: (valor: T) => void }) {
   return (
     <fieldset className="text-sm">
       <legend className="mb-2 font-medium">
@@ -165,6 +167,7 @@ export function Segmentado<T extends string>({ rotulo, obrigatorio, valor, opcoe
           </label>
         ))}
       </div>
+      {dica && <p className="mt-2 text-muted">{dica}</p>}
     </fieldset>
   )
 }

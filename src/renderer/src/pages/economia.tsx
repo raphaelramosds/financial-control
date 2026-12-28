@@ -51,7 +51,7 @@ function VincularContas({
     })
   return (
     <Page
-      title={nome ? `Contas pagas por ${nome}` : 'Contas pagas'}
+      title={nome ? `Contas pagas por ${nome}` : 'Contas que esta economia paga'}
       pai={pai}
       rodape={
         <Button size="grande" disabled={salvando} onClick={() => onSalvar([...marcadas])}>
@@ -73,6 +73,12 @@ function VincularContas({
       </Lista>
     </Page>
   )
+}
+
+/** O que muda entre os dois lugares onde o dinheiro pode ficar. */
+const DESTINO_DICA: Record<DestinoEconomia, string> = {
+  caixinha: 'Separado do saldo, numa caixinha ou cofrinho do banco.',
+  conta: 'Junto com o saldo da conta, sem separar no banco.'
 }
 
 const dadosDe = (e: EconomiaComValor): EconomiaInput => ({
@@ -156,11 +162,11 @@ function Formulario({
   const bancosDisponiveis = bancos.filter((b) => b.ativo || b.id === registro?.bancoId)
   const campoNome = (
     <Field label="Nome" obrigatorio error={errors.nome?.message}>
-      <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Viagem" {...form.register('nome')} />
+      <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Saúde ou Viagem" {...form.register('nome')} />
     </Field>
   )
   const campoAporte = (rotulo: string) => (
-    <Field label={rotulo} error={errors.valorFixo?.message}>
+    <Field label={rotulo} dica="Sem contar as contas que ela paga: o valor delas já é somado." error={errors.valorFixo?.message}>
       <Controller control={form.control} name="valorFixo" render={({ field }) => <MoneyInput value={field.value ?? null} onChange={field.onChange} />} />
     </Field>
   )
@@ -176,11 +182,15 @@ function Formulario({
     </Field>
   )
   const campoTransporte = (
-    <label className={cn(LINHA_INTEIRA, 'flex min-h-11 cursor-pointer items-center gap-3')}>
-      <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" {...form.register('incluirTransporte')} />
+    <label className={cn(LINHA_INTEIRA, 'flex min-h-11 cursor-pointer items-start gap-3')}>
+      <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-primary" {...form.register('incluirTransporte')} />
       <span>
-        Somar o transporte por aplicativo
-        <span className="block text-sm text-muted">Maior gasto mensal: {formatBRL(maiorGastoTransporte)}</span>
+        Guardar também para Uber, 99 e outros apps de transporte
+        <span className="block text-sm text-muted">
+          {maiorGastoTransporte > 0
+            ? `Separa ${formatBRL(maiorGastoTransporte)} por mês, o valor do mês em que você mais gastou, para o próximo já estar coberto.`
+            : 'Separa o valor do mês em que você mais gastou, para o próximo já estar coberto. Você ainda não lançou gastos: use o cartão "Maior gasto com transporte", no Início.'}
+        </span>
       </span>
     </label>
   )
@@ -202,6 +212,11 @@ function Formulario({
       }
     >
       <form id="form-economia" noValidate className={classeFormulario} onSubmit={form.handleSubmit((v) => salvar.mutate([v]))}>
+        {!registro && (
+          <p className={cn(LINHA_INTEIRA, 'text-muted')}>
+            Economia é o dinheiro que você separa todo mês para um objetivo, como uma viagem, ou para pagar contas, como &quot;Saúde&quot; para o plano e a academia.
+          </p>
+        )}
         <LegendaObrigatorio />
         {registro ? (
           <>
@@ -209,11 +224,11 @@ function Formulario({
               <Destaque
                 rotulo="Guardar por mês"
                 valor={formatBRL(totalContas + transporte + (valorFixo ?? 0))}
-                detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de aporte extra`}
+                detalhe={`${formatBRL(totalContas)} em contas${incluirTransporte ? ` + ${formatBRL(transporte)} de transporte` : ''} + ${formatBRL(valorFixo ?? 0)} de valor extra`}
               />
             </div>
             {campoNome}
-            <Field label="Onde guardar" obrigatorio error={errors.bancoId?.message}>
+            <Field label="Onde guardar" obrigatorio dica={DESTINO_DICA[destino]} error={errors.bancoId?.message}>
               <Select
                 value={`${destino}:${bancoId}`}
                 onChange={(e) => {
@@ -228,12 +243,12 @@ function Formulario({
                 ])}
               </Select>
             </Field>
-            {campoAporte('Aporte extra por mês')}
+            {campoAporte('Valor extra por mês')}
             {campoCdi}
             {campoTransporte}
             <section className={LINHA_INTEIRA}>
               <div className="mb-2 flex items-center justify-between gap-3">
-                <h2 className="font-bold">Contas pagas</h2>
+                <h2 className="font-bold">Contas que esta economia paga</h2>
                 <Button variant="tint" onClick={vincular}>
                   Vincular
                 </Button>
@@ -261,6 +276,7 @@ function Formulario({
             <Segmentado
               rotulo="Onde guardar"
               obrigatorio
+              dica={DESTINO_DICA[destino]}
               valor={destino}
               opcoes={[
                 { valor: 'caixinha', rotulo: DESTINO_LABEL.caixinha },
@@ -268,10 +284,10 @@ function Formulario({
               ]}
               onChange={(v) => form.setValue('destino', v)}
             />
-            {campoAporte('Aporte por mês')}
-            <Field label="Contas pagas">
+            {campoAporte('Valor para guardar por mês')}
+            <Field label="Contas que esta economia paga" dica="Ex.: plano de saúde e academia. O valor delas entra no total a guardar por mês.">
               <button type="button" onClick={vincular} className={cn('h-12 w-full cursor-pointer truncate rounded-campo border border-border bg-surface px-4 text-left text-base', pagas.length === 0 && 'text-muted')}>
-                {pagas.length === 0 ? 'Nenhuma conta vinculada' : detalhes(plural(pagas.length, 'conta', 'contas'), formatBRL(totalContas))}
+                {pagas.length === 0 ? 'Escolher contas' : detalhes(plural(pagas.length, 'conta', 'contas'), formatBRL(totalContas))}
               </button>
             </Field>
             {campoCdi}

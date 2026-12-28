@@ -36,8 +36,8 @@ type Conflito = Extract<ResultadoSincronizacao, { status: 'conflito' }>
 
 /** Situação da sincronização, em uma linha, nas cores do menu. */
 function Situacao({ sessao, className }: { sessao: SessaoGoogle; className?: string }) {
-  if (sessao.alteracoesPendentes) return <p className={cn('text-xs font-medium text-amber-300', className)}>Alterações não sincronizadas</p>
-  return <p className={cn('text-xs text-white/80', className)}>{sessao.ultimaSincronizacao ? `Última: ${dataHora(sessao.ultimaSincronizacao)}` : 'Ainda não sincronizado'}</p>
+  if (sessao.alteracoesPendentes) return <p className={cn('text-xs font-medium text-amber-300', className)}>Falta salvar alterações no Drive</p>
+  return <p className={cn('text-xs text-white/80', className)}>{sessao.ultimaSincronizacao ? `Salvo no Drive em ${dataHora(sessao.ultimaSincronizacao)}` : 'Seus dados ainda não estão no Drive'}</p>
 }
 
 type Entrar = ReturnType<typeof useEntrar>
@@ -51,14 +51,14 @@ export function useSincronizar() {
     setConflito(r.status === 'conflito' ? r : null)
     if (r.status !== 'ok') return
     if (r.erroPlanilha) toast.erro(`Os dados foram enviados, mas a planilha não: ${r.erroPlanilha}`)
-    else toast.sucesso('Dados e planilha enviados para o seu Google Drive.')
+    else toast.sucesso('Dados e planilha salvos no seu Google Drive.')
   })
   return { enviar: (revisao?: string) => envio.mutate([revisao]), enviando: envio.isPending, conflito, cancelar: () => setConflito(null) }
 }
 
 type Sincronizar = ReturnType<typeof useSincronizar>
 
-/** No menu: botão "Sincronizar dados" com a situação ou, para o visitante, o convite para entrar. */
+/** No menu: botão "Salvar no Google Drive" com a situação ou, para o visitante, o convite para entrar. */
 export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sincronizar: Sincronizar }) {
   const { data: sessao } = useSessaoGoogle()
   if (sessao?.visitante) {
@@ -72,9 +72,9 @@ export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sinc
   if (!sessao?.email) return null
   return (
     <div className="space-y-2">
-      <Button variant="outline" className="w-full px-2" onClick={() => sincronizar.enviar()} disabled={sincronizar.enviando}>
-        <CloudUpload className="h-5 w-5" />
-        {sincronizar.enviando ? 'Sincronizando…' : 'Sincronizar dados'}
+      <Button variant="outline" className="h-auto min-h-11 w-full px-2 py-2" onClick={() => sincronizar.enviar()} disabled={sincronizar.enviando}>
+        <CloudUpload className="h-5 w-5 shrink-0" />
+        {sincronizar.enviando ? 'Salvando…' : 'Salvar no Google Drive'}
       </Button>
       <Situacao sessao={sessao} className="text-center" />
     </div>
@@ -94,7 +94,7 @@ export function ConflitoDialog({ sincronizar: { conflito, enviando, enviar, canc
             Cancelar
           </Button>
           <Button variant="danger" onClick={() => conflito && enviar(conflito.revisao)} disabled={enviando}>
-            {enviando ? 'Sincronizando…' : 'Substituir'}
+            {enviando ? 'Salvando…' : 'Substituir'}
           </Button>
         </>
       }
@@ -124,7 +124,7 @@ export function GoogleDriveCard() {
   const consultar = useAcao(async () => {
     const r = await api.google.consultar()
     if (r) setDados(r)
-    else toast.erro('Ainda não há dados no seu Google Drive. Use "Sincronizar" para enviar os deste ' + APARELHO + '.')
+    else toast.erro('Ainda não há dados no seu Google Drive. Use "Salvar no Google Drive", no menu, para enviar os deste ' + APARELHO + '.')
   })
   const recuperar = useAcao(async (revisao: string) => {
     await api.google.recuperar(revisao)
@@ -141,7 +141,7 @@ export function GoogleDriveCard() {
         <CardHeader title="Google Drive" description="Você está usando o app como visitante" />
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <p className="text-sm text-muted">
-            {entrar.isPending ? (web ? `${CONCLUA_LOGIN}.` : 'Conclua o login na aba que abrimos no seu navegador.') : 'Entre com a sua conta Google para sincronizar e recuperar os dados pelo seu Drive.'}
+            {entrar.isPending ? (web ? `${CONCLUA_LOGIN}.` : 'Conclua o login na aba que abrimos no seu navegador.') : 'Entre com a sua conta Google para guardar uma cópia dos seus dados no Drive e poder recuperá-los depois.'}
           </p>
           <BotaoEntrar entrar={entrar} className="shrink-0" />
         </div>
@@ -155,12 +155,15 @@ export function GoogleDriveCard() {
     <Card>
       <CardHeader
         title="Google Drive"
-        description={`Conectado como ${sessao.email} · ${sessao.ultimaSincronizacao ? `última sincronização em ${dataHora(sessao.ultimaSincronizacao)}` : 'ainda não sincronizado'}`}
+        description={`Conectado como ${sessao.email} · ${sessao.ultimaSincronizacao ? `dados salvos no Drive em ${dataHora(sessao.ultimaSincronizacao)}` : 'nada salvo no Drive ainda'}`}
       />
       <div className="space-y-4 p-4 sm:p-5">
+        <p className="text-sm text-muted">
+          O que você cadastra fica salvo neste {APARELHO}. O botão &quot;Salvar no Google Drive&quot;, no menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
+        </p>
         {sessao.precisaEntrarDeNovo && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-900">
-            <p>{entrar.isPending ? `${CONCLUA_LOGIN}.` : 'O acesso ao Google Drive foi perdido. Entre de novo para sincronizar e recuperar.'}</p>
+            <p>{entrar.isPending ? `${CONCLUA_LOGIN}.` : 'O acesso ao Google Drive foi perdido. Entre de novo para salvar e recuperar os dados.'}</p>
             <BotaoEntrar entrar={entrar} className="shrink-0" disabled={ocupado} />
           </div>
         )}

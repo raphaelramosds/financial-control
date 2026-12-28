@@ -91,7 +91,7 @@ export function criarDrive({ auth, buscar }: { auth: FonteDeAcesso; buscar: Busc
       if (!destino) throw new ErroNegocio('O Google Drive não aceitou o envio. Tente novamente.')
       const r = await chamar(destino, { method: 'PUT', headers: { 'Content-Type': tipo }, body: bytes }, LIMITE_TRANSFERENCIA_MS)
       const enviado = (await r.json()) as ArquivoDrive
-      if (enviado.sha256Checksum !== (await sha256(bytes))) throw new ErroNegocio('O arquivo chegou ao Google Drive com erro. Sincronize de novo.')
+      if (enviado.sha256Checksum !== (await sha256(bytes))) throw new ErroNegocio('O arquivo chegou ao Google Drive com erro. Tente salvar de novo.')
       return enviado
     },
 
