@@ -42,7 +42,7 @@ export const contaFixa = sqliteTable('conta_fixa', {
   /** Valor mensal; nas contas a prazo, o valor total (dividido em `parcelas`). */
   valor: integer('valor').notNull(),
   economiaDestinoId: integer('economia_destino_id').references(() => economia.id, { onDelete: 'set null' }),
-  /** Só nas contas a prazo: número de parcelas e mês da primeira. */
+  /** A prazo: número de parcelas e mês da primeira. Pontual: só o mês em que é cobrada. */
   parcelas: integer('parcelas'),
   mesInicio: text('mes_inicio'),
   /** Dia do mês em que a conta vence (1 a 31); null = não informado. */

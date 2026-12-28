@@ -11,6 +11,7 @@ import {
   totalContasFixas,
   valorEconomia
 } from '../src/core/services/calculos'
+import { cobradaNoMes, quitada, repeticao, valorMensal } from '../src/renderer/src/lib/contas'
 import { andamentoParcelas, parcelasPorMes, situacaoConta, totalDasParcelas, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { Banco, Economia, ContaFixa, ReceitaFixa, SaldoBancario, TransporteMes } from '@shared/types'
 
@@ -220,6 +221,34 @@ describe('contas a prazo', () => {
     expect([fora.contasAvulsas - base.contasAvulsas, dentro.contasAvulsas - base.contasAvulsas]).toEqual([10000, 0])
     expect([fora.totalAportes, dentro.totalAportes]).toEqual([base.totalAportes, base.totalAportes + 10000])
     expect(resumo([prazo(120000, 12, '2026-10')], '2027-10').quantoSobra).toBe(base.quantoSobra)
+  })
+})
+
+describe('contas pontuais', () => {
+  const pontual = (mesInicio: string, economiaDestinoId: number | null = null): ContaFixa => ({ ...conta('IPVA', AV, 90000, economiaDestinoId), mesInicio, diaVencimento: 15 })
+  const meses = ['2026-12', '2027-01', '2027-02']
+
+  it('pesa só no mês da data', () => {
+    const c = pontual('2027-01')
+    expect(meses.map((m) => valorNoMes(c, m))).toEqual([0, 90000, 0])
+    expect(meses.map((m) => cobradaNoMes(c, m))).toEqual([false, true, false])
+    expect(meses.map((m) => quitada(c, m))).toEqual([false, false, true])
+    expect(meses.map((m) => valorMensal(c, m))).toEqual([90000, 90000, 90000])
+    expect(repeticao(c, '2027-01')).toBe('Pontual')
+    expect(repeticao(c, '2026-12')).toMatch(/^Só em jan/)
+    expect(parcelasPorMes([c])).toEqual([])
+  })
+
+  it('entra no orçamento só no mês dela e fica fora da reserva', () => {
+    const resumo = (extras: ContaFixa[], mes: string) => resumoOrcamento({ contas: [...contas, ...extras], receitas, transporte, economias, bancos, multiplicadorReserva: 6, mes })
+    const base = resumo([], '2027-01')
+    const noMes = resumo([pontual('2027-01')], '2027-01')
+    expect(noMes.quantoSobra).toBe(base.quantoSobra - 90000)
+    expect(noMes.metaReserva).toBe(base.metaReserva)
+    expect(resumo([pontual('2027-01')], '2027-02')).toEqual({ ...base, mes: '2027-02' })
+    const paga = resumo([pontual('2027-01', ECONOMIA_FATURA)], '2027-01')
+    expect(paga.totalAportes).toBe(base.totalAportes + 90000)
+    expect(paga.quantoSobra).toBe(base.quantoSobra - 90000)
   })
 })
 

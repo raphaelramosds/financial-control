@@ -10,7 +10,7 @@ O resumo do mês em números: reserva de emergência, quanto sobra, quanto guard
 ![Início](docs/screenshots/inicio.png)
 
 ### Contas
-O que há para pagar em cada mês, em vermelho, com o dia do vencimento e o andamento das parcelas. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
+O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. Uma conta pode se repetir **todo mês**, ser **parcelada** ou **pontual**, cobrada uma vez só, na data que você escolher. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
 - **visto verde:** paga;
 - **relógio cinza:** ainda não venceu;
 - **calendário vermelho:** venceu e não foi paga.
@@ -91,7 +91,7 @@ Sem o `.env`, o app é gerado sem login e sem sincronização.
 ## Backup e Recuperação
 Os dados ficam em `%APPDATA%\Controle Financeiro\financeiro.db` (app instalado). O backup em arquivo é manual, em **Configurações → Backup**. Detalhes de backup, restauração e migração para outro computador em [BACKUP.md](BACKUP.md).
 
-Backups e dados do Drive gravados pela versão 2.0.0 não abrem nas anteriores. Atualize o app em todos os computadores antes de sincronizar.
+Backups e dados do Drive gravados pela versão 2.0.0 não abrem nas anteriores. Atualize o app em todos os computadores antes de sincronizar. As contas pontuais, criadas a partir da 2.2.0, aparecem como mensais nas versões anteriores.
 
 ## Versões
 O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).

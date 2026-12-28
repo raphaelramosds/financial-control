@@ -5,7 +5,7 @@
 import { corDoBanco } from '@shared/cores'
 import type { Cents } from '@shared/money'
 import type { Mes } from '@shared/month'
-import { ehAPrazo, valorNoMes } from '@shared/parcelas'
+import { ehMensal, valorNoMes } from '@shared/parcelas'
 import type {
   Banco,
   Economia,
@@ -36,9 +36,9 @@ export function salarioLiquido(receitas: ReceitaFixa[], contas: ContaFixa[]): Ce
   return totalReceitasFixas(receitas) - totalContasFixas(contas)
 }
 
-/** Meta da reserva de emergência = multiplicador × Σ contas fixas, sem as contas a prazo (têm data para acabar). */
+/** Meta da reserva de emergência = multiplicador × Σ contas fixas de todo mês, sem as contas a prazo e as pontuais (têm data para acabar). */
 export function metaReserva(contas: ContaFixa[], multiplicador: number): Cents {
-  return Math.round(multiplicador * totalContasFixas(contas.filter((c) => !ehAPrazo(c))))
+  return Math.round(multiplicador * totalContasFixas(contas.filter(ehMensal)))
 }
 
 /** Total de transporte de cada mês (somando todos os aplicativos), em ordem cronológica. */
@@ -95,10 +95,10 @@ export function valorEconomia(economia: Economia, ctx: ContextoEconomia): Cents 
 
 /**
  * Contas com o valor que pesa no mês: nas contas a prazo, a parcela no lugar do valor total. As
- * que ainda não começaram ou já foram quitadas ficam de fora.
+ * que ainda não começaram ou já foram quitadas e as pontuais de outros meses ficam de fora.
  */
 export function contasDoMes(contas: ContaFixa[], mes: Mes): ContaFixa[] {
-  return contas.map((c) => ({ ...c, valor: valorNoMes(c, mes) })).filter((c) => !ehAPrazo(c) || c.valor > 0)
+  return contas.map((c) => ({ ...c, valor: valorNoMes(c, mes) })).filter((c) => ehMensal(c) || c.valor > 0)
 }
 
 /** Σ das contas do mês que nenhuma economia paga (as demais já estão nos aportes). */

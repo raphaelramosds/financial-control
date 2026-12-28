@@ -31,6 +31,15 @@ describe('repositórios (SQLite em memória)', () => {
     expect(repos.contasFixas.list()).toHaveLength(0)
   })
 
+  it('conta pontual guarda só o mês e exige o dia; volta a ser mensal sem o mês', () => {
+    const categoriaId = repos.categorias.list().find((c) => c.tipo === 'a_vista')!.id
+    const base = { descricao: 'IPVA', categoriaId, valor: 90000 }
+    expect(() => repos.contasFixas.create({ ...base, mesInicio: '2027-01' })).toThrow()
+    const c = repos.contasFixas.create({ ...base, mesInicio: '2027-01', diaVencimento: 15 })
+    expect(c).toMatchObject({ parcelas: null, mesInicio: '2027-01', diaVencimento: 15 })
+    expect(repos.contasFixas.update(c.id, { ...base, diaVencimento: 15 })).toMatchObject({ parcelas: null, mesInicio: null })
+  })
+
   it('conta a prazo exige parcelas e mês de início; as outras categorias os descartam', () => {
     const id = (tipo: string) => repos.categorias.list().find((c) => c.tipo === tipo)!.id
     const base = { descricao: 'Notebook', categoriaId: id('a_prazo'), valor: 120000 }

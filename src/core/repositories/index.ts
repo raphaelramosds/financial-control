@@ -101,11 +101,11 @@ export function criarRepositorios(db: Db) {
     })
   }
   const contasFixas = crud<ContaFixa, typeof contaFixaInput>(db, t.contaFixa, t.contaFixa.id, contaFixaInput, 'Categoria ou economia inválida.')
-  /** Parcelas e mês de início existem só (e sempre) nas contas da categoria "A prazo". */
+  /** Parcelas existem só (e sempre) na categoria "A prazo". Nas outras, um mês sem parcelas é o da conta pontual. */
   const ajustarParcelas = (input: ContaFixaInput): ContaFixaInput => {
     const dados = contaFixaInput.parse(input)
     const categoria = db.select().from(t.categoria).where(eq(t.categoria.id, dados.categoriaId)).get()
-    if (categoria?.tipo !== 'a_prazo') return { ...dados, parcelas: null, mesInicio: null }
+    if (categoria?.tipo !== 'a_prazo') return { ...dados, parcelas: null, mesInicio: dados.parcelas === null ? dados.mesInicio : null }
     if (dados.parcelas === null) throw new ErroNegocio('Informe o número de parcelas e o mês em que a conta começou.')
     return dados
   }

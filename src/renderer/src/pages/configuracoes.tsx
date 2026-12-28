@@ -63,7 +63,7 @@ export function ConfiguracoesPage() {
               label="Multiplicador da reserva de emergência"
               icone={ShieldCheck}
               obrigatorio
-              dica="Meta da reserva = multiplicador × total das contas fixas, sem as contas a prazo (meses de custo fixo)."
+              dica="Meta da reserva = multiplicador × total das contas fixas, sem as contas a prazo e pontuais (meses de custo fixo)."
             >
               <Input type="number" min={1} max={60} value={form.multiplicadorReserva} onChange={(e) => set('multiplicadorReserva', Number(e.target.value))} />
             </Field>

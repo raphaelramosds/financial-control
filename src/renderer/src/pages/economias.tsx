@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
+import { ehPontual } from '@shared/parcelas'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
 import { BotaoNovo, Carregando, Page } from '@renderer/components/page'
 import { Button, classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
-import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, valorMensal } from '@renderer/lib/contas'
+import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
 import { cn } from '@renderer/lib/utils'
 
@@ -162,7 +163,7 @@ export function EconomiasPage() {
               <h2 className="mb-2 font-bold">Contas sem economia</h2>
               <Lista>
                 {semEconomia.map((c) => (
-                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(diaLabel(c), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
+                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(diaLabel(c), ehPontual(c) && repeticao(c, mes), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
                 ))}
               </Lista>
             </section>

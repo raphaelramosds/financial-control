@@ -4,7 +4,8 @@ import type { ContaFixa } from './types'
 
 /**
  * Contas a prazo: `valor` é o total da compra, dividido em `parcelas` mensais a partir de
- * `mesInicio`. Nas demais contas fixas (`parcelas` null), `valor` é o valor cobrado todo mês.
+ * `mesInicio`. Contas pontuais (só `mesInicio`): `valor` é cobrado uma vez, naquele mês. Nas demais
+ * (`parcelas` e `mesInicio` null), `valor` é o valor cobrado todo mês.
  */
 export interface ContaAPrazo extends ContaFixa {
   parcelas: number
@@ -12,6 +13,16 @@ export interface ContaAPrazo extends ContaFixa {
 }
 
 export const ehAPrazo = (c: ContaFixa): c is ContaAPrazo => c.parcelas !== null && c.mesInicio !== null
+
+export interface ContaPontual extends ContaFixa {
+  parcelas: null
+  mesInicio: Mes
+}
+
+export const ehPontual = (c: ContaFixa): c is ContaPontual => c.parcelas === null && c.mesInicio !== null
+
+/** Cobrada todo mês, sem data para acabar. */
+export const ehMensal = (c: ContaFixa): boolean => c.mesInicio === null
 
 /** Valor da parcela `numero` (1 = primeira). Os centavos que sobram da divisão vão nas primeiras parcelas. */
 export function valorParcela(total: Cents, parcelas: number, numero = 1): Cents {
@@ -32,15 +43,17 @@ const indiceMes = (mes: Mes): number => {
 /** Número da parcela no mês: menor que 1 antes de começar, maior que `parcelas` depois de quitada. */
 export const numeroParcela = (c: ContaAPrazo, mes: Mes): number => indiceMes(mes) - indiceMes(c.mesInicio) + 1
 
-/** Quanto a conta pesa no mês: a parcela do mês (0 fora do prazo) ou, nas demais contas, o valor mensal. */
+/** Quanto a conta pesa no mês: a parcela do mês (0 fora do prazo), o valor da pontual (0 nos outros meses) ou, nas demais contas, o valor mensal. */
 export function valorNoMes(c: ContaFixa, mes: Mes): Cents {
+  if (ehPontual(c)) return c.mesInicio === mes ? c.valor : 0
   if (!ehAPrazo(c)) return c.valor
   const n = numeroParcela(c, mes)
   return n >= 1 && n <= c.parcelas ? valorParcela(c.valor, c.parcelas, n) : 0
 }
 
-/** Andamento em texto: "3/12", "começa em jan/2027" ou "quitada"; null se a conta não é a prazo. */
+/** Andamento em texto: "3/12", "começa em jan/2027", "quitada" ou "pontual"; null nas contas de todo mês. */
 export function andamentoParcelas(c: ContaFixa, mes: Mes, rotuloMes: (mes: Mes) => string): string | null {
+  if (ehPontual(c)) return 'pontual'
   if (!ehAPrazo(c)) return null
   const n = numeroParcela(c, mes)
   if (n < 1) return `começa em ${rotuloMes(c.mesInicio)}`
