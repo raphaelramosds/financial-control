@@ -1,10 +1,10 @@
-import { CalendarX, Check, ChevronLeft, ChevronRight, Clock, Plus } from 'lucide-react'
+import { CalendarX, Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { MES_REGEX, mesAnterior, mesAtual, mesLabel, proximoMes, type Mes } from '@shared/month'
 import { situacaoConta, valorNoMes } from '@shared/parcelas'
 import type { ContaFixa } from '@shared/types'
-import { Carregando, Page } from '@renderer/components/page'
+import { BotaoNovo, Carregando, Page } from '@renderer/components/page'
 import { Button, classeLinha, ConteudoLinha, Destaque, EmptyState, Lista } from '@renderer/components/ui'
 import { api, useAcao, useContasFixas, useContasPagas } from '@renderer/lib/api'
 import { cobradaNoMes, detalhes, diaLabel, porVencimento, repeticao } from '@renderer/lib/contas'
@@ -41,7 +41,7 @@ function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void 
 
 /** O círculo de cada situação. */
 const SITUACAO = {
-  paga: { icone: Check, cor: 'border-primary text-primary', rotulo: 'Paga' },
+  paga: { icone: Check, cor: 'border-positive text-positive', rotulo: 'Paga' },
   a_vencer: { icone: Clock, cor: 'border-muted text-muted', rotulo: 'A vencer' },
   vencida: { icone: CalendarX, cor: 'border-negative text-negative', rotulo: 'Vencida e não paga' }
 }
@@ -91,14 +91,7 @@ export function ContasPage() {
     <Page
       title="Contas"
       pai="/inicio"
-      acao={
-        <Button asChild>
-          <Link to="/contas/nova">
-            {/* só o ícone nas telas muito estreitas, para o título caber */}
-            <Plus className="h-5 w-5" /> <span className="@max-xs:sr-only">Nova conta</span>
-          </Link>
-        </Button>
-      }
+      acao={<BotaoNovo nome="Nova conta" para="/contas/nova" />}
     >
       <SeletorMes mes={mes} onChange={(m) => setParams({ mes: m }, { replace: true })} />
       {!data || !pagas ? (
@@ -108,10 +101,11 @@ export function ContasPage() {
           <Destaque
             rotulo="Total do mês"
             valor={formatBRL(total)}
+            cor="text-primary"
             detalhe={contas.length === 0 ? undefined : todasPagas ? 'Todas as contas estão pagas' : `Pago: ${formatBRL(pago)} · Falta pagar: ${formatBRL(total - pago)}`}
           />
           <Lista>
-            {contas.length === 0 && <EmptyState>{data.length === 0 ? `Nenhuma conta cadastrada. ${CLIQUE} em "Nova conta" para criar a primeira.` : 'Nenhuma conta neste mês.'}</EmptyState>}
+            {contas.length === 0 && <EmptyState>{data.length === 0 ? `Nenhuma conta cadastrada. ${CLIQUE} em "+" para criar a primeira.` : 'Nenhuma conta neste mês.'}</EmptyState>}
             {contas.map((c) => (
               <LinhaConta key={c.id} conta={c} mes={mes} paga={idsPagos.has(c.id)} onMarcar={(paga) => marcar.mutate([c.id, paga])} />
             ))}

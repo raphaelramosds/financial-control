@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Check, ChevronRight, X, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, CircleAlert, X, type LucideIcon } from 'lucide-react'
 import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@renderer/lib/utils'
@@ -132,11 +132,11 @@ export function LinhaCampo({
           'grid h-10 w-10 place-items-center self-start rounded-full bg-tint text-primary transition-colors group-focus-within:bg-primary group-focus-within:text-white',
           !empilhado && 'mt-0.5',
           destaque && 'bg-primary text-white',
-          error && 'bg-red-50 text-negative'
+          error && 'bg-negative text-white group-focus-within:bg-negative'
         )}
         aria-hidden
       >
-        {Icone && <Icone className="h-5 w-5" />}
+        {error ? <CircleAlert className="h-5 w-5" /> : Icone && <Icone className="h-5 w-5" />}
       </span>
       <div
         className={cn(
@@ -357,11 +357,11 @@ export function Linha({ titulo, detalhe, valor, para }: { titulo: ReactNode; det
 }
 
 /** Valor em destaque no topo de uma tela. */
-export function Destaque({ rotulo, valor, detalhe, positivo }: { rotulo: string; valor: string; detalhe?: string; positivo?: boolean }) {
+export function Destaque({ rotulo, valor, detalhe, cor }: { rotulo: string; valor: string; detalhe?: string; cor?: string }) {
   return (
     <div>
       <p className="text-sm text-muted">{rotulo}</p>
-      <p className={cn('text-[34px] font-bold leading-[1.25]', positivo === true && 'text-positive', positivo === false && 'text-negative')}>{valor}</p>
+      <p className={cn('text-[34px] font-bold leading-[1.25]', cor)}>{valor}</p>
       {detalhe && <p className="mt-1 text-sm text-muted">{detalhe}</p>}
     </div>
   )

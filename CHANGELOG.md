@@ -7,8 +7,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [Não lançado]
 
 ### Alterado
+- **Menu mais compacto.** O menu lateral e a gaveta do celular deram lugar a uma barra de ícones. No computador ela fica no topo: as telas à esquerda e, à direita, em cinza, **Salvar no Google Drive**, **Configurações** e **Sair**. O nome de cada tela aparece ao passar o mouse. No celular fica embaixo, com tudo numa barra só, some enquanto o teclado está aberto e mostra um ponto amarelo quando há alterações fora do Drive.
 - **Formulários com visual novo.** Os campos ficam em linha, com ícone, nome à esquerda e valor à direita, agrupados em cartões. O valor em dinheiro aparece em destaque, a linha em uso muda de cor e as opções de ligar e desligar viraram interruptores. Vale para contas, receitas, economias, bancos, Configurações e os lançamentos por mês.
-- **Sincronizar dados** agora se chama **Salvar no Google Drive**, e o texto abaixo do botão diz se os dados já estão no Drive. Configurações explica para que serve a cópia. O botão ficou mais discreto, nas cores do menu.
+- Os botões de criar conta, receita e economia mostram só o **+**.
+- **Contas** e **Receitas** têm cores próprias, na lista e nos formulários: vermelho para o que sai e verde para o que entra.
+- **Sincronizar dados** agora se chama **Salvar no Google Drive**, e o texto abaixo do botão diz se os dados já estão no Drive. Configurações explica para que serve a cópia.
 - **Economias** e **Nova economia** explicam o que é uma economia, e os campos ganharam dicas: a diferença entre guardar na caixinha e na conta, o que entra no valor por mês e quais contas ela paga.
 - A opção de transporte das economias diz quanto separa por mês e por quê: o valor do mês de maior gasto, para o próximo já estar coberto.
 - **Transporte** aparece como gastos com Uber, 99 e outros apps, no Início e na tela dos lançamentos. Sem nenhum gasto, o cartão do Início convida a lançar.
