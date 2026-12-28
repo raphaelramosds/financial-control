@@ -13,7 +13,6 @@ import { Campos, Field, Input, Segmentado, Select } from '@renderer/components/u
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
-import { TOQUE } from '@renderer/lib/utils'
 
 const { descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento } = contaFixaInput.shape
 const DATA_REGEX = /^2\d{3}-(0[1-9]|1[0-2])-\d{2}$/
@@ -114,7 +113,7 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
         <LegendaObrigatorio />
         <Campos>
           <Field label="Descrição" icone={PencilLine} obrigatorio error={errors.descricao?.message}>
-            <Input autoFocus={!TOQUE && !registro} placeholder={EXEMPLO[repeticao]} {...form.register('descricao')} />
+            <Input placeholder={EXEMPLO[repeticao]} {...form.register('descricao')} />
           </Field>
           <Field label={parcelada ? 'Valor da parcela' : 'Valor'} icone={CircleDollarSign} destaque obrigatorio error={errors.valor?.message}>
             <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput className={VALOR_DESTAQUE} value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />

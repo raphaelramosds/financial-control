@@ -13,7 +13,7 @@ import { Campos, Field, Input, Interruptor, LinhaCampo } from '@renderer/compone
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useSaldos } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
-import { cn, TOQUE } from '@renderer/lib/utils'
+import { cn } from '@renderer/lib/utils'
 
 /** Escolha da cor do banco: automática (marca/nome), uma das sugeridas ou qualquer cor. */
 function SeletorCor({ valor, nome, onChange, erro }: { valor: string | null; nome: string; onChange: (cor: string | null) => void; erro?: string }) {
@@ -110,9 +110,9 @@ function Formulario({ registro, saldos }: { registro: Banco | null; saldos: Sald
         <LegendaObrigatorio />
         <Campos>
           <Field label="Nome" icone={Landmark} obrigatorio error={errors.nome?.message}>
-            <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Conta principal" {...form.register('nome')} />
+            <Input placeholder="Ex.: Conta principal" {...form.register('nome')} />
           </Field>
-          <Field label={`Saldo no fim ${registro ? `de ${mesLabel(mes).replace('/', ' ')}` : 'do mês'}`} icone={CircleDollarSign} dica="Opcional.">
+          <Field label={`Saldo no fim ${registro ? `de ${mesLabel(mes).replace('/', ' ')}` : 'do mês'}`} icone={CircleDollarSign} destaque dica="Opcional.">
             <MoneyInput allowNegative value={saldo} onChange={setSaldo} />
           </Field>
         </Campos>

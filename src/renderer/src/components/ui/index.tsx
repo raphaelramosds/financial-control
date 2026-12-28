@@ -110,7 +110,7 @@ export function LinhaCampo({
 }: PropsCampo & {
   /** "label" quando a linha tem um controle só: tocar em qualquer ponto dela o aciona. */
   como?: 'div' | 'label'
-  /** Ícone colorido, para o campo principal. */
+  /** Ícone sempre colorido, para o campo de valor ou saldo. */
   destaque?: boolean
   /** Controle abaixo do rótulo, para textos longos. */
   empilhado?: boolean
@@ -129,10 +129,12 @@ export function LinhaCampo({
     >
       <span
         className={cn(
-          'grid h-10 w-10 place-items-center self-start rounded-full bg-elevado text-muted transition-colors group-focus-within:bg-primary group-focus-within:text-primary-foreground',
+          'grid h-10 w-10 place-items-center self-start rounded-full bg-elevado text-muted transition-colors',
+          // em uso, só os campos de valor ganham cor
+          'group-has-[.valor-em-linha:focus]:bg-primary group-has-[.valor-em-linha:focus]:text-primary-foreground',
           !empilhado && 'mt-0.5',
           destaque && 'bg-primary text-primary-foreground',
-          error && 'bg-negative text-primary-foreground group-focus-within:bg-negative'
+          error && 'bg-negative text-primary-foreground group-has-[.valor-em-linha:focus]:bg-negative'
         )}
         aria-hidden
       >

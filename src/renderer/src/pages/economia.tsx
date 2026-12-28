@@ -15,7 +15,7 @@ import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
 import { DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
-import { cn, TOQUE } from '@renderer/lib/utils'
+import { cn } from '@renderer/lib/utils'
 
 /** Contas pagas pela economia: o resumo e, ao clicar, a lista para marcar, ali mesmo. */
 function ContasPagas({ contas, economias, economiaId, marcadas, onChange }: { contas: ContaFixa[]; economias: EconomiaComValor[]; economiaId: number | null; marcadas: number[]; onChange: (ids: number[]) => void }) {
@@ -164,7 +164,7 @@ function Formulario({
         <LegendaObrigatorio />
         <Campos>
           <Field label="Nome" icone={PencilLine} obrigatorio error={errors.nome?.message}>
-            <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Saúde ou Viagem" {...form.register('nome')} />
+            <Input placeholder="Ex.: Saúde ou Viagem" {...form.register('nome')} />
           </Field>
           <Field
             label={registro ? 'Valor extra por mês' : 'Valor para guardar por mês'}

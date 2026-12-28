@@ -10,7 +10,6 @@ import { Campos, Destaque, EmptyState, Field, Input, Linha, Lista } from '@rende
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useReceitasFixas } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
-import { TOQUE } from '@renderer/lib/utils'
 
 export function ReceitasPage() {
   const { data: receitas } = useReceitasFixas()
@@ -69,7 +68,7 @@ function Formulario({ registro }: { registro: ReceitaFixa | null }) {
         <LegendaObrigatorio />
         <Campos>
           <Field label="Descrição" icone={PencilLine} obrigatorio error={errors.descricao?.message}>
-            <Input autoFocus={!TOQUE && !registro} placeholder="Ex.: Salário" {...form.register('descricao')} />
+            <Input placeholder="Ex.: Salário" {...form.register('descricao')} />
           </Field>
           <Field label="Valor por mês" icone={CircleDollarSign} destaque obrigatorio error={errors.valor?.message}>
             <Controller control={form.control} name="valor" render={({ field }) => <MoneyInput className={VALOR_DESTAQUE} value={field.value ?? null} onChange={(v) => field.onChange(v ?? undefined)} />} />

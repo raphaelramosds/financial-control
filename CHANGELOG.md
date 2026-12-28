@@ -18,7 +18,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - As **contas que uma economia paga** são marcadas numa lista que abre no próprio formulário, sem mudar de página. Na edição, a escolha é gravada ao salvar a economia.
 - Fora do celular, o botão **+** das listas mostra também **Cadastrar**, e os botões de excluir têm a borda vermelha.
 - O **cabeçalho** das telas mostra o ícone do menu ao lado do título.
-- Nos **formulários**, o campo em uso não ganha mais um contorno: a linha muda de fundo e o ícone, de cor. Nas opções lado a lado, como **Repetição** e **Tema**, a ativa é cinza, para não se confundir com o botão **Salvar**.
+- Nos **formulários**, o campo em uso não ganha mais um contorno: a linha muda de fundo. Só o ícone do valor ou saldo é colorido; os demais ficam sempre em cinza. Ao abrir um formulário, nenhum campo vem selecionado. Nas opções lado a lado, como **Repetição** e **Tema**, a ativa é cinza, para não se confundir com o botão **Salvar**.
 - Em celulares muito estreitos, os nomes dos campos não quebram mais no meio da palavra.
 - O **menu** tem a mesma largura do conteúdo no computador, e todos os itens mostram o nome junto do ícone, inclusive no celular.
 

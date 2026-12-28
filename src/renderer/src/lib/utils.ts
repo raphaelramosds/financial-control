@@ -6,6 +6,6 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 /** O ponteiro principal é o dedo (celular ou tablet). */
-export const TOQUE = window.matchMedia('(pointer: coarse)').matches
+const TOQUE = window.matchMedia('(pointer: coarse)').matches
 /** Verbo para as instruções na tela. */
 export const CLIQUE = TOQUE ? 'Toque' : 'Clique'
