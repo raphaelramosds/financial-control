@@ -4,6 +4,11 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.7.0] - 2026-12-30
+
+### Alterado
+- Em **Ajuda**, o passo a passo escrito deu lugar ao botão **Vamos lá!** de cada seção, que faz um tour guiado: passa pelas telas do app, destaca cada parte e explica para que serve.
+
 ## [2.6.0] - 2026-12-30
 
 ### Adicionado

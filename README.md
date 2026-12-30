@@ -6,7 +6,7 @@
 
 **Suas contas, economias e faturas do cartão em um só lugar.**
 
-[![Versão 2.6.0](https://img.shields.io/badge/vers%C3%A3o-2.6.0-00900c?style=for-the-badge)](CHANGELOG.md)
+[![Versão 2.7.0](https://img.shields.io/badge/vers%C3%A3o-2.7.0-00900c?style=for-the-badge)](CHANGELOG.md)
 [![Acessar financeiro.raphaelr.dev](https://img.shields.io/badge/acessar-financeiro.raphaelr.dev-006c09?style=for-the-badge)](https://financeiro.raphaelr.dev)
 
 [Manual](https://financeiro.raphaelr.dev/manual) · [Seus dados](#seus-dados) · [Novidades](CHANGELOG.md) · [Desenvolvimento](DEVELOPMENT.md)
@@ -19,7 +19,7 @@ O app é acessado apenas por **[financeiro.raphaelr.dev](https://financeiro.raph
 
 <p align="center"><img src="docs/screenshots/inicio.png" alt="Tela Início: quanto sobra, evolução do saldo bancário, quanto guardar por mês, fatura do cartão, reserva de emergência e gastos por categoria"></p>
 
-Para aprender a usar cada tela, abra o **[manual](https://financeiro.raphaelr.dev/manual)**. No app, ele fica em **Ajuda**, nos três pontos do menu.
+Para aprender a usar cada tela, faça os tours guiados do **[manual](https://financeiro.raphaelr.dev/manual)**. No app, ele fica em **Ajuda**, nos três pontos do menu.
 
 ## Seus dados
 
