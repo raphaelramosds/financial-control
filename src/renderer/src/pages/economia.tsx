@@ -17,19 +17,13 @@ import { DESTINO_LABEL, detalhes, plural, porVencimento, quitada, repeticao, val
 import { useVoltar } from '@renderer/lib/navegacao'
 import { cn } from '@renderer/lib/utils'
 
-/** Contas pagas pela economia: o resumo e, ao clicar, a lista para marcar, ali mesmo. */
-function ContasPagas({ contas, economias, economiaId, marcadas, onChange }: { contas: ContaFixa[]; economias: EconomiaComValor[]; economiaId: number | null; marcadas: number[]; onChange: (ids: number[]) => void }) {
+/** Contas pagas pela economia: o resumo e, ao clicar, a lista para marcar, ali mesmo. As que outra economia já paga não aparecem. */
+function ContasPagas({ contas, economiaId, marcadas, onChange }: { contas: ContaFixa[]; economiaId: number | null; marcadas: number[]; onChange: (ids: number[]) => void }) {
   const [aberta, setAberta] = useState(false)
   const lista = useId()
   const mes = mesAtual()
-  const nomeEconomia = new Map(economias.map((e) => [e.id, e.nome]))
   const pagas = porVencimento(contas.filter((c) => marcadas.includes(c.id)))
-  const visiveis = porVencimento(contas.filter((c) => !quitada(c, mes) || marcadas.includes(c.id) || (economiaId !== null && c.economiaDestinoId === economiaId)))
-  const situacao = (c: ContaFixa) => {
-    if (c.economiaDestinoId === null || c.economiaDestinoId === economiaId) return detalhes(vencimentoLabel(c, mes), repeticao(c, mes))
-    const atual = nomeEconomia.get(c.economiaDestinoId) ?? 'outra economia'
-    return marcadas.includes(c.id) ? `Deixa de ser paga por ${atual}` : `Hoje paga por ${atual}`
-  }
+  const visiveis = porVencimento(contas.filter((c) => (c.economiaDestinoId === null ? !quitada(c, mes) || marcadas.includes(c.id) : c.economiaDestinoId === economiaId)))
   return (
     <div>
       <Field label="Contas que ela paga" icone={Receipt} dica={pagas.length > 0 ? pagas.map((c) => c.descricao).join(', ') : 'Ex.: plano de saúde e academia. O valor delas entra no total a guardar por mês.'}>
@@ -47,7 +41,7 @@ function ContasPagas({ contas, economias, economiaId, marcadas, onChange }: { co
       <ul id={lista} hidden={!aberta} aria-label="Contas que ela paga" className="divide-y divide-border border-t border-border">
         {visiveis.length === 0 && (
           <li>
-            <EmptyState>Nenhuma conta cadastrada.</EmptyState>
+            <EmptyState>{contas.length === 0 ? 'Nenhuma conta cadastrada.' : 'Nenhuma conta disponível: as outras economias já pagam todas.'}</EmptyState>
           </li>
         )}
         {visiveis.map((c) => (
@@ -57,7 +51,7 @@ function ContasPagas({ contas, economias, economiaId, marcadas, onChange }: { co
               <span className="grid w-10 shrink-0 place-items-center">
                 <CaixaMarcacao checked={marcadas.includes(c.id)} onChange={(e) => onChange(e.target.checked ? [...marcadas, c.id] : marcadas.filter((id) => id !== c.id))} />
               </span>
-              <ConteudoLinha titulo={c.descricao} detalhe={situacao(c)}>
+              <ConteudoLinha titulo={c.descricao} detalhe={detalhes(vencimentoLabel(c, mes), repeticao(c, mes))}>
                 <span className="shrink-0 font-semibold tabular max-sm:text-sm">{formatBRL(valorMensal(c, mes))}</span>
               </ConteudoLinha>
             </label>
@@ -94,13 +88,11 @@ function Formulario({
   registro,
   bancos,
   contas,
-  economias,
   maiorGastoTransporte
 }: {
   registro: EconomiaComValor | null
   bancos: Banco[]
   contas: ContaFixa[]
-  economias: EconomiaComValor[]
   maiorGastoTransporte: Cents
 }) {
   const voltar = useVoltar('/economias')
@@ -231,14 +223,14 @@ function Formulario({
           </Field>
         </Campos>
         <Campos>
-          <ContasPagas contas={contas} economias={economias} economiaId={registro?.id ?? null} marcadas={contaIds} onChange={(ids) => form.setValue('contaIds', ids)} />
+          <ContasPagas contas={contas} economiaId={registro?.id ?? null} marcadas={contaIds} onChange={(ids) => form.setValue('contaIds', ids)} />
           <Interruptor
             label="Guardar também para Uber, 99 e outros apps de transporte"
             icone={Car}
             dica={
               maiorGastoTransporte > 0
                 ? `Separa ${formatBRL(maiorGastoTransporte)} por mês, o valor do mês em que você mais gastou, para o próximo já estar coberto.`
-                : 'Separa o valor do mês em que você mais gastou, para o próximo já estar coberto. Você ainda não lançou gastos: use o cartão "Maior gasto com transporte", no Início.'
+                : 'Separa o valor do mês em que você mais gastou, para o próximo já estar coberto. Para isso, importe as faturas em Fatura do cartão, no Início.'
             }
             {...form.register('incluirTransporte')}
           />
@@ -260,5 +252,5 @@ export function EconomiaPage() {
   if (!resumo || !bancos || !contas) return <Carregando />
   const registro = resumo.economias.find((e) => String(e.id) === id) ?? null
   if (!registro && id !== 'nova') return <Navigate to="/economias" replace />
-  return <Formulario key={id} registro={registro} bancos={bancos} contas={contas} economias={resumo.economias} maiorGastoTransporte={resumo.maiorGastoTransporte} />
+  return <Formulario key={id} registro={registro} bancos={bancos} contas={contas} maiorGastoTransporte={resumo.maiorGastoTransporte} />
 }

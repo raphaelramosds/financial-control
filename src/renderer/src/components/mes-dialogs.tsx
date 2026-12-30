@@ -1,15 +1,12 @@
-import { Car, Landmark, Plus } from 'lucide-react'
+import { Landmark } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
-import type { Banco, SaldoBancario, TransporteMes } from '@shared/types'
+import type { Banco, SaldoBancario } from '@shared/types'
 import { api, useAcao } from '@renderer/lib/api'
 import { AcoesFormulario } from './page'
-import { Button, Campos, Dialog, Field, Input } from './ui'
+import { Campos, Dialog, Field } from './ui'
 import { MoneyInput } from './ui/money-input'
-
-/** Apps que sempre aparecem no formulário de transporte. */
-const APPS_PADRAO = ['Uber', '99']
 
 type Valores = Record<string, Cents | null>
 
@@ -19,84 +16,6 @@ type Valores = Record<string, Cents | null>
  */
 function aGravar(valores: Valores, existentes: Set<string>): [string, Cents][] {
   return Object.entries(valores).flatMap(([k, v]): [string, Cents][] => (v !== null ? [[k, v]] : existentes.has(k) ? [[k, 0]] : []))
-}
-
-// ---- Transporte ------------------------------------------------------------------
-export function TransporteMesDialog({ mes, registros, onFechar }: { mes: Mes | null; registros: TransporteMes[]; onFechar: () => void }) {
-  const doMes = registros.filter((r) => r.mes === mes)
-  const [valores, setValores] = useState<Valores>({})
-  const [novoApp, setNovoApp] = useState('')
-
-  useEffect(() => {
-    if (!mes) return
-    const apps = [...new Set([...APPS_PADRAO, ...registros.map((r) => r.app)])]
-    setValores(Object.fromEntries(apps.map((a) => [a, registros.find((r) => r.mes === mes && r.app === a)?.valor ?? null])))
-    setNovoApp('')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mes])
-
-  const salvar = useAcao(async () => {
-    if (!mes) return
-    for (const [app, valor] of aGravar(valores, new Set(doMes.map((r) => r.app)))) await api.transporte.upsert({ mes, app, valor })
-    onFechar()
-  }, 'Transporte salvo.')
-  const excluir = useAcao(async () => {
-    if (!mes || !window.confirm(`Excluir os lançamentos de transporte de ${mesLabel(mes)}?`)) return
-    await api.transporte.removeMes(mes)
-    onFechar()
-  })
-
-  const adicionarApp = () => {
-    const nome = novoApp.trim()
-    if (nome && !(nome in valores)) setValores((v) => ({ ...v, [nome]: null }))
-    setNovoApp('')
-  }
-  const total = Object.values(valores).reduce<number>((s, v) => s + (v ?? 0), 0)
-
-  return (
-    <Dialog
-      open={mes !== null}
-      onOpenChange={(o) => !o && onFechar()}
-      title={mes ? `Transporte · ${mesLabel(mes)}` : ''}
-      acoes={
-        <AcoesFormulario
-          onSalvar={() => salvar.mutate([])}
-          salvando={salvar.isPending}
-          excluir={doMes.length > 0 ? { rotulo: 'Excluir mês', excluindo: excluir.isPending, onClick: () => excluir.mutate([]) } : undefined}
-        />
-      }
-    >
-      <div className="space-y-3">
-        <Campos>
-          {Object.entries(valores).map(([app, v]) => (
-            <Field key={app} label={app} icone={Car}>
-              <MoneyInput value={v} onChange={(nv) => setValores((x) => ({ ...x, [app]: nv }))} />
-            </Field>
-          ))}
-        </Campos>
-        <div className="flex gap-2 pt-1">
-          <Input
-            placeholder="Novo aplicativo"
-            value={novoApp}
-            onChange={(e) => setNovoApp(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                adicionarApp()
-              }
-            }}
-          />
-          <Button variant="tint" className="shrink-0 whitespace-nowrap h-12" onClick={adicionarApp} disabled={!novoApp.trim()}>
-            <Plus className="h-4 w-4" /> Adicionar app
-          </Button>
-        </div>
-        <div className="flex justify-between border-t border-border pt-3 text-sm font-semibold">
-          <span>Total do mês</span>
-          <span className="tabular">{formatBRL(total)}</span>
-        </div>
-      </div>
-    </Dialog>
-  )
 }
 
 // ---- Saldos ------------------------------------------------------------------------

@@ -4,12 +4,12 @@ import { formatBRL, type Cents } from '@shared/money'
 import { cn } from '@renderer/lib/utils'
 import { Card } from './ui'
 
-/** Cores dos cartões e das categorias, só três além do cinza: o fundo suave do cartão e o preenchimento forte do ícone. */
+/** Cores dos cartões e das categorias, só três além do cinza: o preenchimento do ícone. */
 export const CORES = {
-  verde: { fundo: 'bg-positive/20', sobMouse: 'hover:bg-positive/30', cheio: 'bg-positive' },
-  azul: { fundo: 'bg-azul/20', sobMouse: 'hover:bg-azul/30', cheio: 'bg-azul' },
-  amarelo: { fundo: 'bg-amarelo/20', sobMouse: 'hover:bg-amarelo/30', cheio: 'bg-amarelo' },
-  cinza: { fundo: 'bg-muted/20', sobMouse: 'hover:bg-muted/30', cheio: 'bg-muted' }
+  verde: { cheio: 'bg-positive' },
+  azul: { cheio: 'bg-azul' },
+  amarelo: { cheio: 'bg-amarelo' },
+  cinza: { cheio: 'bg-muted' }
 }
 export type Cor = keyof typeof CORES
 
@@ -29,7 +29,6 @@ export function StatCard({
   tom,
   icone,
   cor,
-  semFundo,
   onClick,
   rotuloClique,
   className
@@ -39,10 +38,8 @@ export function StatCard({
   detalhe?: ReactNode
   tom?: 'positivo' | 'negativo'
   icone?: LucideIcon
-  /** Cor do ícone e, suave, do fundo. */
+  /** Cor do ícone. */
   cor?: Cor
-  /** Deixa a cor só no ícone: o fundo é o da página, com borda. */
-  semFundo?: boolean
   /** Torna o cartão clicável (ex.: abrir a tela com o detalhe). */
   onClick?: () => void
   rotuloClique?: string
@@ -68,8 +65,7 @@ export function StatCard({
       {...clicavel}
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
-        cor && !semFundo && cn('border-transparent', CORES[cor].fundo),
-        onClick && cn('cursor-pointer transition-colors', cor && !semFundo ? CORES[cor].sobMouse : 'hover:bg-elevado/50'),
+        onClick && 'cursor-pointer transition-colors hover:bg-elevado/50',
         onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         className
       )}

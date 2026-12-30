@@ -1,29 +1,35 @@
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, between, desc, eq, inArray } from 'drizzle-orm'
 import type { AnySQLiteColumn, AnySQLiteTable } from 'drizzle-orm/sqlite-core'
 import type { z } from 'zod'
 import type { Db } from '../db'
 import * as t from '../db/schema'
+import { ErroNegocio } from '../erro'
+import { lerExtrato } from '../extratos'
+import { categoriaAutomatica, chaveEstabelecimento, ehPix, type Extrato } from '@shared/extratos'
 import {
   bancoInput,
   economiaInput,
   categoriaInput,
+  categorizarInput,
   configInput,
   contaFixaInput,
   contaPagaInput,
   mesSchema,
   idSchema,
+  importarExtratoInput,
   receitaFixaInput,
   saldoInput,
   transporteInput,
+  type CategorizarInput,
   type ConfigInput,
   type ContaFixaInput,
   type ContaPagaInput,
-  type EconomiaInput
+  type EconomiaInput,
+  type ImportarExtratoInput
 } from '@shared/schemas'
 import type { Banco, Economia, Categoria, Config, ContaFixa, ContaPaga, ReceitaFixa } from '@shared/types'
 
-/** Erro de regra de negócio com mensagem pronta para mostrar ao usuário. */
-export class ErroNegocio extends Error {}
+export { ErroNegocio }
 
 function traduzirErro(e: unknown, emUso: string): never {
   const { code, message } = e as { code?: string; message?: string }
@@ -109,6 +115,22 @@ export function criarRepositorios(db: Db) {
     if (dados.parcelas === null) throw new ErroNegocio('Informe o número de parcelas e o mês em que a conta começou.')
     return dados
   }
+  const listarExtratos = (): Extrato[] => {
+    const escolhidas = new Map(db.select().from(t.categoriaEstabelecimento).all().map((r) => [r.estabelecimento, r.categoria]))
+    const porExtrato = new Map<number, Extrato['lancamentos']>()
+    for (const { extratoId, ...l } of db.select().from(t.lancamentoExtrato).orderBy(desc(t.lancamentoExtrato.data), asc(t.lancamentoExtrato.id)).all()) {
+      const categoria = l.categoria ?? escolhidas.get(chaveEstabelecimento(l.descricao)) ?? categoriaAutomatica(l.descricao)
+      const lista = porExtrato.get(extratoId) ?? []
+      lista.push({ ...l, categoria })
+      porExtrato.set(extratoId, lista)
+    }
+    return db
+      .select()
+      .from(t.extrato)
+      .orderBy(asc(t.extrato.mes), asc(t.extrato.emissor))
+      .all()
+      .map((e) => ({ ...e, lancamentos: porExtrato.get(e.id) ?? [] }))
+  }
   return {
     bancos: crud<Banco, typeof bancoInput>(
       db,
@@ -168,6 +190,54 @@ export function criarRepositorios(db: Db) {
       },
       removeMes: (mes: string) => {
         db.delete(t.transporteMes).where(eq(t.transporteMes.mes, mesSchema.parse(mes))).run()
+      }
+    },
+
+    extratos: {
+      list: listarExtratos,
+      importar: (input: ImportarExtratoInput): Extrato[] => {
+        const { arquivo, conteudo } = importarExtratoInput.parse(input)
+        const { tipo, emissor, meses } = lerExtrato(arquivo, conteudo)
+        const datas = meses.flatMap((m) => m.linhas.map((l) => l.data)).sort()
+        const ids = db.transaction((tx) =>
+          meses.map(({ mes, vencimento, linhas }) => {
+            const { id } = tx
+              .insert(t.extrato)
+              .values({ tipo, emissor, mes, vencimento })
+              .onConflictDoUpdate({ target: [t.extrato.tipo, t.extrato.emissor, t.extrato.mes], set: { vencimento } })
+              .returning()
+              .get()
+            // a fatura vem sempre inteira; o extrato da conta pode cobrir só alguns dias, e o resto do mês fica como está
+            const doExtrato = eq(t.lancamentoExtrato.extratoId, id)
+            const substituidos = tipo === 'cartao' ? doExtrato : and(doExtrato, between(t.lancamentoExtrato.data, datas[0], datas[datas.length - 1]))
+            // as categorias escolhidas para um lançamento só continuam nele
+            const chave = (l: { data: string; descricao: string; valor: number }) => JSON.stringify([l.data, l.descricao, l.valor])
+            const escolhidas = new Map<string, (typeof t.lancamentoExtrato.$inferSelect)['categoria'][]>()
+            for (const l of tx.select().from(t.lancamentoExtrato).where(substituidos).orderBy(asc(t.lancamentoExtrato.id)).all()) {
+              escolhidas.set(chave(l), [...(escolhidas.get(chave(l)) ?? []), l.categoria])
+            }
+            tx.delete(t.lancamentoExtrato).where(substituidos).run()
+            for (const l of linhas) tx.insert(t.lancamentoExtrato).values({ ...l, extratoId: id, categoria: escolhidas.get(chave(l))?.shift() ?? null }).run()
+            return id
+          })
+        )
+        return listarExtratos().filter((e) => ids.includes(e.id))
+      },
+      categorizar: (input: CategorizarInput): void => {
+        const { lancamentoId, categoria } = categorizarInput.parse(input)
+        const l = db.select().from(t.lancamentoExtrato).where(eq(t.lancamentoExtrato.id, lancamentoId)).get()
+        if (!l) throw new ErroNegocio('Este lançamento não existe mais.')
+        if (ehPix(l.descricao)) {
+          db.update(t.lancamentoExtrato).set({ categoria }).where(eq(t.lancamentoExtrato.id, lancamentoId)).run()
+          return
+        }
+        db.insert(t.categoriaEstabelecimento)
+          .values({ estabelecimento: chaveEstabelecimento(l.descricao), categoria })
+          .onConflictDoUpdate({ target: t.categoriaEstabelecimento.estabelecimento, set: { categoria } })
+          .run()
+      },
+      remove: (id: number): void => {
+        db.delete(t.extrato).where(eq(t.extrato.id, idSchema.parse(id))).run()
       }
     },
 

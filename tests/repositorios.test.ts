@@ -242,7 +242,7 @@ describe('repositórios (SQLite em memória)', () => {
         (5, 'Música', 1, 50, 3);
     `)
 
-    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo', '0005_dia_vencimento', '0006_contas_pagas'])
+    expect(aplicarMigracoes(sqlite)).toEqual(['0003_economia_contas', '0004_contas_a_prazo', '0005_dia_vencimento', '0006_contas_pagas', '0007_extratos'])
     expect(sqlite.prepare("SELECT count(*) AS n FROM categoria WHERE tipo = 'a_prazo'").get()).toEqual({ n: 1 })
     expect(sqlite.prepare('SELECT id, incluir_transporte AS t, valor_fixo AS v FROM economia ORDER BY id').all()).toEqual([
       { id: 1, t: 1, v: null },

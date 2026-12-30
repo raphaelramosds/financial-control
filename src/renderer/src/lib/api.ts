@@ -14,8 +14,7 @@ export const q = {
   contasFixas: ['contasFixas'],
   contasPagas: ['contasPagas'],
   receitasFixas: ['receitasFixas'],
-  economias: ['economias'],
-  transporte: ['transporte'],
+  extratos: ['extratos'],
   saldos: ['saldos'],
   config: ['config'],
   resumoOrcamento: ['resumo', 'orcamento'],
@@ -28,8 +27,7 @@ export const useCategorias = () => useQuery({ queryKey: q.categorias, queryFn: (
 export const useContasFixas = () => useQuery({ queryKey: q.contasFixas, queryFn: () => api.contasFixas.list() })
 export const useContasPagas = () => useQuery({ queryKey: q.contasPagas, queryFn: () => api.contasPagas.list() })
 export const useReceitasFixas = () => useQuery({ queryKey: q.receitasFixas, queryFn: () => api.receitasFixas.list() })
-export const useEconomias = () => useQuery({ queryKey: q.economias, queryFn: () => api.economias.list() })
-export const useTransporte = () => useQuery({ queryKey: q.transporte, queryFn: () => api.transporte.list() })
+export const useExtratos = () => useQuery({ queryKey: q.extratos, queryFn: () => api.extratos.list() })
 export const useSaldos = () => useQuery({ queryKey: q.saldos, queryFn: () => api.saldos.list() })
 export const useConfig = () => useQuery({ queryKey: q.config, queryFn: () => api.config.get() })
 export const useResumoOrcamento = () => useQuery({ queryKey: q.resumoOrcamento, queryFn: () => api.resumo.orcamento() })

@@ -3,14 +3,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /** Item da barra (link ou botão), só com o ícone: o nome vai em `title` e `aria-label`. */
 export const classeDock =
-  'group grid h-12 w-12 cursor-pointer place-items-center rounded-full hover:bg-menu-atual/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current aria-[current]:bg-menu-atual aria-expanded:not-aria-[current]:bg-menu-atual/50'
+  'group grid h-12 w-12 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current aria-[current]:bg-menu-atual aria-expanded:not-aria-[current]:bg-menu-atual/50'
 
 /** O ícone cresce um pouco ao passar o mouse. */
 export const classeIconeDock = 'h-6 w-6 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transform-none'
 
 /** Item do submenu dos três pontos: o ícone à esquerda e o nome. */
 export const classeItemMais =
-  'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-60 aria-[current]:bg-foreground/10'
+  'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-60 aria-[current]:bg-menu-atual'
 
 /**
  * Navegação, embaixo e ao centro: uma barra flutuante e translúcida, com o conteúdo rolando por trás. Some enquanto o teclado

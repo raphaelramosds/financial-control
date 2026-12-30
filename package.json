@@ -68,6 +68,7 @@
     },
     "files": [
       "out/**/*",
+      "!out/faturas/**",
       "resources/**/*",
       "!resources/demo.db",
       "package.json",

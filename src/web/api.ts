@@ -223,7 +223,7 @@ export async function criarApiWeb(opcoes: {
   for (const canal of CANAIS) {
     const [grupo, metodo] = canal.split('.')
     const fn = grupos[grupo][metodo]
-    const altera = /^(create|update|remove|removeMes|upsert|marcar|set)$/.test(metodo)
+    const altera = /^(create|update|remove|removeMes|upsert|marcar|importar|categorizar|set)$/.test(metodo)
     api[grupo] ??= {}
     api[grupo][metodo] = (...args: unknown[]) => paraTela(async () => (await (altera ? alterar(() => fn(...args)) : fn(...args))) ?? null)
   }

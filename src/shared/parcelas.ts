@@ -35,7 +35,8 @@ export function totalDasParcelas(parcela: Cents, parcelas: number, anterior: Con
   return igual ? anterior.valor : parcela * parcelas
 }
 
-const indiceMes = (mes: Mes): number => {
+/** Número sequencial do mês, para contar quantos há entre dois. */
+export const indiceMes = (mes: Mes): number => {
   const [y, m] = mes.split('-').map(Number)
   return y * 12 + m - 1
 }

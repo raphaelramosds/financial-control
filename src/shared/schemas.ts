@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { COR_REGEX } from './cores'
+import { CATEGORIAS_GASTO } from './extratos'
 import { MES_REGEX } from './month'
 
 const id = z.number({ error: 'Escolha uma opção' }).int().positive('Escolha uma opção')
@@ -89,6 +90,17 @@ export const saldoInput = z.object({
   saldo: cents
 })
 
+/** Extrato como baixado do banco. O nome do arquivo da fatura traz a data de vencimento. */
+export const importarExtratoInput = z.object({
+  arquivo: z.string().min(1).max(300),
+  conteudo: z.string().max(5_000_000, 'O arquivo é grande demais para ser um extrato')
+})
+
+export const categorizarInput = z.object({
+  lancamentoId: id,
+  categoria: z.enum(CATEGORIAS_GASTO, { error: 'Escolha uma categoria' })
+})
+
 export const configInput = z.object({
   multiplicadorReserva: z.number().int().min(1).max(60)
 })
@@ -101,6 +113,8 @@ export type ReceitaFixaInput = z.input<typeof receitaFixaInput>
 export type TransporteInput = z.input<typeof transporteInput>
 export type EconomiaInput = z.input<typeof economiaInput>
 export type SaldoInput = z.input<typeof saldoInput>
+export type ImportarExtratoInput = z.input<typeof importarExtratoInput>
+export type CategorizarInput = z.input<typeof categorizarInput>
 export type ConfigInput = z.input<typeof configInput>
 export type TipoCategoria = (typeof TIPOS_CATEGORIA)[number]
 export type DestinoEconomia = (typeof DESTINOS_ECONOMIA)[number]

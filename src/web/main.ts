@@ -45,6 +45,9 @@ const avisarOutraAba = (): void =>
 
 const clientId = import.meta.env.WEB_GOOGLE_CLIENT_ID as string | undefined
 
+// as telas ficam depois do "#": um endereço escrito sem ele, como /manual, abre a mesma tela
+if (location.pathname !== '/' && !location.hash) history.replaceState(null, '', `/#${location.pathname}`)
+
 async function iniciar(): Promise<void> {
   if (!(await ocuparAba(avisarOutraAba))) return avisarOutraAba()
   let armazenamento: Armazenamento | undefined

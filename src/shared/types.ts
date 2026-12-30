@@ -1,3 +1,4 @@
+import type { Extrato } from './extratos'
 import type { Cents } from './money'
 import type { Mes } from './month'
 import type { ParcelasDoMes } from './parcelas'
@@ -5,10 +6,12 @@ import type {
   BancoInput,
   EconomiaInput,
   CategoriaInput,
+  CategorizarInput,
   ConfigInput,
   ContaFixaInput,
   ContaPagaInput,
   DestinoEconomia,
+  ImportarExtratoInput,
   ReceitaFixaInput,
   SaldoInput,
   PeriodoInput,
@@ -227,6 +230,18 @@ export interface Api {
     list(): Promise<TransporteMes[]>
     upsert(input: TransporteInput): Promise<TransporteMes>
     removeMes(mes: Mes): Promise<void>
+  }
+  extratos: {
+    /** Do mais antigo para o mais recente. */
+    list(): Promise<Extrato[]>
+    /**
+     * Identifica se é fatura do cartão ou extrato da conta e grava. A fatura substitui a do mesmo mês; o extrato da
+     * conta, só os lançamentos do período que ele cobre. Devolve um extrato por mês.
+     */
+    importar(input: ImportarExtratoInput): Promise<Extrato[]>
+    /** Vale para todos os lançamentos do estabelecimento; nos Pix, só para o lançamento. */
+    categorizar(input: CategorizarInput): Promise<void>
+    remove(id: number): Promise<void>
   }
   saldos: {
     list(): Promise<SaldoBancario[]>

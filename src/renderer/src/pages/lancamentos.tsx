@@ -4,32 +4,11 @@ import { formatBRL } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
 import { CalendarioAnual } from '@renderer/components/calendario-anual'
 import { Evolucao, StatCard } from '@renderer/components/indicadores'
-import { SaldoMesDialog, TransporteMesDialog } from '@renderer/components/mes-dialogs'
+import { SaldoMesDialog } from '@renderer/components/mes-dialogs'
 import { Carregando, Page } from '@renderer/components/page'
 import { Button, Card, CardHeader, EmptyState } from '@renderer/components/ui'
-import { useBancos, useResumoSaldos, useSaldos, useTransporte } from '@renderer/lib/api'
+import { useBancos, useResumoSaldos, useSaldos } from '@renderer/lib/api'
 import { CLIQUE } from '@renderer/lib/utils'
-
-/** Gastos com transporte, mês a mês. */
-export function TransportePage() {
-  const { data: registros } = useTransporte()
-  const [mesAberto, setMesAberto] = useState<Mes | null>(null)
-  if (!registros) return <Carregando />
-  const totalDoMes = (mes: Mes) => registros.filter((r) => r.mes === mes).reduce((s, r) => s + r.valor, 0)
-  return (
-    <Page title="Transporte por aplicativo" pai="/inicio">
-      <Card>
-        <CardHeader title="Gastos por mês" description={`Quanto você gasta por mês com Uber, 99 e outros apps. ${CLIQUE} num mês para lançar ou editar. Para guardar dinheiro para esses gastos, marque a opção de transporte numa economia.`} />
-        <CalendarioAnual
-          meses={[...new Set(registros.map((r) => r.mes))]}
-          onSelecionar={setMesAberto}
-          conteudo={(mes) => <span className="text-sm font-semibold tabular text-foreground">{formatBRL(totalDoMes(mes))}</span>}
-        />
-      </Card>
-      <TransporteMesDialog mes={mesAberto} registros={registros} onFechar={() => setMesAberto(null)} />
-    </Page>
-  )
-}
 
 /** Saldos dos bancos, mês a mês. */
 export function SaldosPage() {

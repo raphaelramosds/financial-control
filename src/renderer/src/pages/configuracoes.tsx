@@ -144,7 +144,7 @@ function ApagarDadosCard() {
     <Card className="border-negative/40">
       <CardHeader title="Apagar dados" description="Remove todos os dados do aplicativo" />
       <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <p className="text-sm text-muted">Apaga bancos, saldos, contas, receitas, economias, transporte e configurações, deixando o app como recém-instalado.</p>
+        <p className="text-sm text-muted">Apaga bancos, saldos, contas, receitas, economias, extratos e configurações, deixando o app como recém-instalado.</p>
         <Button
           variant="danger"
           className="shrink-0"
@@ -180,7 +180,7 @@ function ApagarDadosCard() {
           <ul className="list-disc space-y-0.5 pl-5 text-muted">
             <li>bancos e saldos de fechamento</li>
             <li>contas fixas, receitas fixas e economias</li>
-            <li>gastos com transporte</li>
+            <li>extratos importados e gastos com transporte</li>
             <li>configurações</li>
           </ul>
           <p className="text-muted">

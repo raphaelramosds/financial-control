@@ -1,5 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+// caminho relativo: o drizzle-kit não conhece os atalhos do tsconfig
+import { CATEGORIAS_GASTO, NATUREZAS, TIPOS_EXTRATO } from '../../shared/extratos'
 
 // Valores monetários: INTEGER em centavos. Meses: TEXT 'YYYY-MM'.
 
@@ -95,4 +97,43 @@ export const config = sqliteTable('config', {
   chave: text('chave').primaryKey(),
   valor: text('valor').notNull(),
   atualizadoEm: text('atualizado_em').notNull().default(sql`(datetime('now'))`)
+})
+
+/** Extrato importado do banco: a fatura do cartão ou o mês da conta bancária. */
+export const extrato = sqliteTable(
+  'extrato',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    tipo: text('tipo', { enum: TIPOS_EXTRATO }).notNull(),
+    /** O banco, pelo formato do arquivo (ex.: 'Nubank'). */
+    emissor: text('emissor').notNull(),
+    /** Fatura: mês do vencimento. Conta: mês dos lançamentos. */
+    mes: text('mes').notNull(),
+    /** Data 'YYYY-MM-DD', só nas faturas. */
+    vencimento: text('vencimento')
+  },
+  (t) => [uniqueIndex('extrato_tipo_emissor_mes_idx').on(t.tipo, t.emissor, t.mes)]
+)
+
+export const lancamentoExtrato = sqliteTable('lancamento_extrato', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  extratoId: integer('extrato_id')
+    .notNull()
+    .references(() => extrato.id, { onDelete: 'cascade' }),
+  data: text('data').notNull(),
+  descricao: text('descricao').notNull(),
+  /** Positivo no que sai; negativo nos descontos, estornos, pagamentos da fatura e entradas. */
+  valor: integer('valor').notNull(),
+  parcela: integer('parcela'),
+  parcelas: integer('parcelas'),
+  natureza: text('natureza', { enum: NATUREZAS }).notNull(),
+  /** Escolhida só para este lançamento (Pix). As demais vêm de categoria_estabelecimento ou do nome. */
+  categoria: text('categoria', { enum: CATEGORIAS_GASTO })
+})
+
+/** Categoria que a pessoa escolheu para um estabelecimento; vale para os extratos passados e futuros. */
+export const categoriaEstabelecimento = sqliteTable('categoria_estabelecimento', {
+  /** Ver chaveEstabelecimento(). */
+  estabelecimento: text('estabelecimento').primaryKey(),
+  categoria: text('categoria', { enum: CATEGORIAS_GASTO }).notNull()
 })

@@ -3,7 +3,7 @@ import type { Api } from '@shared/types'
 import type { Contexto } from './contexto'
 import { ErroNegocio } from './repositories'
 
-type GrupoDeDados = 'bancos' | 'categorias' | 'contasFixas' | 'contasPagas' | 'receitasFixas' | 'economias' | 'transporte' | 'saldos' | 'config' | 'resumo'
+type GrupoDeDados = 'bancos' | 'categorias' | 'contasFixas' | 'contasPagas' | 'receitasFixas' | 'economias' | 'transporte' | 'extratos' | 'saldos' | 'config' | 'resumo'
 
 /** Os grupos da Api que só leem e gravam no banco, iguais no desktop e na web. As respostas são síncronas. */
 export type ApiDeDados = {
@@ -35,6 +35,12 @@ export function criarApiDeDados(ctx: Contexto): ApiDeDados {
       list: () => ctx.repos.transporte.list(),
       upsert: (input) => ctx.repos.transporte.upsert(input),
       removeMes: (mes) => ctx.repos.transporte.removeMes(mes)
+    },
+    extratos: {
+      list: () => ctx.repos.extratos.list(),
+      importar: (input) => ctx.repos.extratos.importar(input),
+      categorizar: (input) => ctx.repos.extratos.categorizar(input),
+      remove: (id) => ctx.repos.extratos.remove(id)
     },
     saldos: {
       list: () => ctx.repos.saldos.list(),

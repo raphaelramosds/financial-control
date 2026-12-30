@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CalendarDays, CircleDollarSign, ListOrdered, PencilLine, PiggyBank, Repeat, Shapes } from 'lucide-react'
+import { CalendarDays, CircleDollarSign, ListOrdered, PencilLine, Repeat, Shapes } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { Navigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
@@ -7,14 +7,14 @@ import { formatBRL } from '@shared/money'
 import { mesLabel } from '@shared/month'
 import { ehAPrazo, ehPontual, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
-import type { Categoria, ContaFixa, Economia } from '@shared/types'
+import type { Categoria, ContaFixa } from '@shared/types'
 import { Carregando, classeFormulario, LegendaObrigatorio, Page, AcoesFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
 import { Campos, Field, Input, Segmentado, Select } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
-import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
+import { api, useAcao, useCategorias, useContasFixas } from '@renderer/lib/api'
 import { useVoltar } from '@renderer/lib/navegacao'
 
-const { descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento } = contaFixaInput.shape
+const { descricao, valor, categoriaId, parcelas, diaVencimento } = contaFixaInput.shape
 const DATA_REGEX = /^2\d{3}-(0[1-9]|1[0-2])-\d{2}$/
 
 const REPETICOES = ['mensal', 'parcelada', 'pontual'] as const
@@ -23,7 +23,7 @@ const EXEMPLO: Record<Repeticao, string> = { mensal: 'Ex.: Internet', parcelada:
 
 /** O formulário pede o valor da parcela e a data (do primeiro vencimento ou da conta pontual); o banco guarda o total, o mês e o dia. */
 const formSchema = z
-  .object({ descricao, valor, categoriaId, economiaDestinoId, parcelas, diaVencimento, repeticao: z.enum(REPETICOES), data: z.string() })
+  .object({ descricao, valor, categoriaId, parcelas, diaVencimento, repeticao: z.enum(REPETICOES), data: z.string() })
   .superRefine((v, ctx) => {
     if (v.repeticao === 'mensal') {
       if (v.diaVencimento === null) ctx.addIssue({ code: 'custom', path: ['diaVencimento'], message: 'Informe o dia do vencimento' })
@@ -39,14 +39,13 @@ type Valores = z.input<typeof formSchema>
 function valoresIniciais(c: ContaFixa | null, categorias: Categoria[]): Valores {
   const padrao = (categorias.find((x) => x.tipo === 'a_vista') ?? categorias.find((x) => x.tipo !== 'a_prazo'))?.id ?? 0
   if (!c) {
-    return { descricao: '', valor: undefined as unknown as number, categoriaId: padrao, economiaDestinoId: null, parcelas: null, diaVencimento: null, repeticao: 'mensal', data: '' }
+    return { descricao: '', valor: undefined as unknown as number, categoriaId: padrao, parcelas: null, diaVencimento: null, repeticao: 'mensal', data: '' }
   }
   const prazo = ehAPrazo(c)
   return {
     descricao: c.descricao,
     valor: prazo ? valorParcela(c.valor, c.parcelas) : c.valor,
     categoriaId: prazo ? padrao : c.categoriaId,
-    economiaDestinoId: c.economiaDestinoId,
     parcelas: c.parcelas,
     diaVencimento: c.diaVencimento,
     repeticao: prazo ? 'parcelada' : ehPontual(c) ? 'pontual' : 'mensal',
@@ -55,7 +54,8 @@ function valoresIniciais(c: ContaFixa | null, categorias: Categoria[]): Valores 
 }
 
 function paraGravar(v: Valores, registro: ContaFixa | null, categorias: Categoria[]): ContaFixaInput {
-  const comum = { descricao: v.descricao, economiaDestinoId: v.economiaDestinoId }
+  // a economia que paga a conta se escolhe em Economias; aqui ela só é mantida
+  const comum = { descricao: v.descricao, economiaDestinoId: registro?.economiaDestinoId ?? null }
   if (v.repeticao === 'mensal') return { ...comum, categoriaId: v.categoriaId, valor: v.valor, parcelas: null, mesInicio: null, diaVencimento: v.diaVencimento }
   const vencimento = { mesInicio: v.data.slice(0, 7), diaVencimento: Number(v.data.slice(8)) }
   if (v.repeticao === 'pontual' || !v.parcelas) return { ...comum, ...vencimento, categoriaId: v.categoriaId, valor: v.valor, parcelas: null }
@@ -77,7 +77,7 @@ function resumoParcelas(v: Valores, registro: ContaFixa | null): string | null {
   return `Total de ${formatBRL(total)} · última em ${mesLabel(ultima.mes)}`
 }
 
-function Formulario({ registro, categorias, economias }: { registro: ContaFixa | null; categorias: Categoria[]; economias: Economia[] }) {
+function Formulario({ registro, categorias }: { registro: ContaFixa | null; categorias: Categoria[] }) {
   const voltar = useVoltar('/contas')
   const form = useForm<Valores, unknown, Valores>({ resolver: zodResolver(formSchema) as never, defaultValues: valoresIniciais(registro, categorias) })
   const { errors } = form.formState
@@ -188,24 +188,6 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
               </Field>
             </>
           )}
-          {registro && (
-            <Field label="Paga pela economia" icone={PiggyBank} error={errors.economiaDestinoId?.message}>
-              <Controller
-                control={form.control}
-                name="economiaDestinoId"
-                render={({ field }) => (
-                  <Select value={field.value ?? ''} onChange={(e) => field.onChange(inteiro(e.target.value))}>
-                    <option value="">Nenhuma</option>
-                    {economias.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.nome}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              />
-            </Field>
-          )}
         </Campos>
       </form>
     </Page>
@@ -217,9 +199,8 @@ export function ContaPage() {
   const { id } = useParams()
   const { data: contas } = useContasFixas()
   const { data: categorias } = useCategorias()
-  const { data: economias } = useEconomias()
-  if (!contas || !categorias || !economias) return <Carregando />
+  if (!contas || !categorias) return <Carregando />
   const registro = contas.find((c) => String(c.id) === id) ?? null
   if (!registro && id !== 'nova') return <Navigate to="/contas" replace />
-  return <Formulario key={id} registro={registro} categorias={categorias} economias={economias} />
+  return <Formulario key={id} registro={registro} categorias={categorias} />
 }

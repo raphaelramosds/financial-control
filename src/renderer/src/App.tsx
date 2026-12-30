@@ -7,7 +7,7 @@ import { Carregando } from './components/page'
 import { animarEntrada } from './lib/animacao'
 import { api, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
-import { CONFIGURACOES, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
+import { AJUDA, DO_MAIS, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
 import { ConfiguracoesPage } from './pages/configuracoes'
 import { BancoPage } from './pages/banco'
 import { ContaPage } from './pages/conta'
@@ -15,9 +15,11 @@ import { ContasPage } from './pages/contas'
 import { EconomiaPage } from './pages/economia'
 import { EconomiasPage, QuemPagaPage } from './pages/economias'
 import { EntrarPage } from './pages/entrar'
+import { ExtratosPage } from './pages/extratos'
 import { InicioPage } from './pages/inicio'
+import { ManualPage } from './pages/manual'
 import { ReceitaPage, ReceitasPage } from './pages/receitas'
-import { SaldosPage, TransportePage } from './pages/lancamentos'
+import { SaldosPage } from './pages/lancamentos'
 
 /** Telas com cores próprias (ver styles.css). */
 const PALETAS = ['contas', 'receitas']
@@ -87,9 +89,10 @@ function Shell() {
               <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
               <Route path="/economias/:id" element={<EconomiaPage />} />
               <Route path="/bancos/:id" element={<BancoPage />} />
-              <Route path="/transporte" element={<TransportePage />} />
+              <Route path="/fatura" element={<ExtratosPage />} />
               <Route path="/saldos" element={<SaldosPage />} />
               <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+              <Route path={AJUDA.to} element={<ManualPage />} />
               <Route path="*" element={<Navigate to="/inicio" replace />} />
             </Routes>
           </div>
@@ -97,17 +100,19 @@ function Shell() {
         <Dock
           aviso={entrar.isPending ? CONCLUA_LOGIN : sincronizar.enviando ? 'Salvando no Google Drive…' : undefined}
           pendente={!!(sessao?.email && sessao.alteracoesPendentes && !sincronizar.enviando)}
-          maisAtual={telaAtual(pathname) === CONFIGURACOES}
+          maisAtual={DO_MAIS.some((i) => telaAtual(pathname) === i)}
           telas={PRINCIPAIS.filter((i) => !i.foraDoMenu).map((i) => (
             <LinkNav key={i.to} {...i} />
           ))}
           mais={
             <>
               <SincronizarDados entrar={entrar} sincronizar={sincronizar} />
-              <Link to={CONFIGURACOES.to} aria-current={telaAtual(pathname) === CONFIGURACOES ? 'page' : undefined} className={classeItemMais}>
-                <CONFIGURACOES.icon className="h-5 w-5 shrink-0" aria-hidden />
-                {CONFIGURACOES.label}
-              </Link>
+              {DO_MAIS.map((i) => (
+                <Link key={i.to} to={i.to} aria-current={telaAtual(pathname) === i ? 'page' : undefined} className={classeItemMais}>
+                  <i.icon className="h-5 w-5 shrink-0" aria-hidden />
+                  {i.label}
+                </Link>
+              ))}
               {!web && (
                 <button type="button" onClick={() => void api.app.sair()} className={classeItemMais}>
                   <LogOut className="h-5 w-5 shrink-0" aria-hidden />
@@ -126,7 +131,17 @@ function Shell() {
 
 export function App() {
   const { data: sessao } = useSessaoGoogle()
+  const { pathname } = useLocation()
   if (!sessao) return <Carregando />
-  if (sessao.configurado && !sessao.email && !sessao.visitante) return <EntrarPage />
+  if (sessao.configurado && !sessao.email && !sessao.visitante) {
+    // o manual se lê também antes de entrar
+    return pathname === AJUDA.to ? (
+      <main className="h-dvh overflow-y-auto">
+        <ManualPage />
+      </main>
+    ) : (
+      <EntrarPage />
+    )
+  }
   return <Shell />
 }

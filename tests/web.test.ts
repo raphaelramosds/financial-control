@@ -161,6 +161,13 @@ describe('versão web: backup, restauração e planilha', () => {
     expect(await api.contasPagas.list()).toEqual([])
   })
 
+  it('o extrato importado e a categoria escolhida ficam gravados ao reabrir', async () => {
+    const [e] = await api.extratos.importar({ arquivo: 'Nubank_2026-11-06.csv', conteudo: 'date,title,amount\n2026-10-10,Fulano,"10,00"' })
+    await api.extratos.categorizar({ lancamentoId: e.lancamentos[0].id, categoria: 'compras' })
+    ;({ api } = await nav.abrir())
+    expect((await api.extratos.list())[0]).toMatchObject({ tipo: 'cartao', mes: '2026-11', lancamentos: [{ valor: 1000, categoria: 'compras' }] })
+  })
+
   it('exporta a planilha', async () => {
     expect(await api.relatorio.exportarXlsx({})).toMatch(/^controle-financeiro-.*\.xlsx$/)
     expect([...nav.baixados[0].bytes.slice(0, 4)]).toEqual([0x50, 0x4b, 3, 4])

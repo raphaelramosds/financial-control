@@ -42,7 +42,7 @@ function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void 
 }
 
 /** O círculo de cada situação. */
-const SITUACAO = {
+export const SITUACAO = {
   paga: { icone: Check, cor: 'bg-positive/20 text-positive', rotulo: 'Paga' },
   a_vencer: { icone: Clock, cor: 'bg-muted/20 text-muted', rotulo: 'A vencer' },
   vence_em_breve: { icone: TriangleAlert, cor: 'bg-alerta/20 text-alerta', rotulo: 'Vence em até dois dias' },
