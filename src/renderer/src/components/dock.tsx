@@ -1,9 +1,9 @@
 import { EllipsisVertical } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-/** Item da barra (link ou botão), só com o ícone: o nome vai em `title` e `aria-label`. Todos têm a largura da marca de seleção. */
+/** Item da barra (link ou botão), só com o ícone: o nome vai em `title` e `aria-label`. */
 export const classeDock =
-  'group relative grid h-12 w-12 cursor-pointer place-items-center rounded-full transition-colors hover:bg-menu-atual/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current aria-[current]:bg-transparent aria-expanded:not-aria-[current]:bg-menu-atual/50'
+  'group grid h-12 w-12 cursor-pointer place-items-center rounded-full hover:bg-menu-atual/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current aria-[current]:bg-menu-atual aria-expanded:not-aria-[current]:bg-menu-atual/50'
 
 /** O ícone cresce um pouco ao passar o mouse. */
 export const classeIconeDock = 'h-6 w-6 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transform-none'
@@ -11,29 +11,6 @@ export const classeIconeDock = 'h-6 w-6 shrink-0 transition-transform group-hove
 /** Item do submenu dos três pontos: o ícone à esquerda e o nome. */
 export const classeItemMais =
   'flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current disabled:pointer-events-none disabled:opacity-60 aria-[current]:bg-foreground/10'
-
-/** Marca de seleção: desliza até o item atual. Sem item atual (Economias), some; ao voltar, surge já no lugar. */
-function useMarca() {
-  const marca = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => {
-    const el = marca.current
-    if (!el?.parentElement) return
-    const posicao = [...el.parentElement.querySelectorAll('a, button')].findIndex((i) => i.hasAttribute('aria-current'))
-    if (posicao < 0) {
-      el.style.opacity = '0'
-      return
-    }
-    const surgindo = el.style.opacity !== '1'
-    if (surgindo) el.style.transitionProperty = 'opacity'
-    el.style.transform = `translateX(${posicao * 100}%)`
-    el.style.opacity = '1'
-    if (surgindo) {
-      void el.offsetWidth // aplica a posição antes de religar o deslizamento
-      el.style.transitionProperty = ''
-    }
-  })
-  return marca
-}
 
 /**
  * Navegação, embaixo e ao centro: uma barra flutuante e translúcida, com o conteúdo rolando por trás. Some enquanto o teclado
@@ -43,7 +20,6 @@ export function Dock({ telas, mais, maisAtual, pendente, aviso }: { telas: React
   const [aberto, setAberto] = useState(false)
   const area = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
-  const marca = useMarca()
 
   useEffect(() => {
     if (!aberto) return
@@ -84,8 +60,7 @@ export function Dock({ telas, mais, maisAtual, pendente, aviso }: { telas: React
             {mais}
           </div>
         )}
-        <div className="relative flex items-stretch rounded-full border border-foreground/10 bg-menu p-1 shadow-lg backdrop-blur-xl">
-          <span ref={marca} className="absolute top-1 left-1 h-12 w-12 rounded-full bg-menu-atual opacity-0 transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none" aria-hidden />
+        <div className="flex items-stretch rounded-full border border-foreground/10 bg-menu p-1 shadow-lg backdrop-blur-xl">
           <nav aria-label="Principal" className="flex">
             {telas}
           </nav>
