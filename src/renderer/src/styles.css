@@ -154,6 +154,54 @@ input.em-linha::-webkit-date-and-time-value {
   display: none;
 }
 
+/* Janelas: no celular, sobem um pouco; com mais largura, crescem do centro. O Radix espera a animação de saída para fechar. */
+@keyframes janela-fundo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes janela {
+  from {
+    opacity: 0;
+    transform: var(--janela-de);
+  }
+}
+.janela {
+  --janela-de: translateY(2rem);
+}
+@media (width >= 40rem) {
+  .janela {
+    --janela-de: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .janela-fundo {
+    animation: janela-fundo 180ms ease-out;
+  }
+  .janela {
+    animation: janela 180ms ease-out;
+  }
+  /* outros nomes: com o mesmo, o navegador não recomeçaria a animação */
+  .janela-fundo[data-state='closed'] {
+    animation: janela-fundo-sai 140ms ease-in forwards;
+  }
+  .janela[data-state='closed'] {
+    animation: janela-sai 140ms ease-in forwards;
+    pointer-events: none;
+  }
+}
+@keyframes janela-fundo-sai {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes janela-sai {
+  to {
+    opacity: 0;
+    transform: var(--janela-de);
+  }
+}
+
 @media print {
   @page {
     size: A4;

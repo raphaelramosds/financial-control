@@ -44,8 +44,30 @@ function useRolagem() {
   return { ref, onScroll: () => void posicoes.current.set(key, ref.current?.scrollTop ?? 0) }
 }
 
+/**
+ * Animação da tela que entra: vem da direita ao abrir um item ou formulário, da esquerda ao voltar e só aparece aos poucos
+ * nas telas do menu. Mudar algo na mesma tela, como o mês em Contas, não anima.
+ */
+function useTransicao() {
+  const ref = useRef<HTMLDivElement>(null)
+  const anterior = useRef<{ pathname: string; idx: number } | null>(null)
+  const { pathname, key } = useLocation()
+  useLayoutEffect(() => {
+    const { idx = 0 } = (window.history.state ?? {}) as { idx?: number }
+    const antes = anterior.current
+    anterior.current = { pathname, idx }
+    if (!antes || antes.pathname === pathname || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const doMenu = telaAtual(pathname)?.to === pathname
+    const desvio = idx < antes.idx ? -24 : idx > antes.idx && !doMenu ? 24 : 0
+    const animacao = ref.current?.animate([{ opacity: 0, transform: `translateX(${desvio}px)` }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' })
+    return () => animacao?.cancel()
+  }, [pathname, key])
+  return ref
+}
+
 function Shell() {
   const rolagem = useRolagem()
+  const transicao = useTransicao()
   const { pathname } = useLocation()
   const entrar = useEntrar()
   const sincronizar = useSincronizar()
@@ -71,22 +93,24 @@ function Shell() {
             </>
           }
         />
-        <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-y-auto sm:[scrollbar-gutter:stable]">
-          <Routes>
-            <Route path="/inicio" element={<InicioPage />} />
-            <Route path="/contas" element={<ContasPage />} />
-            <Route path="/contas/:id" element={<ContaPage />} />
-            <Route path="/receitas" element={<ReceitasPage />} />
-            <Route path="/receitas/:id" element={<ReceitaPage />} />
-            <Route path="/economias" element={<EconomiasPage />} />
-            <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
-            <Route path="/economias/:id" element={<EconomiaPage />} />
-            <Route path="/bancos/:id" element={<BancoPage />} />
-            <Route path="/transporte" element={<TransportePage />} />
-            <Route path="/saldos" element={<SaldosPage />} />
-            <Route path="/configuracoes" element={<ConfiguracoesPage />} />
-            <Route path="*" element={<Navigate to="/inicio" replace />} />
-          </Routes>
+        <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-x-hidden overflow-y-auto sm:[scrollbar-gutter:stable]">
+          <div ref={transicao} className="h-full">
+            <Routes>
+              <Route path="/inicio" element={<InicioPage />} />
+              <Route path="/contas" element={<ContasPage />} />
+              <Route path="/contas/:id" element={<ContaPage />} />
+              <Route path="/receitas" element={<ReceitasPage />} />
+              <Route path="/receitas/:id" element={<ReceitaPage />} />
+              <Route path="/economias" element={<EconomiasPage />} />
+              <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
+              <Route path="/economias/:id" element={<EconomiaPage />} />
+              <Route path="/bancos/:id" element={<BancoPage />} />
+              <Route path="/transporte" element={<TransportePage />} />
+              <Route path="/saldos" element={<SaldosPage />} />
+              <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+              <Route path="*" element={<Navigate to="/inicio" replace />} />
+            </Routes>
+          </div>
         </main>
       </div>
       <EnvioDialog sincronizar={sincronizar} />

@@ -2,7 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Check, ChevronRight, CircleAlert, X, type LucideIcon } from 'lucide-react'
-import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from 'react'
+import { createContext, forwardRef, memo, useContext, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@renderer/lib/utils'
 
@@ -220,6 +220,13 @@ export function CardHeader({ title, actions, description }: { title: ReactNode; 
 }
 
 // ---- Dialog -----------------------------------------------------------------
+/** Ao fechar, os dados da janela somem na hora: isto mantém o conteúdo como estava até a animação de saída acabar. */
+const ConteudoJanela = memo(
+  ({ children }: { aberta: boolean; children: ReactNode }) => <>{children}</>,
+  (_, proximo) => !proximo.aberta
+)
+ConteudoJanela.displayName = 'ConteudoJanela'
+
 // No celular ocupa a tela toda. --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé ficar sempre à vista.
 export function Dialog({
   open,
@@ -240,7 +247,7 @@ export function Dialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/70" />
+        <DialogPrimitive.Overlay className="janela-fundo fixed inset-0 z-40 bg-black/70" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           // com botões no topo, o primeiro seria "Excluir": o foco vai para a própria janela
@@ -249,19 +256,21 @@ export function Dialog({
             e.preventDefault()
             ;(e.currentTarget as HTMLElement).focus()
           }}
-          className="outline-none fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border sm:pt-0 sm:shadow-xl"
+          className="janela outline-none fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border sm:pt-0 sm:shadow-xl"
         >
-          <div className="flex shrink-0 items-center justify-between gap-2.5 border-b border-border px-4 py-2 sm:px-5 sm:py-3">
-            <DialogPrimitive.Title className="min-w-0 flex-1 break-words text-lg font-bold">{title}</DialogPrimitive.Title>
-            {acoes}
-            <DialogPrimitive.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Fechar">
-                <X className="h-4 w-4" />
-              </Button>
-            </DialogPrimitive.Close>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:max-h-[min(70vh,calc(100dvh-9rem))] sm:px-5">{children}</div>
-          {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>button]:px-3 sm:px-5">{footer}</div>}
+          <ConteudoJanela aberta={open}>
+            <div className="flex shrink-0 items-center justify-between gap-2.5 border-b border-border px-4 py-2 sm:px-5 sm:py-3">
+              <DialogPrimitive.Title className="min-w-0 flex-1 break-words text-lg font-bold">{title}</DialogPrimitive.Title>
+              {acoes}
+              <DialogPrimitive.Close asChild>
+                <Button variant="ghost" size="icon" aria-label="Fechar">
+                  <X className="h-4 w-4" />
+                </Button>
+              </DialogPrimitive.Close>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:max-h-[min(70vh,calc(100dvh-9rem))] sm:px-5">{children}</div>
+            {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>button]:px-3 sm:px-5">{footer}</div>}
+          </ConteudoJanela>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
