@@ -8,7 +8,7 @@ import type { Cents } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import { bancoInput, type BancoInput } from '@shared/schemas'
 import type { Banco, SaldoBancario } from '@shared/types'
-import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, AcoesFormulario } from '@renderer/components/page'
 import { Campos, Field, Input, Interruptor, LinhaCampo } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useSaldos } from '@renderer/lib/api'
@@ -90,8 +90,8 @@ function Formulario({ registro, saldos }: { registro: Banco | null; saldos: Sald
     <Page
       title={registro ? 'Editar banco' : 'Novo banco'}
       pai="/economias"
-      rodape={
-        <RodapeFormulario
+      acoesFormulario={
+        <AcoesFormulario
           form="form-banco"
           salvando={salvar.isPending}
           excluir={

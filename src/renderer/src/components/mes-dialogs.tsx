@@ -1,9 +1,10 @@
-import { Car, Landmark, Plus, Trash2 } from 'lucide-react'
+import { Car, Landmark, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
 import type { Banco, SaldoBancario, TransporteMes } from '@shared/types'
 import { api, useAcao } from '@renderer/lib/api'
+import { AcoesFormulario } from './page'
 import { Button, Campos, Dialog, Field, Input } from './ui'
 import { MoneyInput } from './ui/money-input'
 
@@ -11,39 +12,6 @@ import { MoneyInput } from './ui/money-input'
 const APPS_PADRAO = ['Uber', '99']
 
 type Valores = Record<string, Cents | null>
-
-function Rodape({
-  temLancamento,
-  salvando,
-  excluindo,
-  onExcluir,
-  onCancelar,
-  onSalvar
-}: {
-  temLancamento: boolean
-  salvando: boolean
-  excluindo: boolean
-  onExcluir: () => void
-  onCancelar: () => void
-  onSalvar: () => void
-}) {
-  return (
-    <>
-      {temLancamento && (
-        <Button variant="excluir" className="mr-auto" onClick={onExcluir} disabled={salvando || excluindo}>
-          <Trash2 className="h-4 w-4" />
-          {excluindo ? 'Excluindo…' : 'Excluir mês'}
-        </Button>
-      )}
-      <Button variant="outline" onClick={onCancelar}>
-        Cancelar
-      </Button>
-      <Button onClick={onSalvar} disabled={salvando || excluindo}>
-        {salvando ? 'Salvando…' : 'Salvar'}
-      </Button>
-    </>
-  )
-}
 
 /**
  * Valores a gravar: campos preenchidos são salvos; um campo esvaziado que já tinha
@@ -90,14 +58,11 @@ export function TransporteMesDialog({ mes, registros, onFechar }: { mes: Mes | n
       open={mes !== null}
       onOpenChange={(o) => !o && onFechar()}
       title={mes ? `Transporte · ${mesLabel(mes)}` : ''}
-      footer={
-        <Rodape
-          temLancamento={doMes.length > 0}
-          salvando={salvar.isPending}
-          excluindo={excluir.isPending}
-          onExcluir={() => excluir.mutate([])}
-          onCancelar={onFechar}
+      acoes={
+        <AcoesFormulario
           onSalvar={() => salvar.mutate([])}
+          salvando={salvar.isPending}
+          excluir={doMes.length > 0 ? { rotulo: 'Excluir mês', excluindo: excluir.isPending, onClick: () => excluir.mutate([]) } : undefined}
         />
       }
     >
@@ -165,15 +130,12 @@ export function SaldoMesDialog({ mes, bancos, saldos, onFechar }: { mes: Mes | n
     <Dialog
       open={mes !== null}
       onOpenChange={(o) => !o && onFechar()}
-      title={mes ? `Saldo de fechamento · ${mesLabel(mes)}` : ''}
-      footer={
-        <Rodape
-          temLancamento={doMes.length > 0}
-          salvando={salvar.isPending}
-          excluindo={excluir.isPending}
-          onExcluir={() => excluir.mutate([])}
-          onCancelar={onFechar}
+      title={mes ? `Saldos · ${mesLabel(mes)}` : ''}
+      acoes={
+        <AcoesFormulario
           onSalvar={() => salvar.mutate([])}
+          salvando={salvar.isPending}
+          excluir={doMes.length > 0 ? { rotulo: 'Excluir mês', excluindo: excluir.isPending, onClick: () => excluir.mutate([]) } : undefined}
         />
       }
     >

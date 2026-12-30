@@ -4,6 +4,21 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.4.0] - 2026-12-30
+
+### Adicionado
+- **Como se chega a "Quanto sobra?"**: ao clicar no cartão, no Início, ou no valor, em Economias, uma janela mostra as receitas e o que é descontado: as economias, com o que cada uma paga, e as contas sem economia.
+- Em **Contas**, um **triângulo amarelo** avisa quando faltam um ou dois dias para o vencimento.
+- **Transições** ao mudar de tela, abrir e fechar janelas, trocar o mês em Contas e filtrar por conta bancária em Economias. Quem ativou a redução de movimento no aparelho não as vê.
+- **Economias** mostra também quanto sobra para guardar.
+
+### Alterado
+- O **Início** tem ícones e cores nos cartões. **Quanto guardar por mês?** fica ao lado de **Quanto sobra?**, e **Gastos por categoria** mostra a parte de cada uma, numa barra e em porcentagem.
+- Nos **formulários** e nas janelas de lançamento por mês, os botões ficam no topo, sempre à vista, e o de excluir é só uma lixeira.
+- As listas de contas mostram a **data do vencimento** completa, como 05/01/2027, no lugar do dia. Sem vencimento informado, não mostram mais o aviso.
+- Em **Contas**, os ícones da situação têm fundo colorido, sem borda.
+- Na escolha do banco de uma economia, a opção de cadastrar outro se chama **+ Novo Banco**.
+
 ## [2.3.0] - 2026-12-28
 
 ### Alterado

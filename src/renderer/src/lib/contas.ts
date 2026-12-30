@@ -1,5 +1,5 @@
 import type { Cents } from '@shared/money'
-import { mesLabel, type Mes } from '@shared/month'
+import { dataNoMes, mesLabel, type Mes } from '@shared/month'
 import { ehAPrazo, ehPontual, numeroParcela, valorNoMes, valorParcela } from '@shared/parcelas'
 import type { ContaFixa, EconomiaComValor } from '@shared/types'
 
@@ -10,7 +10,15 @@ export const detalhes = (...partes: (string | null | false | undefined)[]): stri
 
 export const plural = (n: number, um: string, varios: string): string => `${n} ${n === 1 ? um : varios}`
 
-export const diaLabel = (c: ContaFixa): string | null => (c.diaVencimento === null ? null : `Dia ${String(c.diaVencimento).padStart(2, '0')}`)
+/**
+ * Data do vencimento no mês, "05/01/2027"; em meses curtos, o dia 31 vira o último. As contas que ainda vão começar e as
+ * pontuais mostram a data delas; as quitadas e as sem dia informado, nenhuma.
+ */
+export function vencimentoLabel(c: ContaFixa, mes: Mes): string | null {
+  if (c.diaVencimento === null || (ehAPrazo(c) && quitada(c, mes))) return null
+  const doMes = c.mesInicio !== null && (ehPontual(c) || c.mesInicio > mes) ? c.mesInicio : mes
+  return dataNoMes(doMes, c.diaVencimento).split('-').reverse().join('/')
+}
 
 /** "Todo mês", "Parcela 3 de 10", "Começa em jan/2027", "Quitada", "Pontual" ou, nos outros meses, "Só em jan/2027". */
 export function repeticao(c: ContaFixa, mes: Mes): string {

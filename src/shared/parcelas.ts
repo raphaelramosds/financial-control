@@ -88,11 +88,19 @@ export function parcelasPorMes(contas: ContaFixa[]): ParcelasDoMes[] {
   return lista
 }
 
-export type SituacaoConta = 'paga' | 'a_vencer' | 'vencida'
+export type SituacaoConta = 'paga' | 'a_vencer' | 'vence_em_breve' | 'vencida'
+
+/** Dias antes do vencimento em que a conta não paga passa a pedir atenção. */
+const DIAS_DE_ALERTA = 2
 
 /** Situação da conta no mês. No dia do vencimento ela já conta como vencida; sem o dia, vence no fim do mês. */
 export function situacaoConta(c: ContaFixa, mes: Mes, paga: boolean, hoje = new Date()): SituacaoConta {
   if (paga) return 'paga'
-  const data = dataNoMes(mesAtual(hoje), hoje.getDate())
-  return data < dataNoMes(mes, c.diaVencimento ?? 31) ? 'a_vencer' : 'vencida'
+  const emDias = (dias: number): string => {
+    const d = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + dias)
+    return dataNoMes(mesAtual(d), d.getDate())
+  }
+  const vencimento = dataNoMes(mes, c.diaVencimento ?? 31)
+  if (vencimento <= emDias(0)) return 'vencida'
+  return vencimento <= emDias(DIAS_DE_ALERTA) ? 'vence_em_breve' : 'a_vencer'
 }

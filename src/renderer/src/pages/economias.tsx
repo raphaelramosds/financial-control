@@ -1,13 +1,15 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import { ehPontual } from '@shared/parcelas'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
-import { BotaoNovo, Carregando, Page } from '@renderer/components/page'
-import { Button, classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
+import { DetalheSobra } from '@renderer/components/detalhe-sobra'
+import { AcoesFormulario, BotaoNovo, Carregando, Page } from '@renderer/components/page'
+import { classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
+import { animarEntrada } from '@renderer/lib/animacao'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
-import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
+import { cobradaNoMes, DESTINO_LABEL, detalhes, plural, porVencimento, quitada, repeticao, valorMensal, vencimentoLabel } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
 import { cn } from '@renderer/lib/utils'
 
@@ -116,6 +118,19 @@ function EscolhaBanco({ bancos, escolhido, onEscolher }: { bancos: Banco[]; esco
   )
 }
 
+/** Ao filtrar por conta bancária, o conteúdo entra pela direita ou pela esquerda, conforme a posição da escolha na lista. */
+function useTransicaoFiltro(filtro: string | null, posicao: number) {
+  const ref = useRef<HTMLDivElement>(null)
+  const anterior = useRef({ filtro, posicao })
+  useLayoutEffect(() => {
+    const antes = anterior.current
+    anterior.current = { filtro, posicao }
+    if (antes.filtro !== filtro) return animarEntrada([ref.current], posicao > antes.posicao ? 24 : -24)
+    // a posição muda também quando os dados chegam, sem que nada tenha sido escolhido
+  }, [filtro, posicao])
+  return ref
+}
+
 export function EconomiasPage() {
   // na URL, para a escolha continuar ao abrir uma economia e voltar
   const [busca, setBusca] = useSearchParams()
@@ -123,6 +138,7 @@ export function EconomiasPage() {
   const { data: bancos } = useBancos()
   const { data: contas } = useContasFixas()
   const { data: saldos } = useSaldos()
+  const [sobraAberta, setSobraAberta] = useState(false)
   const mes = mesAtual()
   const semEconomia = porVencimento((contas ?? []).filter((c) => c.economiaDestinoId === null && !quitada(c, mes)))
   // da economia de maior valor para a de menor, dentro de cada banco e entre eles
@@ -133,6 +149,8 @@ export function EconomiasPage() {
   const ordenados = [...(bancos ?? [])].sort((a, b) => Number(b.ativo) - Number(a.ativo) || maiorValor(b) - maiorValor(a))
   // com um banco só não há o que escolher
   const escolhido = ordenados.length === 1 ? ordenados[0] : ordenados.find((b) => String(b.id) === busca.get('banco'))
+  // "Todas as contas" é a primeira opção (-1)
+  const conteudo = useTransicaoFiltro(busca.get('banco'), escolhido ? ordenados.indexOf(escolhido) : -1)
   return (
     <Page
       title="Economias"
@@ -147,11 +165,26 @@ export function EconomiasPage() {
       {!resumo || !bancos || !contas || !saldos ? (
         <Carregando />
       ) : (
-        <div className="space-y-5">
+        <div ref={conteudo} className="space-y-5">
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
-            detalhe="Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas."
+            detalhe={
+              <>
+                Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas. Quanto sobra para guardar:{' '}
+                <button
+                  type="button"
+                  title="Ver como se chega a este valor"
+                  onClick={() => setSobraAberta(true)}
+                  className={cn(
+                    'relative cursor-pointer whitespace-nowrap font-bold tabular underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:outline-2 focus-visible:outline-offset-2',
+                    resumo.quantoSobra < 0 ? 'text-negative' : 'text-positive'
+                  )}
+                >
+                  {formatBRL(resumo.quantoSobra)}
+                </button>
+              </>
+            }
           />
           {escolhido ? (
             <BancoCard banco={escolhido} economias={doBanco(escolhido.id)} contas={contas} saldos={saldos} />
@@ -163,13 +196,14 @@ export function EconomiasPage() {
               <h2 className="mb-2 font-bold">Contas sem economia</h2>
               <Lista>
                 {semEconomia.map((c) => (
-                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(diaLabel(c), ehPontual(c) && repeticao(c, mes), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
+                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(vencimentoLabel(c, mes), ehPontual(c) && repeticao(c, mes), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
                 ))}
               </Lista>
             </section>
           )}
         </div>
       )}
+      <DetalheSobra aberto={sobraAberta} onFechar={() => setSobraAberta(false)} />
     </Page>
   )
 }
@@ -186,11 +220,7 @@ function EscolhaEconomia({ conta, economias }: { conta: ContaFixa; economias: Ec
     <Page
       title="Quem paga esta conta?"
       pai="/economias"
-      rodape={
-        <Button size="grande" onClick={() => salvar.mutate([])} disabled={salvar.isPending}>
-          {salvar.isPending ? 'Salvando…' : 'Salvar'}
-        </Button>
-      }
+      acoesFormulario={<AcoesFormulario onSalvar={() => salvar.mutate([])} salvando={salvar.isPending} />}
     >
       <div className="space-y-4">
         <Destaque rotulo={conta.descricao} valor={formatBRL(valorMensal(conta, mesAtual()))} />

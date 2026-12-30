@@ -2,7 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Slot } from '@radix-ui/react-slot'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Check, ChevronRight, CircleAlert, X, type LucideIcon } from 'lucide-react'
-import { createContext, forwardRef, useContext, type ComponentProps, type ReactNode } from 'react'
+import { createContext, forwardRef, memo, useContext, type ComponentProps, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@renderer/lib/utils'
 
@@ -16,13 +16,11 @@ const buttonVariants = cva(
         default: 'bg-positive text-primary-foreground hover:bg-positive/90 focus-visible:outline-positive',
         tint: 'border border-contorno bg-surface text-primary hover:bg-elevado',
         outline: 'border border-contorno bg-surface text-foreground hover:bg-elevado',
-        excluir: 'border border-negative bg-surface text-negative hover:bg-negative/15',
         ghost: 'hover:bg-elevado',
         danger: 'bg-negative text-primary-foreground hover:bg-negative/90'
       },
       size: {
         default: 'h-11 px-4',
-        grande: 'h-13 w-full px-4 @2xl:w-auto @2xl:min-w-56',
         sm: 'h-9 px-3 text-sm pointer-coarse:h-11',
         icon: 'h-11 w-11'
       }
@@ -220,38 +218,57 @@ export function CardHeader({ title, actions, description }: { title: ReactNode; 
 }
 
 // ---- Dialog -----------------------------------------------------------------
+/** Ao fechar, os dados da janela somem na hora: isto mantém o conteúdo como estava até a animação de saída acabar. */
+const ConteudoJanela = memo(
+  ({ children }: { aberta: boolean; children: ReactNode }) => <>{children}</>,
+  (_, proximo) => !proximo.aberta
+)
+ConteudoJanela.displayName = 'ConteudoJanela'
+
 // No celular ocupa a tela toda. --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé ficar sempre à vista.
 export function Dialog({
   open,
   onOpenChange,
   title,
   children,
+  acoes,
   footer
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   children: ReactNode
+  /** Botões ao lado do título, nas janelas com formulário. */
+  acoes?: ReactNode
   footer?: ReactNode
 }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/70" />
+        <DialogPrimitive.Overlay className="janela-fundo fixed inset-0 z-40 bg-black/70" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border sm:pt-0 sm:shadow-xl"
+          // com botões no topo, o primeiro seria "Excluir": o foco vai para a própria janela
+          onOpenAutoFocus={(e) => {
+            if (!acoes) return
+            e.preventDefault()
+            ;(e.currentTarget as HTMLElement).focus()
+          }}
+          className="janela outline-none fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border sm:pt-0 sm:shadow-xl"
         >
-          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2 sm:px-5 sm:py-3">
-            <DialogPrimitive.Title className="text-lg font-bold">{title}</DialogPrimitive.Title>
-            <DialogPrimitive.Close asChild>
-              <Button variant="ghost" size="icon" aria-label="Fechar">
-                <X className="h-4 w-4" />
-              </Button>
-            </DialogPrimitive.Close>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:max-h-[min(70vh,calc(100dvh-9rem))] sm:px-5">{children}</div>
-          {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>button]:px-3 sm:px-5">{footer}</div>}
+          <ConteudoJanela aberta={open}>
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2 sm:px-5 sm:py-3">
+              <DialogPrimitive.Title className="min-w-0 flex-1 break-words text-lg font-bold">{title}</DialogPrimitive.Title>
+              {acoes}
+              <DialogPrimitive.Close asChild>
+                <Button variant="ghost" size="icon" aria-label="Fechar">
+                  <X className="h-4 w-4" />
+                </Button>
+              </DialogPrimitive.Close>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:max-h-[min(70vh,calc(100dvh-9rem))] sm:px-5">{children}</div>
+            {footer && <div className="flex shrink-0 justify-end gap-2 border-t border-border px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:[&>button]:px-3 sm:px-5">{footer}</div>}
+          </ConteudoJanela>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
@@ -358,7 +375,7 @@ export function Linha({ titulo, detalhe, valor, para }: { titulo: ReactNode; det
 }
 
 /** Valor em destaque no topo de uma tela. */
-export function Destaque({ rotulo, valor, detalhe, cor }: { rotulo: string; valor: string; detalhe?: string; cor?: string }) {
+export function Destaque({ rotulo, valor, detalhe, cor }: { rotulo: string; valor: string; detalhe?: ReactNode; cor?: string }) {
   return (
     <div>
       <p className="text-sm text-muted">{rotulo}</p>

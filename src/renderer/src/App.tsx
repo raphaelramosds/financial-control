@@ -4,6 +4,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'r
 import { classeDock, classeIconeDock, Dock } from './components/dock'
 import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
+import { animarEntrada } from './lib/animacao'
 import { api, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
 import { CONFIGURACOES, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
@@ -44,14 +45,35 @@ function useRolagem() {
   return { ref, onScroll: () => void posicoes.current.set(key, ref.current?.scrollTop ?? 0) }
 }
 
+/**
+ * Animação da tela que entra: vem da direita ao abrir um item ou formulário, da esquerda ao voltar e só aparece aos poucos
+ * nas telas do menu. Mudar algo na mesma tela não a anima; o mês em Contas tem a própria animação.
+ */
+function useTransicao() {
+  const ref = useRef<HTMLDivElement>(null)
+  const anterior = useRef<{ pathname: string; idx: number } | null>(null)
+  const { pathname, key } = useLocation()
+  useLayoutEffect(() => {
+    const { idx = 0 } = (window.history.state ?? {}) as { idx?: number }
+    const antes = anterior.current
+    anterior.current = { pathname, idx }
+    if (!antes || antes.pathname === pathname) return
+    const doMenu = telaAtual(pathname)?.to === pathname
+    const desvio = idx < antes.idx ? -24 : idx > antes.idx && !doMenu ? 24 : 0
+    return animarEntrada([ref.current], desvio)
+  }, [pathname, key])
+  return ref
+}
+
 function Shell() {
   const rolagem = useRolagem()
+  const transicao = useTransicao()
   const { pathname } = useLocation()
   const entrar = useEntrar()
   const sincronizar = useSincronizar()
   return (
     <>
-      {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé dos formulários ficar à vista */}
+      {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o topo dos formulários e o campo em uso ficarem à vista */}
       <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <Dock
           aviso={entrar.isPending ? CONCLUA_LOGIN : undefined}
@@ -71,22 +93,24 @@ function Shell() {
             </>
           }
         />
-        <main {...rolagem} className="min-h-0 flex-1 overflow-y-auto sm:[scrollbar-gutter:stable]">
-          <Routes>
-            <Route path="/inicio" element={<InicioPage />} />
-            <Route path="/contas" element={<ContasPage />} />
-            <Route path="/contas/:id" element={<ContaPage />} />
-            <Route path="/receitas" element={<ReceitasPage />} />
-            <Route path="/receitas/:id" element={<ReceitaPage />} />
-            <Route path="/economias" element={<EconomiasPage />} />
-            <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
-            <Route path="/economias/:id" element={<EconomiaPage />} />
-            <Route path="/bancos/:id" element={<BancoPage />} />
-            <Route path="/transporte" element={<TransportePage />} />
-            <Route path="/saldos" element={<SaldosPage />} />
-            <Route path="/configuracoes" element={<ConfiguracoesPage />} />
-            <Route path="*" element={<Navigate to="/inicio" replace />} />
-          </Routes>
+        <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-x-hidden overflow-y-auto sm:[scrollbar-gutter:stable]">
+          <div ref={transicao} className="h-full">
+            <Routes>
+              <Route path="/inicio" element={<InicioPage />} />
+              <Route path="/contas" element={<ContasPage />} />
+              <Route path="/contas/:id" element={<ContaPage />} />
+              <Route path="/receitas" element={<ReceitasPage />} />
+              <Route path="/receitas/:id" element={<ReceitaPage />} />
+              <Route path="/economias" element={<EconomiasPage />} />
+              <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
+              <Route path="/economias/:id" element={<EconomiaPage />} />
+              <Route path="/bancos/:id" element={<BancoPage />} />
+              <Route path="/transporte" element={<TransportePage />} />
+              <Route path="/saldos" element={<SaldosPage />} />
+              <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+              <Route path="*" element={<Navigate to="/inicio" replace />} />
+            </Routes>
+          </div>
         </main>
       </div>
       <EnvioDialog sincronizar={sincronizar} />
