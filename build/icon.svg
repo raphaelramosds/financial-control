@@ -1,28 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
-    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#22c55e"/>
-      <stop offset="1" stop-color="#15803d"/>
-    </linearGradient>
-    <linearGradient id="brilho" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="fundo" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#006208"/>
+      <stop offset="1" stop-color="#00b00f"/>
     </linearGradient>
   </defs>
 
   <!-- fundo verde arredondado -->
-  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#fundo)"/>
-  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="url(#brilho)"/>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#fundo)"/>
 
-  <!-- "R$" desenhado com traços (não depende de fonte) -->
-  <g fill="none" stroke="#ffffff" stroke-width="84" stroke-linecap="round" stroke-linejoin="round">
-    <!-- R -->
-    <path d="M226 316 V708"/>
-    <path d="M226 316 H348 A104 104 0 0 1 348 524 H226"/>
-    <path d="M338 524 L436 708"/>
-    <!-- $ -->
-    <path d="M802 408 C778 368 738 352 696 352 C636 352 592 384 592 438 C592 494 642 508 696 518 C754 528 806 546 806 606 C806 662 758 690 696 690 C650 690 618 674 596 642"/>
-    <path d="M696 270 V352"/>
-    <path d="M696 690 V772"/>
+  <!-- carteira: a nota, o corpo com o recorte do fecho e o botão -->
+  <g fill="#ffffff">
+    <path d="M320 372 V317 a49 49 0 0 1 49 -49 H619 a49 49 0 0 1 49 49 V372 Z"/>
+    <path d="M287 404 H737 a63 63 0 0 1 63 63 V512 H705 C659 512 632 538 632 580 C632 622 659 648 705 648 H800 V693 a63 63 0 0 1 -63 63 H287 a63 63 0 0 1 -63 -63 V467 a63 63 0 0 1 63 -63 Z"/>
+    <circle cx="702" cy="580" r="24"/>
   </g>
 </svg>

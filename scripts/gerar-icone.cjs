@@ -63,7 +63,7 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(raiz, 'build', 'icon.ico'), montarIco(pngs))
 
   // o Android e o iPhone recortam o ícone do seu jeito: para eles, o fundo vai até a borda
-  const inteiro = svg.replaceAll('rx="232"', 'rx="0"')
+  const inteiro = svg.replaceAll('rx="224"', 'rx="0"')
   const web = path.join(raiz, 'src', 'web', 'public')
   fs.writeFileSync(path.join(web, 'icone-192.png'), await png(192))
   fs.writeFileSync(path.join(web, 'icone-512.png'), await png(512))
