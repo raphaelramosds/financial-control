@@ -5,20 +5,24 @@ App para controle financeiro pessoal, no computador e no navegador: contas, rece
 O menu fica embaixo, com ícones e nomes: no computador é um dock ao centro; no celular, uma barra de ponta a ponta. Além das telas, ele tem **Drive** (ou **Entrar**, para o visitante), **Configurações** e, no app instalado, **Sair**. O tema, escuro ou claro, se escolhe em **Configurações → Aparência**.
 
 ### Início
-O resumo do mês em números: reserva de emergência, quanto sobra, quanto guardar, maior gasto com transporte (Uber, 99 e outros apps), evolução do saldo bancário e gastos por categoria. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
+O resumo do mês em números: quanto sobra, quanto guardar, evolução do saldo bancário, reserva de emergência, maior gasto com transporte (Uber, 99 e outros apps) e gastos por categoria, com a parte de cada uma. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
 
 ![Início](docs/screenshots/inicio.png)
 
+Em **Quanto sobra?**, o detalhe mostra as receitas e o que é descontado: as economias, com o que cada uma paga, e as contas que nenhuma economia paga.
+
+![Quanto sobra?](docs/screenshots/quanto-sobra.png)
+
 ### Contas
-O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. Uma conta pode se repetir **todo mês**, ser **parcelada** ou **pontual**, cobrada uma vez só, na data que você escolher. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
+O que há para pagar em cada mês, com a data do vencimento e o andamento das parcelas. Uma conta pode se repetir **todo mês**, ser **parcelada** ou **pontual**, cobrada uma vez só, na data que você escolher. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
 - **visto verde:** paga;
 - **relógio cinza:** ainda não venceu;
 - **triângulo amarelo:** vence em até dois dias;
-- **calendário vermelho:** venceu e não foi paga.
+- **calendário vermelho:** vence hoje ou já venceu e não foi paga.
 
 ![Contas](docs/screenshots/contas.png)
 
-O botão **+ Cadastrar** (só **+** no celular) cria uma conta; receitas e economias funcionam do mesmo jeito. Nos formulários, cada linha é um campo, e só o ícone do valor é colorido:
+O botão **+ Cadastrar** (só **+** no celular) cria uma conta; receitas e economias funcionam do mesmo jeito. Nos formulários, cada linha é um campo, e só o ícone do valor é colorido. **Salvar** e a lixeira, para excluir, ficam no topo, sempre à vista:
 
 ![Formulário de conta](docs/screenshots/conta.png)
 
@@ -26,7 +30,7 @@ O botão **+ Cadastrar** (só **+** no celular) cria uma conta; receitas e econo
 O que entra todo mês, como salário e renda extra, em verde.
 
 ### Economias
-Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista, ao lado de **+ Cadastrar**, para ver só as economias e o saldo dele. O banco pode ser cadastrado junto com a economia, em **+ Novo Banco**.
+Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga, além de quanto sobra para guardar; clique nesse valor para ver o detalhe. Escolha um banco na lista, ao lado de **+ Cadastrar**, para ver só as economias e o saldo dele. O banco pode ser cadastrado junto com a economia, em **+ Novo Banco**.
 
 ![Economias](docs/screenshots/economias.png)
 
