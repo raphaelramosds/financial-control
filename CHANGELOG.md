@@ -4,7 +4,7 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.9.0] - 2026-12-30
 
 ### Adicionado
 - Botão **Pular** no tour guiado: encerra o tour e volta para a **Ajuda**.
