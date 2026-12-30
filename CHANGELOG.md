@@ -4,6 +4,25 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.6.0] - 2026-12-30
+
+### Adicionado
+- **Fatura do cartão**: importe a fatura do cartão ou o extrato da conta do Nubank, em CSV. O app identifica o tipo do arquivo e mostra o total gasto, os gastos por categoria, a evolução mês a mês e, no cartão, as parcelas que faltam pagar. O que não for identificado aparece numa lista para você escolher a categoria, que passa a valer para o estabelecimento. Ao abrir uma categoria, dá para buscar os lançamentos pelo nome.
+- **Ajuda**, nos três pontos do menu: um manual de uso, com o passo a passo de cada tela. Também abre em `/manual`, mesmo antes de entrar.
+- A tela **Fatura do cartão** tem a lista dos bancos aceitos, por enquanto só o Nubank.
+- No **Início**, o cartão **Fatura do cartão** mostra o total da mais recente de cada banco e abre essa tela.
+
+### Alterado
+- O app tem um **novo logotipo**, uma carteira sobre fundo verde: no ícone da aba, do app instalado e da janela e nas telas de abertura e de entrada.
+- O **transporte** guardado pelas economias e o da planilha passam a vir das faturas do cartão. Os valores lançados à mão continuam valendo para os meses anteriores à primeira fatura importada.
+- No **Início**, **Quanto sobra?** e **Quanto guardar por mês?** têm o mesmo fundo dos outros cartões; a cor fica só no ícone. O valor de **Quanto sobra?** aparece em verde, ou em vermelho quando falta, e o ícone de **Evolução do saldo bancário** também é verde. **Evolução do saldo bancário** passou para o lado de **Quanto sobra?**, e o ícone de **Quanto guardar por mês?** é azul.
+- No formulário da **economia**, a lista de contas não mostra mais as que outra economia já paga.
+- No **menu**, o item atual é marcado em verde, e o item sob o mouse não ganha mais fundo; o ícone continua crescendo.
+
+### Removido
+- O cartão **Maior gasto com transporte** e a tela para lançar esses gastos à mão.
+- Em **Editar conta**, o campo **Paga pela economia**. A escolha continua em **Economias**, e as contas já ligadas a uma economia não mudam.
+
 ## [2.5.1] - 2026-12-30
 
 ### Alterado
