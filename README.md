@@ -13,6 +13,7 @@ O resumo do mês em números: reserva de emergência, quanto sobra, quanto guard
 O que há para pagar em cada mês, com o dia do vencimento e o andamento das parcelas. Uma conta pode se repetir **todo mês**, ser **parcelada** ou **pontual**, cobrada uma vez só, na data que você escolher. **Clique numa conta** para editar ou excluir e no círculo dela para marcar como paga:
 - **visto verde:** paga;
 - **relógio cinza:** ainda não venceu;
+- **triângulo amarelo:** vence em até dois dias;
 - **calendário vermelho:** venceu e não foi paga.
 
 ![Contas](docs/screenshots/contas.png)

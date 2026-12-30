@@ -1,4 +1,4 @@
-import { CalendarX, Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
+import { CalendarX, Check, ChevronLeft, ChevronRight, Clock, TriangleAlert } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { MES_REGEX, mesAnterior, mesAtual, mesLabel, proximoMes, type Mes } from '@shared/month'
@@ -41,9 +41,10 @@ function SeletorMes({ mes, onChange }: { mes: Mes; onChange: (mes: Mes) => void 
 
 /** O círculo de cada situação. */
 const SITUACAO = {
-  paga: { icone: Check, cor: 'border-positive text-positive', rotulo: 'Paga' },
-  a_vencer: { icone: Clock, cor: 'border-muted text-muted', rotulo: 'A vencer' },
-  vencida: { icone: CalendarX, cor: 'border-negative text-negative', rotulo: 'Vencida e não paga' }
+  paga: { icone: Check, cor: 'bg-positive/20 text-positive', rotulo: 'Paga' },
+  a_vencer: { icone: Clock, cor: 'bg-muted/20 text-muted', rotulo: 'A vencer' },
+  vence_em_breve: { icone: TriangleAlert, cor: 'bg-alerta/20 text-alerta', rotulo: 'Vence em até dois dias' },
+  vencida: { icone: CalendarX, cor: 'bg-negative/20 text-negative', rotulo: 'Vencida e não paga' }
 }
 
 /** Conta do mês: o círculo mostra a situação e, ao clicar, marca ou desmarca como paga; o resto da linha abre a conta. */
@@ -55,7 +56,7 @@ function LinhaConta({ conta, mes, paga, onMarcar }: { conta: ContaFixa; mes: Mes
         <input type="checkbox" className="peer sr-only" checked={paga} onChange={(e) => onMarcar(e.target.checked)} aria-label={`${conta.descricao}: paga`} />
         <span
           className={cn(
-            'flex h-7 w-7 shrink-0 items-center sm:h-9 sm:w-9 justify-center rounded-full border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
+            'flex h-7 w-7 shrink-0 items-center sm:h-9 sm:w-9 justify-center rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary',
             cor
           )}
           aria-hidden

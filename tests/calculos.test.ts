@@ -160,7 +160,12 @@ describe('situação da conta no mês', () => {
   const em = (ano: number, mes: number, dia: number) => new Date(ano, mes - 1, dia, 23, 59)
 
   it('fica a vencer até a véspera e vence no dia', () => {
-    expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 9))).toBe('a_vencer')
+    expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 7))).toBe('a_vencer')
+    expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 8))).toBe('vence_em_breve')
+    expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 9))).toBe('vence_em_breve')
+    expect(situacaoConta(conta(10), '2026-12', true, em(2026, 12, 9))).toBe('paga')
+    expect(situacaoConta(conta(2), '2027-01', false, em(2026, 12, 30))).toBe('a_vencer')
+    expect(situacaoConta(conta(2), '2027-01', false, em(2026, 12, 31))).toBe('vence_em_breve')
     expect(situacaoConta(conta(10), '2026-12', false, em(2026, 12, 10))).toBe('vencida')
     expect(situacaoConta(conta(10), '2026-11', false, em(2026, 12, 1))).toBe('vencida')
     expect(situacaoConta(conta(10), '2027-01', false, em(2026, 12, 31))).toBe('a_vencer')
@@ -169,9 +174,9 @@ describe('situação da conta no mês', () => {
 
   it('dia 31 (ou não informado) vence no último dia dos meses curtos', () => {
     for (const dia of [31, null]) {
-      expect(situacaoConta(conta(dia), '2027-02', false, em(2027, 2, 27))).toBe('a_vencer')
+      expect(situacaoConta(conta(dia), '2027-02', false, em(2027, 2, 27))).toBe('vence_em_breve')
       expect(situacaoConta(conta(dia), '2027-02', false, em(2027, 2, 28))).toBe('vencida')
-      expect(situacaoConta(conta(dia), '2028-02', false, em(2028, 2, 28))).toBe('a_vencer')
+      expect(situacaoConta(conta(dia), '2028-02', false, em(2028, 2, 28))).toBe('vence_em_breve')
     }
   })
 })
