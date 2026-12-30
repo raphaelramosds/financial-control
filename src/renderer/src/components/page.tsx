@@ -35,7 +35,7 @@ export function BotaoNovo({ nome, para }: { nome: string; para: string }) {
 export function Page({ title, pai, acao, acoesFormulario, children }: { title: string; pai?: string; acao?: ReactNode; acoesFormulario?: ReactNode; children: ReactNode }) {
   const Icone = telaAtual(useLocation().pathname)?.icon
   return (
-    <div className="mx-auto flex min-h-full max-w-7xl flex-col px-2 py-2 sm:px-5 sm:pt-3 sm:pb-3 desk:px-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-2 py-2 sm:px-5 sm:pt-3 sm:pb-3 desk:px-8">
       <div className="@container flex flex-1 flex-col rounded-2xl bg-surface px-3 sm:px-5">
         <header
           className={cn(

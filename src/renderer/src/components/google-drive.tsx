@@ -4,7 +4,7 @@ import { cn } from '@renderer/lib/utils'
 import type { DadosNoDrive, ResultadoSincronizacao, SessaoGoogle } from '@shared/types'
 import { api, APARELHO, useAcao, web } from '@renderer/lib/api'
 import { CONCLUA_LOGIN, dataHora, useEntrar, useSessaoGoogle } from '@renderer/lib/google'
-import { classeDock, classeIconeDock } from './dock'
+import { classeItemMais } from './dock'
 import { useToast } from './toast'
 import { Button, Card, CardHeader, Dialog } from './ui'
 
@@ -73,31 +73,27 @@ export function useSincronizar() {
 
 type Sincronizar = ReturnType<typeof useSincronizar>
 
-/** No dock: o envio para o Drive ou, para o visitante, o convite para entrar. O nome completo e a situação aparecem ao passar o mouse. */
+/** No submenu: o envio para o Drive, com a situação da cópia, ou, para o visitante, o convite para entrar. */
 export function SincronizarDados({ entrar, sincronizar }: { entrar: Entrar; sincronizar: Sincronizar }) {
   const { data: sessao } = useSessaoGoogle()
   if (sessao?.visitante) {
-    const nome = entrar.isPending ? 'Cancelar login' : 'Entrar com o Google'
     return (
-      <button type="button" className={classeDock} aria-label={nome} title={nome} onClick={() => (entrar.isPending ? void api.google.cancelarLogin() : entrar.mutate([]))}>
-        <span className={cn(classeIconeDock, 'grid place-items-center rounded-full bg-white')}>
+      <button type="button" className={classeItemMais} onClick={() => (entrar.isPending ? void api.google.cancelarLogin() : entrar.mutate([]))}>
+        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white">
           <IconeGoogle className="h-3.5 w-3.5" />
         </span>
-        {entrar.isPending ? 'Cancelar' : 'Entrar'}
+        {entrar.isPending ? 'Cancelar login' : 'Entrar com o Google'}
       </button>
     )
   }
   if (!sessao?.email) return null
-  const { enviando } = sincronizar
-  const pendente = sessao.alteracoesPendentes && !enviando
-  const rotulo = `Salvar no Google Drive. ${situacao(sessao)}`
   return (
-    <button type="button" className={classeDock} aria-label={rotulo} title={rotulo} onClick={sincronizar.pedir} disabled={enviando}>
-      <span className="relative">
-        <CloudUpload className={classeIconeDock} aria-hidden />
-        {pendente && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-menu-alerta ring-2 ring-menu" aria-hidden />}
+    <button type="button" className={classeItemMais} onClick={sincronizar.pedir} disabled={sincronizar.enviando}>
+      <CloudUpload className="h-5 w-5 shrink-0" aria-hidden />
+      <span className="min-w-0">
+        <span className="block">{sincronizar.enviando ? 'Salvando…' : 'Salvar no Drive'}</span>
+        <span className="block text-xs font-normal text-muted">{situacao(sessao)}</span>
       </span>
-      {enviando ? 'Salvando…' : 'Drive'}
     </button>
   )
 }
@@ -183,7 +179,7 @@ export function GoogleDriveCard() {
   const consultar = useAcao(async () => {
     const r = await api.google.consultar()
     if (r) setDados(r)
-    else toast.erro('Ainda não há dados no seu Google Drive. Use "Drive", no menu, para enviar os deste ' + APARELHO + '.')
+    else toast.erro('Ainda não há dados no seu Google Drive. Use "Salvar no Drive", nos três pontos do menu, para enviar os deste ' + APARELHO + '.')
   })
   const recuperar = useAcao(async (revisao: string) => {
     await api.google.recuperar(revisao)
@@ -218,7 +214,7 @@ export function GoogleDriveCard() {
       />
       <div className="space-y-4 p-4 sm:p-5">
         <p className="text-sm text-muted">
-          O que você cadastra fica salvo neste {APARELHO}. O botão &quot;Drive&quot;, no menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
+          O que você cadastra fica salvo neste {APARELHO}. A opção &quot;Salvar no Drive&quot;, nos três pontos do menu, guarda uma cópia na sua conta, para recuperar se trocar de aparelho ou perder os dados.
         </p>
         {sessao.precisaEntrarDeNovo && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-md bg-negative/15 px-3 py-2.5 text-sm text-foreground">

@@ -1,7 +1,7 @@
 import { LogOut } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
-import { classeDock, classeIconeDock, Dock } from './components/dock'
+import { classeDock, classeIconeDock, classeItemMais, Dock } from './components/dock'
 import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
 import { animarEntrada } from './lib/animacao'
@@ -27,7 +27,6 @@ function LinkNav({ to, label, icon: Icon }: ItemNav) {
   return (
     <Link to={to} aria-label={label} title={label} aria-current={ativo ? 'page' : undefined} className={classeDock}>
       <Icon className={classeIconeDock} aria-hidden />
-      {label}
     </Link>
   )
 }
@@ -71,30 +70,13 @@ function Shell() {
   const { pathname } = useLocation()
   const entrar = useEntrar()
   const sincronizar = useSincronizar()
+  const { data: sessao } = useSessaoGoogle()
   return (
     <>
       {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o topo dos formulários e o campo em uso ficarem à vista */}
       <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
-        <Dock
-          aviso={entrar.isPending ? CONCLUA_LOGIN : undefined}
-          telas={PRINCIPAIS.map((i) => (
-            <LinkNav key={i.to} {...i} />
-          ))}
-          acoes={
-            <>
-              <SincronizarDados entrar={entrar} sincronizar={sincronizar} />
-              <LinkNav {...CONFIGURACOES} />
-              {!web && (
-                <button type="button" onClick={() => void api.app.sair()} aria-label="Sair da aplicação" title="Sair da aplicação" className={classeDock}>
-                  <LogOut className={classeIconeDock} aria-hidden />
-                  Sair
-                </button>
-              )}
-            </>
-          }
-        />
-        <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-x-hidden overflow-y-auto sm:[scrollbar-gutter:stable]">
-          <div ref={transicao} className="h-full">
+        <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-x-hidden overflow-y-auto pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:[scrollbar-gutter:stable]">
+          <div ref={transicao} className="flex min-h-full flex-col">
             <Routes>
               <Route path="/inicio" element={<InicioPage />} />
               <Route path="/contas" element={<ContasPage />} />
@@ -112,6 +94,29 @@ function Shell() {
             </Routes>
           </div>
         </main>
+        <Dock
+          aviso={entrar.isPending ? CONCLUA_LOGIN : sincronizar.enviando ? 'Salvando no Google Drive…' : undefined}
+          pendente={!!(sessao?.email && sessao.alteracoesPendentes && !sincronizar.enviando)}
+          maisAtual={telaAtual(pathname) === CONFIGURACOES}
+          telas={PRINCIPAIS.filter((i) => !i.foraDoMenu).map((i) => (
+            <LinkNav key={i.to} {...i} />
+          ))}
+          mais={
+            <>
+              <SincronizarDados entrar={entrar} sincronizar={sincronizar} />
+              <Link to={CONFIGURACOES.to} aria-current={telaAtual(pathname) === CONFIGURACOES ? 'page' : undefined} className={classeItemMais}>
+                <CONFIGURACOES.icon className="h-5 w-5 shrink-0" aria-hidden />
+                {CONFIGURACOES.label}
+              </Link>
+              {!web && (
+                <button type="button" onClick={() => void api.app.sair()} className={classeItemMais}>
+                  <LogOut className="h-5 w-5 shrink-0" aria-hidden />
+                  Sair da aplicação
+                </button>
+              )}
+            </>
+          }
+        />
       </div>
       <EnvioDialog sincronizar={sincronizar} />
       <ConflitoDialog sincronizar={sincronizar} />

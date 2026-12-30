@@ -11,7 +11,7 @@
 }
 
 /*
- * Tema escuro (o padrão); o claro vem logo abaixo e a troca fica em lib/tema.ts. Nos dois, a página, o container de cada tela e as janelas têm a mesma cor de fundo. O menu é verde. Os cartões têm a cor do container e se separam pela borda.
+ * Tema escuro (o padrão); o claro vem logo abaixo e a troca fica em lib/tema.ts. Nos dois, a página, o container de cada tela e as janelas têm a mesma cor de fundo. Os cartões têm a cor do container e se separam pela borda.
  * A cor fica para o que importa: valores, botões, o menu e o ícone do campo principal.
  */
 @theme {
@@ -35,11 +35,10 @@
   /* Cartões e categorias do Início, junto com o verde (positive). As três se distinguem também para quem é daltônico. */
   --color-azul: #2f7fe0;
   --color-amarelo: #d28e05;
-  /* Menu verde nos dois temas e em todas as telas. */
-  --color-menu: #14532d;
-  --color-menu-texto: #e6f4ec;
-  --color-menu-atual: #0a3018;
-  --color-menu-atual-texto: #ffffff;
+  /* Barra do menu: cinza translúcido, mais claro que o fundo; o que rola por trás aparece desfocado. */
+  --color-menu: rgb(38 38 38 / 0.65);
+  --color-menu-texto: #f0f0f0;
+  --color-menu-atual: rgb(255 255 255 / 0.14);
   --color-menu-alerta: #fcd34d;
   --radius-campo: 10px;
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -76,9 +75,10 @@
   --color-alerta: #92400e;
   --color-azul: #2a78d6;
   --color-amarelo: #a66a00;
-  --color-menu: #166534;
-  --color-menu-texto: #ffffff;
-  --color-menu-atual: #0d3d20;
+  --color-menu: rgb(255 255 255 / 0.7);
+  --color-menu-texto: #262626;
+  --color-menu-atual: rgb(0 0 0 / 0.08);
+  --color-menu-alerta: #c2740a;
 }
 [data-tema='claro'] [data-paleta='contas'] {
   --color-primary: #b91c1c;

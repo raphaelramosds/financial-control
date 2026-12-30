@@ -163,7 +163,7 @@ export function InicioPage() {
       <div className="space-y-4">
         {/* no celular, dois a dois, com o último na linha toda; com mais largura, dois em cima e três embaixo */}
         <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-6 @2xl:gap-4 *:@2xl:col-span-2">
-          <StatCard className="@2xl:col-span-3!" icone={HandCoins} preenchido={o.quantoSobra < 0 ? 'vermelho' : 'verde'} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Suas receitas, menos contas fixas e economias" onClick={() => setSobraAberta(true)} rotuloClique="Ver como se chega a quanto sobra" />
+          <StatCard className="@2xl:col-span-3!" icone={HandCoins} cor="verde" tom={o.quantoSobra < 0 ? 'negativo' : undefined} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Suas receitas, menos contas fixas e economias" onClick={() => setSobraAberta(true)} rotuloClique="Ver como se chega a quanto sobra" />
           <StatCard className="@2xl:col-span-3!" icone={PiggyBank} cor="verde" titulo="Quanto guardar por mês?" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
           <StatCard
             icone={ChartNoAxesCombined}
@@ -179,9 +179,7 @@ export function InicioPage() {
             onClick={() => navegar('/saldos')}
             rotuloClique="Abrir Saldos por mês"
           />
-          <StatCard icone={ShieldCheck} cor="amarelo" semFundo titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
           <StatCard
-            className="col-span-2"
             icone={Car}
             cor="amarelo"
             semFundo
@@ -191,6 +189,7 @@ export function InicioPage() {
             onClick={() => navegar('/transporte')}
             rotuloClique="Abrir Transporte por aplicativo"
           />
+          <StatCard className="col-span-2" icone={ShieldCheck} cor="amarelo" semFundo titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
         </div>
         <GastosPorCategoria categorias={porCategoria} onAbrir={() => setDetalhado(true)} />
       </div>
