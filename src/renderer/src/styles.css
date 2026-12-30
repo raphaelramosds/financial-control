@@ -32,6 +32,9 @@
   --color-positive: #74c69d;
   --color-negative: #f08080;
   --color-alerta: #fcd34d;
+  /* Cartões e categorias do Início, junto com o verde (positive). As três se distinguem também para quem é daltônico. */
+  --color-azul: #2f7fe0;
+  --color-amarelo: #d28e05;
   /* Menu verde nos dois temas e em todas as telas. */
   --color-menu: #14532d;
   --color-menu-texto: #e6f4ec;
@@ -57,7 +60,9 @@
   scrollbar-color: var(--color-contorno) transparent;
 }
 
-:root[data-tema='claro'] {
+/* .tema-claro: um cartão branco também no tema escuro, com textos e cores que se leem nele. */
+:root[data-tema='claro'],
+.tema-claro {
   color-scheme: light;
   --color-background: #ffffff;
   --color-surface: #ffffff;
@@ -71,6 +76,8 @@
   --color-positive: #166534;
   --color-negative: #b91c1c;
   --color-alerta: #92400e;
+  --color-azul: #2a78d6;
+  --color-amarelo: #a66a00;
   --color-menu: #166534;
   --color-menu-texto: #ffffff;
   --color-menu-atual: #0d3d20;

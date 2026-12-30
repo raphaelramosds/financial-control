@@ -1,8 +1,26 @@
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { formatBRL, type Cents } from '@shared/money'
 import { cn } from '@renderer/lib/utils'
 import { Card } from './ui'
+
+/** Cores dos cartões e das categorias, só três além do cinza: o fundo suave do cartão e o preenchimento forte do ícone. */
+export const CORES = {
+  verde: { fundo: 'bg-positive/20', sobMouse: 'hover:bg-positive/30', cheio: 'bg-positive' },
+  azul: { fundo: 'bg-azul/20', sobMouse: 'hover:bg-azul/30', cheio: 'bg-azul' },
+  amarelo: { fundo: 'bg-amarelo/20', sobMouse: 'hover:bg-amarelo/30', cheio: 'bg-amarelo' },
+  cinza: { fundo: 'bg-muted/20', sobMouse: 'hover:bg-muted/30', cheio: 'bg-muted' }
+}
+export type Cor = keyof typeof CORES
+
+/** Ícone num círculo cheio, como o do valor nos formulários. */
+export function IconeCor({ icone: Icone, className }: { icone: LucideIcon; className?: string }) {
+  return (
+    <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-full text-primary-foreground', className)} aria-hidden>
+      <Icone className="h-5 w-5" />
+    </span>
+  )
+}
 
 export function StatCard({
   titulo,
@@ -10,8 +28,12 @@ export function StatCard({
   detalhe,
   tom,
   preenchido,
+  icone,
+  cor,
+  branco,
   onClick,
-  rotuloClique
+  rotuloClique,
+  className
 }: {
   titulo: string
   valor: ReactNode
@@ -19,9 +41,15 @@ export function StatCard({
   tom?: 'positivo' | 'negativo'
   /** Cartão com fundo colorido (destaque): verde, ou vermelho para valores negativos. */
   preenchido?: 'verde' | 'vermelho'
+  icone?: LucideIcon
+  /** Fundo suave e ícone nesta cor. */
+  cor?: Cor
+  /** Fundo branco nos dois temas; a cor fica só no ícone. */
+  branco?: boolean
   /** Torna o cartão clicável (ex.: abrir a tela com o detalhe). */
   onClick?: () => void
   rotuloClique?: string
+  className?: string
 }) {
   const clicavel = onClick
     ? {
@@ -43,15 +71,25 @@ export function StatCard({
       {...clicavel}
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
-        onClick && 'cursor-pointer transition-colors hover:bg-elevado/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
-        preenchido === 'verde' && 'border-transparent bg-primary text-primary-foreground', preenchido === 'vermelho' && 'border-transparent bg-negative text-primary-foreground'
+        branco ? 'tema-claro text-foreground' : cor && cn('border-transparent', CORES[cor].fundo),
+        onClick && cn('cursor-pointer transition-colors', cor && !branco ? CORES[cor].sobMouse : 'hover:bg-elevado/50'),
+        onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
+        preenchido === 'verde' && 'border-transparent bg-primary text-primary-foreground',
+        preenchido === 'vermelho' && 'border-transparent bg-negative text-primary-foreground',
+        className
       )}
     >
-      <p className={cn('flex items-center justify-between gap-2 text-sm', preenchido ? 'text-primary-foreground/80' : 'text-muted')}>
+      {icone && (
+        <div className="mb-3 flex items-start justify-between">
+          <IconeCor icone={icone} className={preenchido ? 'bg-primary-foreground/15' : cor && CORES[cor].cheio} />
+          {onClick && <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted" aria-hidden />}
+        </div>
+      )}
+      <p className={cn('flex items-center justify-between gap-2 text-sm', preenchido ? 'text-primary-foreground/80' : cor ? 'font-medium text-foreground' : 'text-muted')}>
         {titulo}
-        {onClick && <ChevronRight className="-mr-1 h-5 w-5 shrink-0" aria-hidden />}
+        {!icone && onClick && <ChevronRight className="-mr-1 h-5 w-5 shrink-0" aria-hidden />}
       </p>
-      <p className={cn('mt-1 text-base font-bold tabular @[8rem]:text-lg @[10rem]:text-2xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
+      <p className={cn('mt-1 text-base font-bold tabular @[8rem]:text-lg @[10rem]:text-2xl', preenchido && '@[10rem]:text-3xl', !preenchido && tom === 'positivo' && 'text-positive', !preenchido && tom === 'negativo' && 'text-negative')}>{valor}</p>
       {detalhe && <div className={cn('mt-1 text-sm', preenchido ? 'text-primary-foreground/80' : 'text-muted')}>{detalhe}</div>}
     </Card>
   )

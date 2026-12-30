@@ -1,12 +1,13 @@
-import { ChevronRight } from 'lucide-react'
+import { Banknote, CalendarSync, Car, ChartNoAxesCombined, ChartPie, ChevronRight, CreditCard, HandCoins, PiggyBank, ShieldCheck, Tag, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
 import { andamentoParcelas, valorNoMes } from '@shared/parcelas'
-import { Evolucao, StatCard } from '@renderer/components/indicadores'
+import type { TipoCategoria } from '@shared/schemas'
+import { CORES, Evolucao, IconeCor, StatCard, type Cor } from '@renderer/components/indicadores'
 import { Carregando, Page } from '@renderer/components/page'
-import { Card, CardHeader, Dialog, EmptyState } from '@renderer/components/ui'
+import { Card, Dialog, EmptyState } from '@renderer/components/ui'
 import { useCategorias, useConfig, useDashboard } from '@renderer/lib/api'
 import { cobradaNoMes, plural } from '@renderer/lib/contas'
 import { CLIQUE, cn } from '@renderer/lib/utils'
@@ -19,41 +20,73 @@ interface Item {
   parcela?: string | null
 }
 interface Categoria extends Item {
+  tipo: TipoCategoria
   contas: Item[]
 }
 
 const doMaiorAoMenor = (a: Item, b: Item) => b.valor - a.valor || a.nome.localeCompare(b.nome)
 const somar = (itens: Item[]): Cents => itens.reduce((s, x) => s + x.valor, 0)
 
-/** Lista curta de nomes e valores, com o total no fim. Com `onAbrir`, o cartão inteiro abre o detalhe. */
-function Resumo({ titulo, itens, vazio, onAbrir }: { titulo: string; itens: Item[]; vazio: string; onAbrir?: () => void }) {
-  const clicavel = onAbrir && itens.length > 0
+const POR_TIPO: Record<TipoCategoria, { icone: LucideIcon; cor: Cor }> = {
+  a_vista: { icone: Banknote, cor: 'azul' },
+  a_prazo: { icone: CreditCard, cor: 'amarelo' },
+  assinatura: { icone: CalendarSync, cor: 'verde' },
+  outro: { icone: Tag, cor: 'cinza' }
+}
+
+/** As categorias do mês: a barra mostra a parte de cada uma no total e, abaixo, os valores. O cartão inteiro abre o detalhe. */
+function GastosPorCategoria({ categorias, onAbrir }: { categorias: Categoria[]; onAbrir: () => void }) {
+  const total = somar(categorias)
+  const clicavel = categorias.length > 0
+  const parte = (c: Categoria) => `${total > 0 ? Math.round((c.valor / total) * 100) : 0}%`
   return (
-    <Card className={cn(clicavel && 'relative hover:bg-elevado/50')}>
-      <CardHeader
-        title={
-          clicavel ? (
+    <Card className={cn(clicavel && 'relative transition-colors hover:bg-elevado/50')}>
+      <div className="flex items-center gap-3 px-4 pt-4 sm:px-5">
+        <IconeCor icone={ChartPie} className="bg-muted" />
+        <h2 className="min-w-0 flex-1 text-base font-bold">
+          {clicavel ? (
             // o ::after estende o botão por todo o cartão
-            <button type="button" onClick={onAbrir} className="cursor-pointer after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">
-              {titulo}
+            <button type="button" onClick={onAbrir} className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary">
+              Gastos por categoria
             </button>
           ) : (
-            titulo
-          )
-        }
-        actions={clicavel && <ChevronRight className="-mr-1 h-5 w-5 text-muted" aria-hidden />}
-      />
-      {itens.length === 0 ? (
-        <EmptyState>{vazio}</EmptyState>
+            'Gastos por categoria'
+          )}
+        </h2>
+        {clicavel && (
+          <>
+            <span className="shrink-0 text-lg font-bold tabular">{formatBRL(total)}</span>
+            <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted" aria-hidden />
+          </>
+        )}
+      </div>
+      {!clicavel ? (
+        <EmptyState>Nenhuma conta neste mês.</EmptyState>
       ) : (
-        <dl className="divide-y divide-border px-4 sm:px-5">
-          {[...itens, { id: 0, nome: 'Total', valor: somar(itens) }].map((x) => (
-            <div key={x.id} className="flex items-center justify-between gap-3 py-3 last:font-bold">
-              <dt className="min-w-0 break-words">{x.nome}</dt>
-              <dd className="shrink-0 font-semibold tabular">{formatBRL(x.valor)}</dd>
-            </div>
-          ))}
-        </dl>
+        <>
+          {/* os mesmos números estão na lista abaixo */}
+          <div className="mx-4 mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full sm:mx-5" aria-hidden>
+            {categorias
+              .filter((c) => c.valor > 0)
+              .map((c) => (
+                <span key={c.id} className={CORES[POR_TIPO[c.tipo].cor].cheio} style={{ flex: `${c.valor} 0 0` }} />
+              ))}
+          </div>
+          <dl className="divide-y divide-border px-4 py-1 sm:px-5">
+            {categorias.map((c) => (
+              <div key={c.id} className="flex items-center gap-3 py-3">
+                <dt className="flex min-w-0 flex-1 items-center gap-3">
+                  <IconeCor icone={POR_TIPO[c.tipo].icone} className={CORES[POR_TIPO[c.tipo].cor].cheio} />
+                  <span className="min-w-0 break-words">{c.nome}</span>
+                </dt>
+                <dd className="shrink-0 text-right">
+                  <span className="block font-semibold tabular">{formatBRL(c.valor)}</span>
+                  <span className="block text-sm text-muted tabular">{parte(c)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
       )}
     </Card>
   )
@@ -67,7 +100,8 @@ function DetalheCategorias({ aberto, categorias, onFechar }: { aberto: boolean; 
         {categorias.map((cat) => (
           <section key={cat.id} aria-labelledby={`categoria-${cat.id}`}>
             <div className="flex items-center justify-between gap-3 border-b border-border py-2 text-base font-bold">
-              <h3 id={`categoria-${cat.id}`} className="min-w-0 break-words">
+              <IconeCor icone={POR_TIPO[cat.tipo].icone} className={CORES[POR_TIPO[cat.tipo].cor].cheio} />
+              <h3 id={`categoria-${cat.id}`} className="min-w-0 flex-1 break-words">
                 {cat.nome}
               </h3>
               <span className="shrink-0 tabular">{formatBRL(cat.valor)}</span>
@@ -118,16 +152,21 @@ export function InicioPage() {
         .filter((c) => c.categoriaId === cat.id)
         .map((c): Item => ({ id: c.id, nome: c.descricao, valor: valorNoMes(c, o.mes), parcela: andamentoParcelas(c, o.mes, mesLabel) }))
         .sort(doMaiorAoMenor)
-      return { id: cat.id, nome: cat.nome, valor: somar(itens), contas: itens }
+      return { id: cat.id, nome: cat.nome, tipo: cat.tipo, valor: somar(itens), contas: itens }
     })
     .filter((cat) => cat.contas.length > 0)
     .sort(doMaiorAoMenor)
   return (
     <Page title="Início">
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
-          <StatCard titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} tom={o.quantoSobra < 0 ? 'negativo' : 'positivo'} detalhe="Receitas − contas − dinheiro guardado" />
+        {/* no celular, "Quanto sobra?" ocupa a linha toda e os outros ficam dois a dois */}
+        <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-6 @2xl:gap-4 *:@2xl:col-span-2">
+          <StatCard className="col-span-2 @2xl:col-span-3!" icone={HandCoins} preenchido={o.quantoSobra < 0 ? 'vermelho' : 'verde'} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Receitas − contas − dinheiro guardado" />
           <StatCard
+            className="@2xl:col-span-3!"
+            icone={ChartNoAxesCombined}
+            cor="azul"
+            branco
             titulo="Evolução do saldo bancário"
             valor={<Evolucao valor={s.evolucao} />}
             detalhe={
@@ -138,11 +177,11 @@ export function InicioPage() {
             onClick={() => navegar('/saldos')}
             rotuloClique="Abrir Saldos por mês"
           />
-        </div>
-        <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-3">
-          <StatCard titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
-          <StatCard titulo="Quanto guardar no mês" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
+          <StatCard icone={PiggyBank} cor="verde" titulo="Quanto guardar no mês" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
+          <StatCard icone={ShieldCheck} cor="amarelo" titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
           <StatCard
+            icone={Car}
+            cor="amarelo"
             titulo="Maior gasto com transporte"
             valor={maior ? formatBRL(maior.total) : '—'}
             detalhe={maior ? `Uber, 99 e outros apps, em ${mesLabel(maior.mes)}` : `${CLIQUE} para lançar o que você gasta com Uber, 99 e outros apps`}
@@ -150,7 +189,7 @@ export function InicioPage() {
             rotuloClique="Abrir Transporte por aplicativo"
           />
         </div>
-        <Resumo titulo="Gastos por categoria" itens={porCategoria} vazio="Nenhuma conta neste mês." onAbrir={() => setDetalhado(true)} />
+        <GastosPorCategoria categorias={porCategoria} onAbrir={() => setDetalhado(true)} />
       </div>
       <DetalheCategorias aberto={detalhado} categorias={porCategoria} onFechar={() => setDetalhado(false)} />
     </Page>
