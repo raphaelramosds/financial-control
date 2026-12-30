@@ -166,26 +166,28 @@ export function EconomiasPage() {
         <Carregando />
       ) : (
         <div ref={conteudo} className="space-y-5">
-          <Destaque
-            rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
-            valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
-            detalhe={
-              <>
-                Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas. Quanto sobra para guardar:{' '}
-                <button
-                  type="button"
-                  title="Ver como se chega a este valor"
-                  onClick={() => setSobraAberta(true)}
-                  className={cn(
-                    'relative cursor-pointer whitespace-nowrap font-bold tabular underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:outline-2 focus-visible:outline-offset-2',
-                    resumo.quantoSobra < 0 ? 'text-negative' : 'text-positive'
-                  )}
-                >
-                  {formatBRL(resumo.quantoSobra)}
-                </button>
-              </>
-            }
-          />
+          <div data-tour="total-economias">
+            <Destaque
+              rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
+              valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
+              detalhe={
+                <>
+                  Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas. Quanto sobra para guardar:{' '}
+                  <button
+                    type="button"
+                    title="Ver como se chega a este valor"
+                    onClick={() => setSobraAberta(true)}
+                    className={cn(
+                      'relative cursor-pointer whitespace-nowrap font-bold tabular underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:outline-2 focus-visible:outline-offset-2',
+                      resumo.quantoSobra < 0 ? 'text-negative' : 'text-positive'
+                    )}
+                  >
+                    {formatBRL(resumo.quantoSobra)}
+                  </button>
+                </>
+              }
+            />
+          </div>
           {escolhido ? (
             <BancoCard banco={escolhido} economias={doBanco(escolhido.id)} contas={contas} saldos={saldos} />
           ) : (

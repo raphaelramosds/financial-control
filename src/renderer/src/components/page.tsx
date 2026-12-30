@@ -19,7 +19,7 @@ function BotaoVoltar({ pai }: { pai: string }) {
 export function BotaoNovo({ nome, para }: { nome: string; para: string }) {
   return (
     <Button asChild size="icon" className="shrink-0 sm:w-auto sm:px-4">
-      <Link to={para} aria-label={`Cadastrar ${nome.toLowerCase()}`} title={nome}>
+      <Link to={para} aria-label={`Cadastrar ${nome.toLowerCase()}`} title={nome} data-tour="novo">
         <Plus className="h-6 w-6" aria-hidden />
         <span className="max-sm:hidden">Cadastrar</span>
       </Link>
@@ -93,7 +93,7 @@ export function AcoesFormulario({
           <IconeExcluir className="h-6 w-6" />
         </Button>
       )}
-      <Button type={form ? 'submit' : 'button'} className="shrink-0 max-sm:px-3" form={form} onClick={onSalvar} disabled={ocupado}>
+      <Button data-tour="salvar" type={form ? 'submit' : 'button'} className="shrink-0 max-sm:px-3" form={form} onClick={onSalvar} disabled={ocupado}>
         {salvando ? 'Salvando…' : 'Salvar'}
       </Button>
     </>

@@ -119,6 +119,7 @@ export function LinhaCampo({
 }) {
   return (
     <Como
+      data-tour={`campo:${label}`}
       className={cn(
         'group grid min-h-16 grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 px-4 py-2.5 text-base transition-colors sm:px-5',
         Como === 'label' && 'cursor-pointer hover:bg-elevado/50 has-focus-visible:bg-elevado/50',

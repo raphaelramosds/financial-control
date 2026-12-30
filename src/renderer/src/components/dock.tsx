@@ -60,13 +60,14 @@ export function Dock({ telas, mais, maisAtual, pendente, aviso }: { telas: React
             {mais}
           </div>
         )}
-        <div className="flex items-stretch rounded-full border border-foreground/10 bg-menu p-1 shadow-lg backdrop-blur-xl">
+        <div data-tour="menu" className="flex items-stretch rounded-full border border-foreground/10 bg-menu p-1 shadow-lg backdrop-blur-xl">
           <nav aria-label="Principal" className="flex">
             {telas}
           </nav>
           <button
             ref={botao}
             type="button"
+            data-tour="mais"
             className={classeDock}
             aria-label={pendente ? 'Mais opções. Falta salvar no Google Drive' : 'Mais opções'}
             title="Mais opções"

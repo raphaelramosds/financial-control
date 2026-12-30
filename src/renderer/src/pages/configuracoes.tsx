@@ -75,7 +75,7 @@ export function ConfiguracoesPage() {
           </Campos>
         </form>
 
-        <Card>
+        <Card data-tour="backup">
           <CardHeader title="Backup" description={web ? 'Cópias dos dados num arquivo' : 'Cópias dos dados num arquivo deste computador'} />
           {web && (
             <p className="px-4 pt-4 text-sm text-muted sm:px-5 sm:pt-5">

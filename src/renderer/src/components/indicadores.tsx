@@ -31,7 +31,8 @@ export function StatCard({
   cor,
   onClick,
   rotuloClique,
-  className
+  className,
+  tour
 }: {
   titulo: string
   valor: ReactNode
@@ -44,6 +45,8 @@ export function StatCard({
   onClick?: () => void
   rotuloClique?: string
   className?: string
+  /** Nome do cartão nos tours do manual. */
+  tour?: string
 }) {
   const clicavel = onClick
     ? {
@@ -63,6 +66,7 @@ export function StatCard({
   return (
     <Card
       {...clicavel}
+      data-tour={tour}
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
         onClick && 'cursor-pointer transition-colors hover:bg-elevado/50',

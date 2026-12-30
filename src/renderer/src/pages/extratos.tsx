@@ -48,7 +48,7 @@ function BotaoImportar({ onImportado }: { onImportado: (e: Extrato) => void }) {
           if (arquivos.length > 0) importar.mutate([arquivos])
         }}
       />
-      <Button size="icon" className="shrink-0 sm:w-auto sm:px-4" aria-label="Importar extrato" title="Importar extrato" disabled={importar.isPending} onClick={() => campo.current?.click()}>
+      <Button data-tour="importar" size="icon" className="shrink-0 sm:w-auto sm:px-4" aria-label="Importar extrato" title="Importar extrato" disabled={importar.isPending} onClick={() => campo.current?.click()}>
         <Upload className="h-5 w-5" aria-hidden />
         <span className="max-sm:hidden">{importar.isPending ? 'Importando…' : 'Importar'}</span>
       </Button>
@@ -87,7 +87,7 @@ function ACategorizar({ extrato, onCategorizar }: { extrato: Extrato; onCategori
   const inicio = pagina * PENDENCIAS_POR_PAGINA
   const visiveis = lista.slice(inicio, inicio + PENDENCIAS_POR_PAGINA)
   return (
-    <Card>
+    <Card data-tour="a-categorizar">
       <h2>
         <button
           type="button"
@@ -138,7 +138,7 @@ function ACategorizar({ extrato, onCategorizar }: { extrato: Extrato; onCategori
 
 function PorCategoria({ grupos, total, onAbrir }: { grupos: GastoPorCategoria[]; total: number; onAbrir: (c: GastoPorCategoria['categoria']) => void }) {
   return (
-    <Card>
+    <Card data-tour="gastos">
       <CardHeader title="Gastos por categoria" description={`${CLIQUE} numa categoria para ver os lançamentos ou corrigi-los`} />
       <ul className="divide-y divide-border">
         {grupos.map((g) => {
@@ -217,7 +217,7 @@ function Parcelas({ extratos, extrato }: { extratos: Extrato[]; extrato: Extrato
   const compras = parcelasAPagar(extratos, extrato.mes)
   const total = compras.reduce((s, c) => s + c.valorRestante, 0)
   return (
-    <Card>
+    <Card data-tour="parcelas">
       <CardHeader title="Parcelas a pagar" description={compras.length === 0 ? undefined : `Faltam ${formatBRL(total)} depois da fatura de ${mesLabel(extrato.mes)}`} />
       {compras.length === 0 ? (
         <EmptyState>Nenhuma compra parcelada em aberto.</EmptyState>
@@ -270,7 +270,7 @@ function EvolucaoGastos({ extratos, atual, onEscolher }: { extratos: Extrato[]; 
   const marcas = marcasDoEixo(Math.max(...colunas.map((c) => c.soma)))
   const altura = (valor: Cents) => `${(valor / marcas[marcas.length - 1]) * 100}%`
   return (
-    <Card>
+    <Card data-tour="evolucao">
       <CardHeader title="Evolução dos gastos" description={`${CLIQUE} numa coluna para abrir o extrato do mês`} />
       <div className="flex gap-2 px-4 pt-3 sm:px-5">
         {/* o eixo fica parado quando as colunas rolam */}
@@ -359,7 +359,7 @@ function EscolhaTipo({ tipo, onChange }: { tipo: TipoExtrato; onChange: (t: Tipo
 /** Os bancos de que o app lê a fatura. Escolher um mostra só o que é dele. */
 function ListaBancos({ escolhido, onEscolher }: { escolhido: string; onEscolher: (banco: string) => void }) {
   return (
-    <div role="radiogroup" aria-label="Banco" className="mb-4 flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label="Banco" data-tour="bancos" className="mb-4 flex flex-wrap gap-2">
       {BANCOS_EXTRATO.map((b) => (
         <label
           key={b}
@@ -438,7 +438,7 @@ export function ExtratosPage() {
           <EvolucaoGastos extratos={doTipo} atual={extrato} onEscolher={abrir} />
           {grupos.length > 0 ? <PorCategoria grupos={grupos} total={total} onAbrir={(c) => setAberta(c ?? 'pendente')} /> : <EmptyState>Nenhum gasto neste extrato.</EmptyState>}
           {extrato.tipo === 'cartao' && <Parcelas extratos={extratos} extrato={extrato} />}
-          <Button variant="danger" className="w-full" onClick={() => excluir.mutate([extrato])} disabled={excluir.isPending}>
+          <Button data-tour="excluir-fatura" variant="danger" className="w-full" onClick={() => excluir.mutate([extrato])} disabled={excluir.isPending}>
             {extrato.tipo === 'cartao' ? 'Excluir fatura' : 'Excluir extrato'}
           </Button>
         </div>

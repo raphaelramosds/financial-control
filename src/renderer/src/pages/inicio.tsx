@@ -43,7 +43,7 @@ function GastosPorCategoria({ categorias, onAbrir }: { categorias: Categoria[]; 
   const clicavel = categorias.length > 0
   const parte = (c: Categoria) => `${total > 0 ? Math.round((c.valor / total) * 100) : 0}%`
   return (
-    <Card className={cn(clicavel && 'relative transition-colors hover:bg-elevado/50')}>
+    <Card data-tour="categorias" className={cn(clicavel && 'relative transition-colors hover:bg-elevado/50')}>
       <div className="flex items-center gap-3 px-4 pt-4 sm:px-5">
         <IconeCor icone={ChartPie} className="bg-muted" />
         <h2 className="min-w-0 flex-1 text-base font-bold">
@@ -144,6 +144,7 @@ function FaturaDoCartao({ faturas }: { faturas: Extrato[] }) {
     const fatura = faturas.at(0)
     return (
       <StatCard
+        tour="fatura"
         icone={FileText}
         cor="amarelo"
         titulo="Fatura do cartão"
@@ -155,7 +156,7 @@ function FaturaDoCartao({ faturas }: { faturas: Extrato[] }) {
     )
   }
   return (
-    <Card className="col-span-2 overflow-hidden">
+    <Card data-tour="fatura" className="col-span-2 overflow-hidden">
       <div className="flex items-center gap-3 px-4 pt-3 pb-2 sm:px-5 sm:pt-4">
         <IconeCor icone={FileText} className={CORES.amarelo.cheio} />
         <h2 className="text-sm font-semibold">Fatura do cartão</h2>
@@ -217,9 +218,10 @@ export function InicioPage() {
       <div className="space-y-4">
         {/* no celular, dois a dois, com o último na linha toda; com mais largura, dois em cima e três embaixo */}
         <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-6 @2xl:gap-4 *:@2xl:col-span-2">
-          <StatCard className="@2xl:col-span-3!" icone={HandCoins} cor="verde" tom={o.quantoSobra < 0 ? 'negativo' : o.quantoSobra > 0 ? 'positivo' : undefined} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Suas receitas, menos contas fixas e economias" onClick={() => setSobraAberta(true)} rotuloClique="Ver como se chega a quanto sobra" />
+          <StatCard className="@2xl:col-span-3!" tour="sobra" icone={HandCoins} cor="verde" tom={o.quantoSobra < 0 ? 'negativo' : o.quantoSobra > 0 ? 'positivo' : undefined} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Suas receitas, menos contas fixas e economias" onClick={() => setSobraAberta(true)} rotuloClique="Ver como se chega a quanto sobra" />
           <StatCard
             className="@2xl:col-span-3!"
+            tour="saldo"
             icone={ChartNoAxesCombined}
             cor="verde"
             titulo="Evolução do saldo bancário"
@@ -233,9 +235,9 @@ export function InicioPage() {
             rotuloClique="Abrir Saldos por mês"
           />
           {/* com mais de um banco, a fatura ocupa a linha toda no celular, e este cartão também, para não sobrar um vão */}
-          <StatCard className={cn(faturas.length > 1 && 'col-span-2')} icone={PiggyBank} cor="azul" titulo="Quanto guardar por mês?" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
+          <StatCard className={cn(faturas.length > 1 && 'col-span-2')} tour="guardar" icone={PiggyBank} cor="azul" titulo="Quanto guardar por mês?" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
           <FaturaDoCartao faturas={faturas} />
-          <StatCard className="col-span-2" icone={ShieldCheck} cor="amarelo" titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
+          <StatCard className="col-span-2" tour="reserva" icone={ShieldCheck} cor="amarelo" titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
         </div>
         <GastosPorCategoria categorias={porCategoria} onAbrir={() => setDetalhado(true)} />
       </div>

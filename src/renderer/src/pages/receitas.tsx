@@ -23,13 +23,17 @@ export function ReceitasPage() {
         <Carregando />
       ) : (
         <div className="space-y-4">
-          <Destaque rotulo="Total por mês" valor={formatBRL(receitas.reduce((s, r) => s + r.valor, 0))} cor="text-primary" />
-          <Lista>
-            {receitas.length === 0 && <EmptyState>Nenhuma receita cadastrada.</EmptyState>}
-            {receitas.map((r) => (
-              <Linha key={r.id} para={`/receitas/${r.id}`} titulo={r.descricao} detalhe="Todo mês" valor={formatBRL(r.valor)} />
-            ))}
-          </Lista>
+          <div data-tour="total-receitas">
+            <Destaque rotulo="Total por mês" valor={formatBRL(receitas.reduce((s, r) => s + r.valor, 0))} cor="text-primary" />
+          </div>
+          <div data-tour="receitas">
+            <Lista>
+              {receitas.length === 0 && <EmptyState>Nenhuma receita cadastrada.</EmptyState>}
+              {receitas.map((r) => (
+                <Linha key={r.id} para={`/receitas/${r.id}`} titulo={r.descricao} detalhe="Todo mês" valor={formatBRL(r.valor)} />
+              ))}
+            </Lista>
+          </div>
         </div>
       )}
     </Page>

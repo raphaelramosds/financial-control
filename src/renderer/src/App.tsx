@@ -1,13 +1,15 @@
 import { LogOut } from 'lucide-react'
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { classeDock, classeIconeDock, classeItemMais, Dock } from './components/dock'
 import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
+import { Tour } from './components/tour'
 import { animarEntrada } from './lib/animacao'
 import { api, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
 import { AJUDA, DO_MAIS, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
+import type { PassoTour } from './lib/tours'
 import { ConfiguracoesPage } from './pages/configuracoes'
 import { BancoPage } from './pages/banco'
 import { ContaPage } from './pages/conta'
@@ -66,17 +68,18 @@ function useTransicao() {
   return ref
 }
 
-function Shell() {
+function Shell({ tour, onTour }: { tour: PassoTour[] | null; onTour: (passos: PassoTour[] | null) => void }) {
   const rolagem = useRolagem()
   const transicao = useTransicao()
   const { pathname } = useLocation()
   const entrar = useEntrar()
   const sincronizar = useSincronizar()
   const { data: sessao } = useSessaoGoogle()
+  const fecharTour = useCallback(() => onTour(null), [onTour])
   return (
     <>
       {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o topo dos formulários e o campo em uso ficarem à vista */}
-      <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
+      <div inert={!!tour} data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-x-hidden overflow-y-auto pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:[scrollbar-gutter:stable]">
           <div ref={transicao} className="flex min-h-full flex-col">
             <Routes>
@@ -92,7 +95,7 @@ function Shell() {
               <Route path="/fatura" element={<ExtratosPage />} />
               <Route path="/saldos" element={<SaldosPage />} />
               <Route path="/configuracoes" element={<ConfiguracoesPage />} />
-              <Route path={AJUDA.to} element={<ManualPage />} />
+              <Route path={AJUDA.to} element={<ManualPage onTour={onTour} />} />
               <Route path="*" element={<Navigate to="/inicio" replace />} />
             </Routes>
           </div>
@@ -125,6 +128,7 @@ function Shell() {
       </div>
       <EnvioDialog sincronizar={sincronizar} />
       <ConflitoDialog sincronizar={sincronizar} />
+      {tour && <Tour passos={tour} onFechar={fecharTour} />}
     </>
   )
 }
@@ -132,16 +136,17 @@ function Shell() {
 export function App() {
   const { data: sessao } = useSessaoGoogle()
   const { pathname } = useLocation()
+  const [tour, setTour] = useState<PassoTour[] | null>(null)
   if (!sessao) return <Carregando />
   if (sessao.configurado && !sessao.email && !sessao.visitante) {
-    // o manual se lê também antes de entrar
-    return pathname === AJUDA.to ? (
+    // o manual abre também antes de entrar; o tour escolhido nele começa depois do login
+    return pathname === AJUDA.to && !tour ? (
       <main className="h-dvh overflow-y-auto">
-        <ManualPage />
+        <ManualPage onTour={setTour} />
       </main>
     ) : (
       <EntrarPage />
     )
   }
-  return <Shell />
+  return <Shell tour={tour} onTour={setTour} />
 }

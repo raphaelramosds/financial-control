@@ -192,7 +192,7 @@ export function GoogleDriveCard() {
   })
   if (sessao?.visitante) {
     return (
-      <Card>
+      <Card data-tour="drive">
         <CardHeader title="Google Drive" description="Você está usando o app como visitante" />
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <p className="text-sm text-muted">
@@ -207,7 +207,7 @@ export function GoogleDriveCard() {
   const ocupado = consultar.isPending || recuperar.isPending || sair.isPending || entrar.isPending
 
   return (
-    <Card>
+    <Card data-tour="drive">
       <CardHeader
         title="Google Drive"
         description={`Conectado como ${sessao.email} · ${sessao.ultimaSincronizacao ? `dados salvos no Drive em ${dataHora(sessao.ultimaSincronizacao)}` : 'nada salvo no Drive ainda'}`}
