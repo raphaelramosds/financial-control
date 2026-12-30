@@ -1,7 +1,7 @@
 import { semAcentos, type Natureza } from '@shared/extratos'
 import { parseToCents } from '@shared/money'
-import { MES_REGEX } from '@shared/month'
 import type { LeitorExtrato, LinhaExtrato } from '.'
+import { dataValida } from './data'
 
 /** Campos de uma linha CSV; os que têm vírgula vêm entre aspas, e aspas dentro deles, dobradas. */
 function campos(linha: string): string[] {
@@ -16,12 +16,6 @@ const linhasDe = (conteudo: string): string[] =>
     .split(/\r?\n/)
     .filter((l) => l.trim())
 const cabecalho = (conteudo: string): string => semAcentos(linhasDe(conteudo)[0] ?? '').replace(/["\s]/g, '')
-
-function dataValida(data: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !MES_REGEX.test(data.slice(0, 7))) return false
-  const [ano, mes, dia] = data.split('-').map(Number)
-  return dia >= 1 && dia <= new Date(ano, mes, 0).getDate()
-}
 
 /** Fatura do cartão: `Nubank_AAAA-MM-DD.csv`, com o vencimento no nome e as colunas date, title e amount. */
 export const nubankCartao: LeitorExtrato = {

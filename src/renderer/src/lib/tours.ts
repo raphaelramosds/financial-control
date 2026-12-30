@@ -25,7 +25,7 @@ export const TOURS: Record<string, PassoTour[]> = {
     { tela: '/receitas', alvo: tour('novo'), titulo: '1. O que entra', texto: `Comece pelas receitas: ${clique} aqui para cadastrar o salário e o que mais entra todo mês.` },
     { tela: '/contas', alvo: tour('novo'), titulo: '2. O que você paga', texto: 'Depois, cadastre as contas: aluguel, internet, compras parceladas.' },
     { tela: '/economias', alvo: tour('novo'), titulo: '3. O que você guarda', texto: 'Crie economias para separar o dinheiro das contas e dos seus objetivos.' },
-    { tela: '/fatura', alvo: tour('importar'), titulo: '4. O cartão', texto: 'Importe a fatura do Nubank para ver para onde foi o dinheiro.' },
+    { tela: '/fatura', alvo: tour('importar'), titulo: '4. O cartão', texto: 'Importe a fatura do Nubank ou do Banco do Brasil para ver para onde foi o dinheiro.' },
     { tela: '/inicio', alvo: tour('sobra'), titulo: 'Pronto!', texto: 'O Início mostra quanto sobra no mês, já descontando tudo o que você cadastrou.' }
   ],
   inicio: [
@@ -59,8 +59,8 @@ export const TOURS: Record<string, PassoTour[]> = {
     { tela: '/economias/nova', alvo: tour('salvar'), titulo: 'Salve', texto: `Depois, para mudar algo, ${clique} na economia, na lista.` }
   ],
   fatura: [
-    { tela: '/fatura', alvo: tour('importar'), titulo: 'Importe a fatura', texto: 'Baixe o CSV no aplicativo do Nubank, sem mudar o nome do arquivo, e escolha-o aqui. Dá para enviar vários de uma vez.' },
-    { tela: '/fatura', alvo: tour('bancos'), titulo: 'Escolha o banco', texto: 'Cada banco tem as próprias faturas. Por enquanto, só o Nubank.' },
+    { tela: '/fatura', alvo: tour('importar'), titulo: 'Importe a fatura', texto: 'Baixe a fatura no aplicativo do banco e escolha-a aqui: em CSV no Nubank, sem mudar o nome do arquivo, ou em PDF no Banco do Brasil. Dá para enviar vários de uma vez.' },
+    { tela: '/fatura', alvo: tour('bancos'), titulo: 'Escolha o banco', texto: 'Cada banco tem as próprias faturas. Por enquanto, Nubank e Banco do Brasil.' },
     { tela: '/fatura', alvo: tour('a-categorizar'), titulo: 'Categorize o que faltou', texto: 'Aqui ficam os gastos que o app não identificou. A sua escolha vale para o estabelecimento nos próximos meses, menos nos Pix.', vazio: 'Aparece quando houver gastos sem categoria.' },
     { tela: '/fatura', alvo: tour('evolucao'), titulo: 'Evolução dos gastos', texto: `Uma coluna por mês. ${CLIQUE} numa delas para abrir a fatura daquele mês.`, vazio: SEM_FATURA },
     { tela: '/fatura', alvo: tour('gastos'), titulo: 'Gastos por categoria', texto: `${CLIQUE} numa categoria para ver os lançamentos, buscar pelo nome ou corrigir.`, vazio: SEM_FATURA },

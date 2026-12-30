@@ -10,7 +10,7 @@ export const CATEGORIAS_GASTO = ['transporte', 'alimentacao', 'compras', 'assina
 export type CategoriaGasto = (typeof CATEGORIAS_GASTO)[number]
 
 /** Bancos de que o app lê os arquivos, na ordem da tela. Ao acrescentar um, crie o leitor dele em src/core/extratos. */
-export const BANCOS_EXTRATO = ['Nubank'] as const
+export const BANCOS_EXTRATO = ['Nubank', 'Banco do Brasil'] as const
 export type BancoExtrato = (typeof BANCOS_EXTRATO)[number]
 
 /** Fatura do cartão de crédito ou extrato da conta bancária. */
@@ -74,7 +74,7 @@ const REGRAS: [CategoriaGasto, RegExp][] = [
   ['outros', /\b(iof|juros|multa|encargos|anuidade)\b/],
   ['assinaturas', /spotify|netflix|youtube|melimais|meli\+|^google\b|disney|\bhbo\b|prime video|amazon prime|globoplay|deezer|icloud|apple\.com|openai|chatgpt|anthropic|\bclaude\b|^claro\b|^vivo\b|^tim\b/],
   ['compras', /mercado ?livre|aliexpress|amazon|shopee|shein|magalu|magazine luiza|americanas|kabum|casas bahia|riachuelo|\brenner\b|\bc&a\b|brooksfield|leschemises|world tennis|netshoes|centauro|decathlon|havan|leroy merlin|computacao|importados|\bbiju|ziper|papelaria|livraria|^leitura/],
-  ['alimentacao', /uber ?eats|ifood|supermercado|\bmercad(o|inho)\b(?! ?pago)|hortifruti|\bassai\b|atacadao|carrefour|padaria|panificadora|restaurante|lanch(e|onete)|salgados|\bbolos?\b|hot ?dog|\bsabor\b|\bdoces?\b|milk ?(shake|y ?moo)|cookies|cozinha|\bguarana\b|\bfrutas?\b|pizza|burger|\bacai\b|sorvete|\bcafe\b|churrasc|bodega|\bchapa\b|\bchef\b/],
+  ['alimentacao', /uber ?eats|ifood|supermercado|\bmercad(o|inho)\b(?! ?pago)|hortifruti|\bassai\b|atacadao|carrefour|padaria|panificadora|restaurante|lanch(e|onete)|salgados|\bbolos?\b|hot ?dog|\bsabor\b|\bdoces?\b|milk ?(shake|y ?moo)|cookies|cozinha|\bguarana\b|\bfrutas?\b|pizza|burger|\bacai\b|sorvete|\bcafe\b|churrasc|b[ou]dega|\bchapa\b|\bchef\b/],
   ['saude', /farmacia|drogaria|drogasil|droga raia|pague menos|clinica|laboratorio|odonto|hospital/],
   ['transporte', /\buber|\b99 ?(ride|app|pop|taxi|tecnologia)|cabify|indrive|\btaxi\b|\bposto\b|combustive|estacionamento|pedagio/],
   ['educacao', /educacao|escola|\bcursos?\b|faculdade|universidade|udemy|alura/]

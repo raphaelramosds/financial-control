@@ -11,7 +11,8 @@ import { useToast } from '@renderer/components/toast'
 import { Button, Card, CardHeader, ConteudoLinha, Destaque, Dialog, EmptyState, Input, Select } from '@renderer/components/ui'
 import { api, useAcao, useExtratos } from '@renderer/lib/api'
 import { detalhes, plural } from '@renderer/lib/contas'
-import { CATEGORIA, categoriaDe, dataLabel, nomeExtrato, TIPO_EXTRATO } from '@renderer/lib/extratos'
+import { CATEGORIA, categoriaDe, dataLabel, nomeExtrato, O_QUE_BAIXAR, TIPO_EXTRATO } from '@renderer/lib/extratos'
+import { textoDoArquivo } from '@renderer/lib/pdf'
 import { CLIQUE, cn } from '@renderer/lib/utils'
 
 /** Escolhe os arquivos e os importa, um a um: o que falhar não impede os outros. */
@@ -22,7 +23,7 @@ function BotaoImportar({ onImportado }: { onImportado: (e: Extrato) => void }) {
     const importados: Extrato[] = []
     for (const a of arquivos) {
       try {
-        importados.push(...(await api.extratos.importar({ arquivo: a.name, conteudo: await a.text() })))
+        importados.push(...(await api.extratos.importar({ arquivo: a.name, conteudo: await textoDoArquivo(a) })))
       } catch (e) {
         toast.erro(e instanceof Error ? e.message : String(e))
       }
@@ -39,7 +40,7 @@ function BotaoImportar({ onImportado }: { onImportado: (e: Extrato) => void }) {
       <input
         ref={campo}
         type="file"
-        accept=".csv,text/csv"
+        accept=".csv,text/csv,.pdf,application/pdf"
         multiple
         hidden
         onChange={(e) => {
@@ -392,7 +393,8 @@ export function ExtratosPage() {
   })
   const pedido = todos?.find((e) => String(e.id) === params.get('id'))
   // sem escolha, o banco do extrato mais recente
-  const banco = pedido?.emissor ?? BANCOS_EXTRATO.find((b) => b === params.get('banco')) ?? todos?.at(-1)?.emissor ?? BANCOS_EXTRATO[0]
+  const emissor = pedido?.emissor ?? params.get('banco') ?? todos?.at(-1)?.emissor
+  const banco = BANCOS_EXTRATO.find((b) => b === emissor) ?? BANCOS_EXTRATO[0]
   const extratos = todos?.filter((e) => e.emissor === banco)
   const ultimoDe = (tipo: Extrato['tipo']) => extratos?.filter((e) => e.tipo === tipo).at(-1)
   const extrato = pedido ?? ultimoDe('cartao') ?? ultimoDe('conta')
@@ -406,7 +408,7 @@ export function ExtratosPage() {
           <div className="space-y-1">
             <p className="font-semibold">Nenhum extrato importado</p>
             <p>
-              Baixe no aplicativo do {banco} a fatura do cartão ou o extrato da conta, em CSV, e {CLIQUE.toLowerCase()} em Importar. O app identifica o tipo de cada arquivo, e você pode escolher vários de uma vez.
+              Baixe no aplicativo do {banco} {O_QUE_BAIXAR[banco]}, e {CLIQUE.toLowerCase()} em Importar. O app identifica o banco e o tipo de cada arquivo, e você pode escolher vários de uma vez.
             </p>
           </div>
         </div>

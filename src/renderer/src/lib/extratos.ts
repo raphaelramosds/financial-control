@@ -1,5 +1,5 @@
 import { Bus, CircleHelp, GraduationCap, HeartPulse, ShoppingBag, Tag, Tv, Utensils, type LucideIcon } from 'lucide-react'
-import type { CategoriaGasto, Extrato, TipoExtrato } from '@shared/extratos'
+import type { BancoExtrato, CategoriaGasto, Extrato, TipoExtrato } from '@shared/extratos'
 import { mesLabel } from '@shared/month'
 import type { Cor } from '@renderer/components/indicadores'
 
@@ -17,6 +17,12 @@ const A_CATEGORIZAR = { nome: 'A categorizar', icone: CircleHelp, cor: 'cinza' a
 export const categoriaDe = (c: CategoriaGasto | null) => (c ? CATEGORIA[c] : A_CATEGORIZAR)
 
 export const TIPO_EXTRATO: Record<TipoExtrato, string> = { cartao: 'Cartão de crédito', conta: 'Conta bancária' }
+
+/** O que baixar de cada banco para importar. */
+export const O_QUE_BAIXAR: Record<BancoExtrato, string> = {
+  Nubank: 'a fatura do cartão ou o extrato da conta, em CSV',
+  'Banco do Brasil': 'a fatura do cartão, em PDF'
+}
 
 /** "Fatura do cartão Nubank · nov/2026" ou "Conta Nubank · nov/2026". */
 export const nomeExtrato = (e: Extrato): string => `${e.tipo === 'cartao' ? 'Fatura do cartão' : 'Conta'} ${e.emissor} · ${mesLabel(e.mes)}`

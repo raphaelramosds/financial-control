@@ -90,7 +90,7 @@ export const saldoInput = z.object({
   saldo: cents
 })
 
-/** Extrato como baixado do banco. O nome do arquivo da fatura traz a data de vencimento. */
+/** Extrato como baixado do banco; o PDF chega aqui já convertido em texto. O nome do arquivo da fatura do Nubank traz a data de vencimento. */
 export const importarExtratoInput = z.object({
   arquivo: z.string().min(1).max(300),
   conteudo: z.string().max(5_000_000, 'O arquivo é grande demais para ser um extrato')
