@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
@@ -6,6 +6,7 @@ import { ehPontual } from '@shared/parcelas'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
 import { AcoesFormulario, BotaoNovo, Carregando, Page } from '@renderer/components/page'
 import { classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
+import { animarEntrada } from '@renderer/lib/animacao'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
 import { cobradaNoMes, DESTINO_LABEL, detalhes, plural, porVencimento, quitada, repeticao, valorMensal, vencimentoLabel } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
@@ -116,6 +117,19 @@ function EscolhaBanco({ bancos, escolhido, onEscolher }: { bancos: Banco[]; esco
   )
 }
 
+/** Ao filtrar por conta bancária, o conteúdo entra pela direita ou pela esquerda, conforme a posição da escolha na lista. */
+function useTransicaoFiltro(filtro: string | null, posicao: number) {
+  const ref = useRef<HTMLDivElement>(null)
+  const anterior = useRef({ filtro, posicao })
+  useLayoutEffect(() => {
+    const antes = anterior.current
+    anterior.current = { filtro, posicao }
+    if (antes.filtro !== filtro) return animarEntrada([ref.current], posicao > antes.posicao ? 24 : -24)
+    // a posição muda também quando os dados chegam, sem que nada tenha sido escolhido
+  }, [filtro, posicao])
+  return ref
+}
+
 export function EconomiasPage() {
   // na URL, para a escolha continuar ao abrir uma economia e voltar
   const [busca, setBusca] = useSearchParams()
@@ -133,6 +147,8 @@ export function EconomiasPage() {
   const ordenados = [...(bancos ?? [])].sort((a, b) => Number(b.ativo) - Number(a.ativo) || maiorValor(b) - maiorValor(a))
   // com um banco só não há o que escolher
   const escolhido = ordenados.length === 1 ? ordenados[0] : ordenados.find((b) => String(b.id) === busca.get('banco'))
+  // "Todas as contas" é a primeira opção (-1)
+  const conteudo = useTransicaoFiltro(busca.get('banco'), escolhido ? ordenados.indexOf(escolhido) : -1)
   return (
     <Page
       title="Economias"
@@ -147,7 +163,7 @@ export function EconomiasPage() {
       {!resumo || !bancos || !contas || !saldos ? (
         <Carregando />
       ) : (
-        <div className="space-y-5">
+        <div ref={conteudo} className="space-y-5">
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}

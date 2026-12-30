@@ -159,14 +159,14 @@ export function InicioPage() {
   return (
     <Page title="Início">
       <div className="space-y-4">
-        {/* no celular, "Quanto sobra?" ocupa a linha toda e os outros ficam dois a dois */}
+        {/* no celular, dois a dois, com o último na linha toda; com mais largura, dois em cima e três embaixo */}
         <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-6 @2xl:gap-4 *:@2xl:col-span-2">
-          <StatCard className="col-span-2 @2xl:col-span-3!" icone={HandCoins} preenchido={o.quantoSobra < 0 ? 'vermelho' : 'verde'} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Receitas − contas − dinheiro guardado" />
+          <StatCard className="@2xl:col-span-3!" icone={HandCoins} preenchido={o.quantoSobra < 0 ? 'vermelho' : 'verde'} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Receitas − contas − dinheiro guardado" />
+          <StatCard className="@2xl:col-span-3!" icone={PiggyBank} cor="verde" titulo="Quanto guardar por mês?" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
           <StatCard
-            className="@2xl:col-span-3!"
             icone={ChartNoAxesCombined}
             cor="azul"
-            branco
+            fundo="branco"
             titulo="Evolução do saldo bancário"
             valor={<Evolucao valor={s.evolucao} />}
             detalhe={
@@ -177,11 +177,12 @@ export function InicioPage() {
             onClick={() => navegar('/saldos')}
             rotuloClique="Abrir Saldos por mês"
           />
-          <StatCard icone={PiggyBank} cor="verde" titulo="Quanto guardar no mês" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
-          <StatCard icone={ShieldCheck} cor="amarelo" titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
+          <StatCard icone={ShieldCheck} cor="amarelo" fundo="padrao" titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
           <StatCard
+            className="col-span-2"
             icone={Car}
             cor="amarelo"
+            fundo="padrao"
             titulo="Maior gasto com transporte"
             valor={maior ? formatBRL(maior.total) : '—'}
             detalhe={maior ? `Uber, 99 e outros apps, em ${mesLabel(maior.mes)}` : `${CLIQUE} para lançar o que você gasta com Uber, 99 e outros apps`}
