@@ -4,6 +4,11 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.4.1] - 2026-12-30
+
+### Corrigido
+- No **Início**, com o tema escuro, o cartão **Evolução do saldo bancário** aparecia branco. Agora tem o mesmo fundo de **Reserva de emergência** e **Maior gasto com transporte**.
+
 ## [2.4.0] - 2026-12-30
 
 ### Adicionado
