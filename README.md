@@ -2,10 +2,10 @@
 
 App para controle financeiro pessoal, no computador e no navegador: contas, receitas, economias por banco e o resumo do mês.
 
-O menu fica embaixo, com ícones e nomes: no computador é um dock ao centro; no celular, uma barra de ponta a ponta. Além das telas, ele tem **Drive** (ou **Entrar**, para o visitante), **Configurações** e, no app instalado, **Sair**. O tema, escuro ou claro, se escolhe em **Configurações → Aparência**.
+O menu é uma barra flutuante embaixo, com os ícones de **Início**, **Contas**, **Receitas** e três pontos, que abrem **Salvar no Drive** (ou **Entrar com o Google**, para o visitante), **Configurações** e, no app instalado, **Sair da aplicação**. As **Economias** se abrem pelo cartão **Quanto guardar por mês?**, no Início. O tema, escuro ou claro, se escolhe em **Configurações → Aparência**.
 
 ### Início
-O resumo do mês em números: quanto sobra, quanto guardar, evolução do saldo bancário, reserva de emergência, maior gasto com transporte (Uber, 99 e outros apps) e gastos por categoria, com a parte de cada uma. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
+O resumo do mês em números: quanto sobra, quanto guardar, evolução do saldo bancário, maior gasto com transporte (Uber, 99 e outros apps), reserva de emergência e gastos por categoria, com a parte de cada uma. Clique num cartão com seta para ver os detalhes ou, no transporte e nos saldos, lançar os valores de cada mês.
 
 ![Início](docs/screenshots/inicio.png)
 
@@ -42,7 +42,7 @@ A versão web tem as mesmas telas e se adapta ao celular. Os dados ficam guardad
 - **Os dados vão e voltam do desktop.** Faça um backup em um e abra o arquivo no outro, em **Configurações → Restaurar backup…**.
 
 ## Google Drive
-O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Drive** (no menu), que ganha um ponto amarelo quando há alterações por salvar, para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
+O login é opcional: dá para continuar como visitante, só com os dados locais. Quem entra com a conta Google usa **Salvar no Drive**, nos três pontos do menu, que ganham um ponto amarelo quando há alterações por salvar, para enviar o banco e uma planilha de resumo (quanto sobra, receitas, gastos por categoria e contas a prazo) à pasta "Controle Financeiro" do seu Drive. **Configurações → Recuperar dados (Google Drive)** traz o banco de volta. O app só acessa os arquivos que ele mesmo criou (escopo `drive.file`).
 
 ## Backup e Recuperação
 Os dados ficam em `%APPDATA%\Controle Financeiro\financeiro.db` (app instalado). O backup em arquivo é manual, em **Configurações → Backup**. Detalhes de backup, restauração e migração para outro computador em [BACKUP.md](BACKUP.md).
