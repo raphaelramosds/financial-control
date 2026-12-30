@@ -4,6 +4,14 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.5.0] - 2026-12-30
+
+### Alterado
+- O **menu** é uma barra flutuante, translúcida e bem arredondada, só com ícones: **Início**, **Contas**, **Receitas** e três pontos. A marca do item atual desliza até o escolhido.
+- Os **três pontos** abrem **Salvar no Drive** (ou **Entrar com o Google**, para o visitante), **Configurações** e, no app instalado, **Sair da aplicação**. Um ponto amarelo neles indica quando falta salvar.
+- As **Economias** saíram do menu e se abrem pelo cartão **Quanto guardar por mês?**, no Início.
+- No **Início**, **Quanto sobra?** tem a mesma cor de fundo de **Quanto guardar por mês?**, e **Maior gasto com transporte** vem antes de **Reserva de emergência**.
+
 ## [2.4.1] - 2026-12-30
 
 ### Corrigido
