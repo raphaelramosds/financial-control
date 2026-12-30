@@ -4,6 +4,16 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Adicionado
+- Botão **Pular** no tour guiado: encerra o tour e volta para a **Ajuda**.
+- Em **Ajuda**, um texto curto explica como usar os tours.
+
+### Alterado
+- Em **Ajuda**, um botão de **play** começa cada tour, no lugar de **Vamos lá!**. Clicar em qualquer ponto da linha também começa.
+- O **tour guiado** mostra as telas com dados fictícios, para nenhuma aparecer vazia. Os seus dados não são alterados e voltam à tela quando o tour termina.
+
 ## [2.8.0] - 2026-12-30
 
 ### Adicionado

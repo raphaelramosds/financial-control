@@ -1,12 +1,14 @@
+import { QueryClientProvider, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { LogOut } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { classeDock, classeIconeDock, classeItemMais, Dock } from './components/dock'
 import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
+import { useToast } from './components/toast'
 import { Tour } from './components/tour'
 import { animarEntrada } from './lib/animacao'
-import { api, web } from './lib/api'
+import { api, criarClienteDemo, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
 import { AJUDA, DO_MAIS, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
 import type { PassoTour } from './lib/tours'
@@ -25,6 +27,12 @@ import { SaldosPage } from './pages/lancamentos'
 
 /** Telas com cores próprias (ver styles.css). */
 const PALETAS = ['contas', 'receitas']
+
+interface TourAberto {
+  passos: PassoTour[]
+  /** Cache com os dados fictícios. */
+  client: QueryClient
+}
 
 function LinkNav({ to, label, icon: Icon }: ItemNav) {
   const ativo = telaAtual(useLocation().pathname)?.to === to
@@ -68,7 +76,8 @@ function useTransicao() {
   return ref
 }
 
-function Shell({ tour, onTour }: { tour: PassoTour[] | null; onTour: (passos: PassoTour[] | null) => void }) {
+function Shell({ tour, onTour }: { tour: TourAberto | null; onTour: (passos: PassoTour[] | null) => void }) {
+  const client = useQueryClient()
   const rolagem = useRolagem()
   const transicao = useTransicao()
   const { pathname } = useLocation()
@@ -82,22 +91,25 @@ function Shell({ tour, onTour }: { tour: PassoTour[] | null; onTour: (passos: Pa
       <div inert={!!tour} data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-x-hidden overflow-y-auto pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:[scrollbar-gutter:stable]">
           <div ref={transicao} className="flex min-h-full flex-col">
-            <Routes>
-              <Route path="/inicio" element={<InicioPage />} />
-              <Route path="/contas" element={<ContasPage />} />
-              <Route path="/contas/:id" element={<ContaPage />} />
-              <Route path="/receitas" element={<ReceitasPage />} />
-              <Route path="/receitas/:id" element={<ReceitaPage />} />
-              <Route path="/economias" element={<EconomiasPage />} />
-              <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
-              <Route path="/economias/:id" element={<EconomiaPage />} />
-              <Route path="/bancos/:id" element={<BancoPage />} />
-              <Route path="/fatura" element={<ExtratosPage />} />
-              <Route path="/saldos" element={<SaldosPage />} />
-              <Route path="/configuracoes" element={<ConfiguracoesPage />} />
-              <Route path={AJUDA.to} element={<ManualPage onTour={onTour} />} />
-              <Route path="*" element={<Navigate to="/inicio" replace />} />
-            </Routes>
+            {/* no tour, as telas mostram os dados fictícios; a key as remonta, para trocarem de cache */}
+            <QueryClientProvider key={tour ? 'demo' : 'dados'} client={tour?.client ?? client}>
+              <Routes>
+                <Route path="/inicio" element={<InicioPage />} />
+                <Route path="/contas" element={<ContasPage />} />
+                <Route path="/contas/:id" element={<ContaPage />} />
+                <Route path="/receitas" element={<ReceitasPage />} />
+                <Route path="/receitas/:id" element={<ReceitaPage />} />
+                <Route path="/economias" element={<EconomiasPage />} />
+                <Route path="/economias/conta/:id" element={<QuemPagaPage />} />
+                <Route path="/economias/:id" element={<EconomiaPage />} />
+                <Route path="/bancos/:id" element={<BancoPage />} />
+                <Route path="/fatura" element={<ExtratosPage />} />
+                <Route path="/saldos" element={<SaldosPage />} />
+                <Route path="/configuracoes" element={<ConfiguracoesPage />} />
+                <Route path={AJUDA.to} element={<ManualPage onTour={onTour} />} />
+                <Route path="*" element={<Navigate to="/inicio" replace />} />
+              </Routes>
+            </QueryClientProvider>
           </div>
         </main>
         <Dock
@@ -128,7 +140,7 @@ function Shell({ tour, onTour }: { tour: PassoTour[] | null; onTour: (passos: Pa
       </div>
       <EnvioDialog sincronizar={sincronizar} />
       <ConflitoDialog sincronizar={sincronizar} />
-      {tour && <Tour passos={tour} onFechar={fecharTour} />}
+      {tour && <Tour passos={tour.passos} onFechar={fecharTour} />}
     </>
   )
 }
@@ -136,17 +148,28 @@ function Shell({ tour, onTour }: { tour: PassoTour[] | null; onTour: (passos: Pa
 export function App() {
   const { data: sessao } = useSessaoGoogle()
   const { pathname } = useLocation()
-  const [tour, setTour] = useState<PassoTour[] | null>(null)
+  const toast = useToast()
+  const [tour, setTour] = useState<TourAberto | null>(null)
+  const onTour = useCallback(
+    (passos: PassoTour[] | null) => {
+      if (!passos) return setTour(null)
+      criarClienteDemo().then(
+        (client) => setTour({ passos, client }),
+        (e: unknown) => toast.erro(e instanceof Error ? e.message : String(e))
+      )
+    },
+    [toast]
+  )
   if (!sessao) return <Carregando />
   if (sessao.configurado && !sessao.email && !sessao.visitante) {
     // o manual abre também antes de entrar; o tour escolhido nele começa depois do login
     return pathname === AJUDA.to && !tour ? (
       <main className="h-dvh overflow-y-auto">
-        <ManualPage onTour={setTour} />
+        <ManualPage onTour={onTour} />
       </main>
     ) : (
       <EntrarPage />
     )
   }
-  return <Shell tour={tour} onTour={setTour} />
+  return <Shell tour={tour} onTour={onTour} />
 }

@@ -1,9 +1,10 @@
 import { ZodError } from 'zod'
 import type { Api } from '@shared/types'
 import type { Contexto } from './contexto'
+import { dadosDemo } from './demo'
 import { ErroNegocio } from './repositories'
 
-type GrupoDeDados = 'bancos' | 'categorias' | 'contasFixas' | 'contasPagas' | 'receitasFixas' | 'economias' | 'transporte' | 'extratos' | 'saldos' | 'config' | 'resumo'
+type GrupoDeDados = 'bancos' | 'categorias' | 'contasFixas' | 'contasPagas' | 'receitasFixas' | 'economias' | 'transporte' | 'extratos' | 'saldos' | 'config' | 'resumo' | 'demo'
 
 /** Os grupos da Api que só leem e gravam no banco, iguais no desktop e na web. As respostas são síncronas. */
 export type ApiDeDados = {
@@ -55,7 +56,8 @@ export function criarApiDeDados(ctx: Contexto): ApiDeDados {
       orcamento: () => ctx.resumo.orcamento(),
       saldos: () => ctx.resumo.saldos(),
       dashboard: (periodo) => ctx.resumo.dashboard(periodo)
-    }
+    },
+    demo: { dados: dadosDemo }
   }
 }
 

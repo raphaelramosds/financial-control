@@ -24,6 +24,7 @@ export const CANAIS = [
   'resumo.orcamento',
   'resumo.saldos',
   'resumo.dashboard',
+  'demo.dados',
   'backup.criar',
   'backup.restaurar',
   'google.sessao',

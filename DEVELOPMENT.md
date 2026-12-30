@@ -19,7 +19,7 @@ Como rodar, testar e gerar o Controle Financeiro. A apresentação do produto es
 | `pnpm preview:web` | Abre o build da versão web em `http://localhost:4173` |
 | `pnpm dist` | Gera o instalador Windows em `dist/` |
 | `pnpm db:generate --name <nome>` | Gera uma nova migração a partir de `src/core/db/schema.ts` |
-| `pnpm demo` | Gera `resources/demo.db` com dados fictícios para demonstração (abra em **Configurações → Restaurar backup…**) |
+| `pnpm demo` | Gera `resources/demo.db` com os dados fictícios do tour guiado, de `src/core/db/demo.ts` (abra em **Configurações → Restaurar backup…**) |
 
 ## Estrutura
 | Pasta | O que tem |

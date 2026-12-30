@@ -160,6 +160,21 @@ export interface Dashboard {
   periodo: { de: Mes | null; ate: Mes | null }
 }
 
+/** Tudo o que as telas leem do banco, com dados fictícios. Os nomes são os das chaves de query (lib/api.ts). */
+export interface DadosDemo {
+  bancos: Banco[]
+  categorias: Categoria[]
+  contasFixas: ContaFixa[]
+  contasPagas: ContaPaga[]
+  receitasFixas: ReceitaFixa[]
+  extratos: Extrato[]
+  saldos: SaldoBancario[]
+  config: Config
+  resumoOrcamento: ResumoOrcamento
+  resumoSaldos: ResumoSaldos
+  dashboard: Dashboard
+}
+
 export interface Crud<T, I> {
   list(): Promise<T[]>
   create(input: I): Promise<T>
@@ -256,6 +271,10 @@ export interface Api {
     orcamento(): Promise<ResumoOrcamento>
     saldos(): Promise<ResumoSaldos>
     dashboard(periodo?: PeriodoInput): Promise<Dashboard>
+  }
+  demo: {
+    /** Dados fictícios para o tour guiado; os da pessoa não são lidos nem alterados. */
+    dados(): Promise<DadosDemo>
   }
   backup: {
     criar(): Promise<string | null>

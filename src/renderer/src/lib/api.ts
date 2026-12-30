@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { DadosDemo } from '@shared/types'
 import { useToast } from '@renderer/components/toast'
 
 export const api = window.api
@@ -20,7 +21,15 @@ export const q = {
   resumoOrcamento: ['resumo', 'orcamento'],
   resumoSaldos: ['resumo', 'saldos'],
   dashboard: ['resumo', 'dashboard']
-} as const
+} as const satisfies Record<keyof DadosDemo, readonly string[]>
+
+/** Cache à parte, já preenchido com os dados fictícios: as telas dentro dele não leem os da pessoa. */
+export async function criarClienteDemo(): Promise<QueryClient> {
+  const dados = await api.demo.dados()
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, gcTime: Infinity, refetchOnWindowFocus: false, retry: false } } })
+  for (const nome of Object.keys(q) as (keyof DadosDemo)[]) client.setQueryData(q[nome], dados[nome])
+  return client
+}
 
 export const useBancos = () => useQuery({ queryKey: q.bancos, queryFn: () => api.bancos.list() })
 export const useCategorias = () => useQuery({ queryKey: q.categorias, queryFn: () => api.categorias.list() })

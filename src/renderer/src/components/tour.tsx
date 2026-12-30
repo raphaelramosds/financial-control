@@ -110,8 +110,8 @@ export function Tour({ passos, onFechar }: { passos: PassoTour[]; onFechar: () =
     return () => window.removeEventListener('keydown', tecla)
   }, [n, ultimo, onFechar])
 
-  const seguir = () => {
-    if (!ultimo) return setN(n + 1)
+  /** Termina o tour e volta ao manual. */
+  const encerrar = () => {
     onFechar()
     void navegar(-1)
   }
@@ -134,6 +134,9 @@ export function Tour({ passos, onFechar }: { passos: PassoTour[]; onFechar: () =
         style={{ ...posicaoBalao(area, tamanho.largura, tamanho.altura), visibility: visivel ? undefined : 'hidden' }}
       >
         <div aria-live="polite">
+          <p className="text-sm text-muted tabular">
+            {n + 1} de {passos.length}
+          </p>
           <div className="flex items-start gap-2">
             <h2 className="min-w-0 flex-1 text-base font-bold">{passo.titulo}</h2>
             <Button variant="ghost" size="icon" className="-mr-2 -mt-2 shrink-0" aria-label="Sair do tour" title="Sair do tour" onClick={onFechar}>
@@ -144,15 +147,18 @@ export function Tour({ passos, onFechar }: { passos: PassoTour[]; onFechar: () =
           {area === null && passo.vazio && <p className="mt-2 text-sm text-muted">{passo.vazio}</p>}
         </div>
         <div className="mt-4 flex items-center gap-2">
-          <span className="flex-1 text-sm text-muted tabular">
-            {n + 1} de {passos.length}
-          </span>
+          {!ultimo && (
+            <Button variant="ghost" className="-ml-2 px-2 text-muted" aria-label="Pular tour" onClick={encerrar}>
+              Pular
+            </Button>
+          )}
+          <span className="flex-1" />
           {n > 0 && (
             <Button variant="outline" onClick={() => setN(n - 1)}>
               Anterior
             </Button>
           )}
-          <Button ref={avancar} onClick={seguir}>
+          <Button ref={avancar} onClick={ultimo ? encerrar : () => setN(n + 1)}>
             {ultimo ? 'Concluir' : 'Próximo'}
           </Button>
         </div>

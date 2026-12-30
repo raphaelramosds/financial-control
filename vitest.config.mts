@@ -16,7 +16,7 @@ export default defineConfig({
         resolve: { alias: { ...shared, 'better-sqlite3': caminho('./src/web/sqlite.ts') } },
         test: {
           name: 'web',
-          include: ['tests/repositorios.test.ts', 'tests/extratos.test.ts', 'tests/extratos-bb.test.ts', 'tests/cores.test.ts', 'tests/xlsx.test.ts', 'tests/sqljs.test.ts', 'tests/web.test.ts'],
+          include: ['tests/repositorios.test.ts', 'tests/extratos.test.ts', 'tests/extratos-bb.test.ts', 'tests/cores.test.ts', 'tests/demo.test.ts', 'tests/xlsx.test.ts', 'tests/sqljs.test.ts', 'tests/web.test.ts'],
           setupFiles: ['tests/preparar-sqljs.ts'],
           environment: 'node'
         }
