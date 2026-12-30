@@ -60,9 +60,7 @@
   scrollbar-color: var(--color-contorno) transparent;
 }
 
-/* .tema-claro: um cartão branco também no tema escuro, com textos e cores que se leem nele. */
-:root[data-tema='claro'],
-.tema-claro {
+:root[data-tema='claro'] {
   color-scheme: light;
   --color-background: #ffffff;
   --color-surface: #ffffff;

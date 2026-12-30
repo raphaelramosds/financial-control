@@ -30,7 +30,7 @@ export function StatCard({
   preenchido,
   icone,
   cor,
-  fundo,
+  semFundo,
   onClick,
   rotuloClique,
   className
@@ -44,8 +44,8 @@ export function StatCard({
   icone?: LucideIcon
   /** Cor do ícone e, suave, do fundo. */
   cor?: Cor
-  /** Deixa a cor só no ícone: o fundo é o da página, com borda, ou branco nos dois temas. */
-  fundo?: 'padrao' | 'branco'
+  /** Deixa a cor só no ícone: o fundo é o da página, com borda. */
+  semFundo?: boolean
   /** Torna o cartão clicável (ex.: abrir a tela com o detalhe). */
   onClick?: () => void
   rotuloClique?: string
@@ -71,8 +71,8 @@ export function StatCard({
       {...clicavel}
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
-        fundo === 'branco' ? 'tema-claro text-foreground' : cor && !fundo && cn('border-transparent', CORES[cor].fundo),
-        onClick && cn('cursor-pointer transition-colors', preenchido ? 'hover:brightness-95' : cor && !fundo ? CORES[cor].sobMouse : 'hover:bg-elevado/50'),
+        cor && !semFundo && cn('border-transparent', CORES[cor].fundo),
+        onClick && cn('cursor-pointer transition-colors', preenchido ? 'hover:brightness-95' : cor && !semFundo ? CORES[cor].sobMouse : 'hover:bg-elevado/50'),
         onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         preenchido === 'verde' && 'border-transparent bg-primary text-primary-foreground',
         preenchido === 'vermelho' && 'border-transparent bg-negative text-primary-foreground',

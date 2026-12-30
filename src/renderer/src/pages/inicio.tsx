@@ -168,7 +168,7 @@ export function InicioPage() {
           <StatCard
             icone={ChartNoAxesCombined}
             cor="azul"
-            fundo="branco"
+            semFundo
             titulo="Evolução do saldo bancário"
             valor={<Evolucao valor={s.evolucao} />}
             detalhe={
@@ -179,12 +179,12 @@ export function InicioPage() {
             onClick={() => navegar('/saldos')}
             rotuloClique="Abrir Saldos por mês"
           />
-          <StatCard icone={ShieldCheck} cor="amarelo" fundo="padrao" titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
+          <StatCard icone={ShieldCheck} cor="amarelo" semFundo titulo="Reserva de emergência" valor={formatBRL(o.metaReserva)} detalhe={`Este valor vai pagar suas contas por ${plural(config.multiplicadorReserva, 'mês', 'meses')}`} />
           <StatCard
             className="col-span-2"
             icone={Car}
             cor="amarelo"
-            fundo="padrao"
+            semFundo
             titulo="Maior gasto com transporte"
             valor={maior ? formatBRL(maior.total) : '—'}
             detalhe={maior ? `Uber, 99 e outros apps, em ${mesLabel(maior.mes)}` : `${CLIQUE} para lançar o que você gasta com Uber, 99 e outros apps`}
