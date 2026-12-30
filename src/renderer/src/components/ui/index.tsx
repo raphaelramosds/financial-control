@@ -21,8 +21,6 @@ const buttonVariants = cva(
       },
       size: {
         default: 'h-11 px-4',
-        // botões do topo dos formulários; a área de toque passa um pouco do botão
-        mini: 'relative h-9 px-3.5 text-sm after:absolute after:-inset-1',
         sm: 'h-9 px-3 text-sm pointer-coarse:h-11',
         icon: 'h-11 w-11'
       }
@@ -259,7 +257,7 @@ export function Dialog({
           className="janela outline-none fixed inset-x-0 top-[var(--topo-visivel,0px)] z-50 flex h-[var(--altura-visivel,100dvh)] flex-col bg-surface pt-[env(safe-area-inset-top)] sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:block sm:h-auto sm:w-[min(92vw,520px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:border-border sm:pt-0 sm:shadow-xl"
         >
           <ConteudoJanela aberta={open}>
-            <div className="flex shrink-0 items-center justify-between gap-2.5 border-b border-border px-4 py-2 sm:px-5 sm:py-3">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-2 sm:px-5 sm:py-3">
               <DialogPrimitive.Title className="min-w-0 flex-1 break-words text-lg font-bold">{title}</DialogPrimitive.Title>
               {acoes}
               <DialogPrimitive.Close asChild>

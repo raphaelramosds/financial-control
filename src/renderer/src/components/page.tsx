@@ -6,11 +6,11 @@ import { telaAtual } from '@renderer/lib/telas'
 import { cn } from '@renderer/lib/utils'
 import { Button } from './ui'
 
-function BotaoVoltar({ pai, pequeno }: { pai: string; pequeno: boolean }) {
+function BotaoVoltar({ pai }: { pai: string }) {
   const voltar = useVoltar(pai)
   return (
-    <Button variant="outline" size={pequeno ? 'mini' : 'icon'} className={cn('shrink-0', pequeno && 'w-9 px-0')} aria-label="Voltar" onClick={voltar}>
-      <ArrowLeft className={pequeno ? 'h-5 w-5' : 'h-6 w-6'} />
+    <Button variant="outline" size="icon" className="shrink-0" aria-label="Voltar" onClick={voltar}>
+      <ArrowLeft className="h-6 w-6" />
     </Button>
   )
 }
@@ -39,15 +39,15 @@ export function Page({ title, pai, acao, acoesFormulario, children }: { title: s
       <div className="@container flex flex-1 flex-col rounded-2xl bg-surface px-3 sm:px-5">
         <header
           className={cn(
-            'flex shrink-0 items-center gap-2.5',
-            acoesFormulario ? 'sticky top-0 z-10 min-h-14 bg-surface py-2 sm:min-h-16' : 'min-h-18 flex-wrap py-3 sm:min-h-20'
+            'flex shrink-0 items-center',
+            acoesFormulario ? 'sticky top-0 z-10 min-h-16 gap-2 bg-surface py-2 sm:min-h-20 sm:gap-2.5' : 'min-h-18 flex-wrap gap-2.5 py-3 sm:min-h-20'
           )}
         >
           {Icone && <Icone className={cn('h-6 w-6 shrink-0', acoesFormulario && 'max-sm:hidden')} aria-hidden />}
           <h1 className="min-w-0 flex-1 break-words text-xl font-bold @md:text-2xl">{title}</h1>
           {acao}
-          {acoesFormulario && <div className="no-print flex shrink-0 items-center gap-2.5">{acoesFormulario}</div>}
-          {pai && <BotaoVoltar pai={pai} pequeno={!!acoesFormulario} />}
+          {acoesFormulario && <div className="no-print flex shrink-0 items-center gap-2 sm:gap-2.5">{acoesFormulario}</div>}
+          {pai && <BotaoVoltar pai={pai} />}
         </header>
         <div className="flex-1 pb-6">{children}</div>
       </div>
@@ -71,7 +71,7 @@ function IconeExcluir({ className }: { className?: string }) {
 }
 
 /**
- * Botões dos formulários, pequenos, no topo da tela ou da janela: "Salvar" e, na edição, "Excluir", só o ícone.
+ * Botões dos formulários, no topo da tela ou da janela: "Salvar" e, na edição, "Excluir", só o ícone.
  * Com `form`, "Salvar" envia o formulário com esse id; sem ele, chama `onSalvar`.
  */
 export function AcoesFormulario({
@@ -89,11 +89,11 @@ export function AcoesFormulario({
   return (
     <>
       {excluir && (
-        <Button size="mini" variant="ghost" className="w-9 px-0 text-foreground in-data-[tema=claro]:text-contorno" onClick={excluir.onClick} disabled={ocupado} aria-label={excluir.rotulo} title={excluir.rotulo}>
+        <Button size="icon" variant="ghost" className="shrink-0 text-foreground in-data-[tema=claro]:text-contorno" onClick={excluir.onClick} disabled={ocupado} aria-label={excluir.rotulo} title={excluir.rotulo}>
           <IconeExcluir className="h-6 w-6" />
         </Button>
       )}
-      <Button type={form ? 'submit' : 'button'} size="mini" form={form} onClick={onSalvar} disabled={ocupado}>
+      <Button type={form ? 'submit' : 'button'} className="shrink-0 max-sm:px-3" form={form} onClick={onSalvar} disabled={ocupado}>
         {salvando ? 'Salvando…' : 'Salvar'}
       </Button>
     </>

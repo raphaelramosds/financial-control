@@ -7,7 +7,7 @@ import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/
 import { AcoesFormulario, BotaoNovo, Carregando, Page } from '@renderer/components/page'
 import { classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
-import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
+import { cobradaNoMes, DESTINO_LABEL, detalhes, plural, porVencimento, quitada, repeticao, valorMensal, vencimentoLabel } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
 import { cn } from '@renderer/lib/utils'
 
@@ -163,7 +163,7 @@ export function EconomiasPage() {
               <h2 className="mb-2 font-bold">Contas sem economia</h2>
               <Lista>
                 {semEconomia.map((c) => (
-                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(diaLabel(c), ehPontual(c) && repeticao(c, mes), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
+                  <Linha key={c.id} para={`/economias/conta/${c.id}`} titulo={c.descricao} detalhe={detalhes(vencimentoLabel(c, mes), ehPontual(c) && repeticao(c, mes), 'Escolher economia')} valor={formatBRL(valorMensal(c, mes))} />
                 ))}
               </Lista>
             </section>

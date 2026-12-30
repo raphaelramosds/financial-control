@@ -130,7 +130,7 @@ export function SaldoMesDialog({ mes, bancos, saldos, onFechar }: { mes: Mes | n
     <Dialog
       open={mes !== null}
       onOpenChange={(o) => !o && onFechar()}
-      title={mes ? `Saldo de fechamento · ${mesLabel(mes)}` : ''}
+      title={mes ? `Saldos · ${mesLabel(mes)}` : ''}
       acoes={
         <AcoesFormulario
           onSalvar={() => salvar.mutate([])}

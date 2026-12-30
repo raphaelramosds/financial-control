@@ -4,6 +4,7 @@ import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'r
 import { classeDock, classeIconeDock, Dock } from './components/dock'
 import { ConflitoDialog, EnvioDialog, SincronizarDados, useSincronizar } from './components/google-drive'
 import { Carregando } from './components/page'
+import { animarEntrada } from './lib/animacao'
 import { api, web } from './lib/api'
 import { CONCLUA_LOGIN, useEntrar, useSessaoGoogle } from './lib/google'
 import { CONFIGURACOES, PRINCIPAIS, telaAtual, type ItemNav } from './lib/telas'
@@ -46,7 +47,7 @@ function useRolagem() {
 
 /**
  * Animação da tela que entra: vem da direita ao abrir um item ou formulário, da esquerda ao voltar e só aparece aos poucos
- * nas telas do menu. Mudar algo na mesma tela, como o mês em Contas, não anima.
+ * nas telas do menu. Mudar algo na mesma tela não a anima; o mês em Contas tem a própria animação.
  */
 function useTransicao() {
   const ref = useRef<HTMLDivElement>(null)
@@ -56,11 +57,10 @@ function useTransicao() {
     const { idx = 0 } = (window.history.state ?? {}) as { idx?: number }
     const antes = anterior.current
     anterior.current = { pathname, idx }
-    if (!antes || antes.pathname === pathname || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!antes || antes.pathname === pathname) return
     const doMenu = telaAtual(pathname)?.to === pathname
     const desvio = idx < antes.idx ? -24 : idx > antes.idx && !doMenu ? 24 : 0
-    const animacao = ref.current?.animate([{ opacity: 0, transform: `translateX(${desvio}px)` }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' })
-    return () => animacao?.cancel()
+    return animarEntrada([ref.current], desvio)
   }, [pathname, key])
   return ref
 }

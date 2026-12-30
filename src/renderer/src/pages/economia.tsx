@@ -13,7 +13,7 @@ import { Carregando, classeFormulario, LegendaObrigatorio, Page, AcoesFormulario
 import { CaixaMarcacao, Campos, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Interruptor, Segmentado, Select, Textarea } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
-import { DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
+import { DESTINO_LABEL, detalhes, plural, porVencimento, quitada, repeticao, valorMensal, vencimentoLabel } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
 import { cn } from '@renderer/lib/utils'
 
@@ -26,7 +26,7 @@ function ContasPagas({ contas, economias, economiaId, marcadas, onChange }: { co
   const pagas = porVencimento(contas.filter((c) => marcadas.includes(c.id)))
   const visiveis = porVencimento(contas.filter((c) => !quitada(c, mes) || marcadas.includes(c.id) || (economiaId !== null && c.economiaDestinoId === economiaId)))
   const situacao = (c: ContaFixa) => {
-    if (c.economiaDestinoId === null || c.economiaDestinoId === economiaId) return detalhes(diaLabel(c), repeticao(c, mes))
+    if (c.economiaDestinoId === null || c.economiaDestinoId === economiaId) return detalhes(vencimentoLabel(c, mes), repeticao(c, mes))
     const atual = nomeEconomia.get(c.economiaDestinoId) ?? 'outra economia'
     return marcadas.includes(c.id) ? `Deixa de ser paga por ${atual}` : `Hoje paga por ${atual}`
   }
