@@ -4,6 +4,7 @@ import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import { ehPontual } from '@shared/parcelas'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
+import { DetalheSobra } from '@renderer/components/detalhe-sobra'
 import { AcoesFormulario, BotaoNovo, Carregando, Page } from '@renderer/components/page'
 import { classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
 import { animarEntrada } from '@renderer/lib/animacao'
@@ -137,6 +138,7 @@ export function EconomiasPage() {
   const { data: bancos } = useBancos()
   const { data: contas } = useContasFixas()
   const { data: saldos } = useSaldos()
+  const [sobraAberta, setSobraAberta] = useState(false)
   const mes = mesAtual()
   const semEconomia = porVencimento((contas ?? []).filter((c) => c.economiaDestinoId === null && !quitada(c, mes)))
   // da economia de maior valor para a de menor, dentro de cada banco e entre eles
@@ -167,7 +169,22 @@ export function EconomiasPage() {
           <Destaque
             rotulo={escolhido ? `Guardar por mês · ${escolhido.nome}` : 'Guardar por mês'}
             valor={formatBRL(escolhido ? doBanco(escolhido.id).reduce((s, e) => s + e.valor, 0) : resumo.totalAportes)}
-            detalhe="Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas."
+            detalhe={
+              <>
+                Economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas. Quanto sobra para guardar:{' '}
+                <button
+                  type="button"
+                  title="Ver como se chega a este valor"
+                  onClick={() => setSobraAberta(true)}
+                  className={cn(
+                    'relative cursor-pointer whitespace-nowrap font-bold tabular underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 focus-visible:outline-2 focus-visible:outline-offset-2',
+                    resumo.quantoSobra < 0 ? 'text-negative' : 'text-positive'
+                  )}
+                >
+                  {formatBRL(resumo.quantoSobra)}
+                </button>
+              </>
+            }
           />
           {escolhido ? (
             <BancoCard banco={escolhido} economias={doBanco(escolhido.id)} contas={contas} saldos={saldos} />
@@ -186,6 +203,7 @@ export function EconomiasPage() {
           )}
         </div>
       )}
+      <DetalheSobra aberto={sobraAberta} onFechar={() => setSobraAberta(false)} />
     </Page>
   )
 }

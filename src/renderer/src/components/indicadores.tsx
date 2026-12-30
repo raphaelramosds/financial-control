@@ -72,7 +72,7 @@ export function StatCard({
       className={cn(
         '@container px-4 py-3 sm:px-5 sm:py-4',
         fundo === 'branco' ? 'tema-claro text-foreground' : cor && !fundo && cn('border-transparent', CORES[cor].fundo),
-        onClick && cn('cursor-pointer transition-colors', cor && !fundo ? CORES[cor].sobMouse : 'hover:bg-elevado/50'),
+        onClick && cn('cursor-pointer transition-colors', preenchido ? 'hover:brightness-95' : cor && !fundo ? CORES[cor].sobMouse : 'hover:bg-elevado/50'),
         onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
         preenchido === 'verde' && 'border-transparent bg-primary text-primary-foreground',
         preenchido === 'vermelho' && 'border-transparent bg-negative text-primary-foreground',
@@ -82,7 +82,7 @@ export function StatCard({
       {icone && (
         <div className="mb-3 flex items-start justify-between">
           <IconeCor icone={icone} className={preenchido ? 'bg-primary-foreground/15' : cor && CORES[cor].cheio} />
-          {onClick && <ChevronRight className="-mr-1 h-5 w-5 shrink-0 text-muted" aria-hidden />}
+          {onClick && <ChevronRight className={cn('-mr-1 h-5 w-5 shrink-0', !preenchido && 'text-muted')} aria-hidden />}
         </div>
       )}
       <p className={cn('flex items-center justify-between gap-2 text-sm', preenchido ? 'text-primary-foreground/80' : cor ? 'font-medium text-foreground' : 'text-muted')}>

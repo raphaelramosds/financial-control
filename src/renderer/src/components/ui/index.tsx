@@ -375,7 +375,7 @@ export function Linha({ titulo, detalhe, valor, para }: { titulo: ReactNode; det
 }
 
 /** Valor em destaque no topo de uma tela. */
-export function Destaque({ rotulo, valor, detalhe, cor }: { rotulo: string; valor: string; detalhe?: string; cor?: string }) {
+export function Destaque({ rotulo, valor, detalhe, cor }: { rotulo: string; valor: string; detalhe?: ReactNode; cor?: string }) {
   return (
     <div>
       <p className="text-sm text-muted">{rotulo}</p>

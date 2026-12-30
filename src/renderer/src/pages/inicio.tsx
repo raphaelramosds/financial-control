@@ -5,6 +5,7 @@ import { formatBRL, type Cents } from '@shared/money'
 import { mesLabel, type Mes } from '@shared/month'
 import { andamentoParcelas, valorNoMes } from '@shared/parcelas'
 import type { TipoCategoria } from '@shared/schemas'
+import { DetalheSobra } from '@renderer/components/detalhe-sobra'
 import { CORES, Evolucao, IconeCor, StatCard, type Cor } from '@renderer/components/indicadores'
 import { Carregando, Page } from '@renderer/components/page'
 import { Card, Dialog, EmptyState } from '@renderer/components/ui'
@@ -132,6 +133,7 @@ function DetalheCategorias({ aberto, categorias, onFechar }: { aberto: boolean; 
 export function InicioPage() {
   const navegar = useNavigate()
   const [detalhado, setDetalhado] = useState(false)
+  const [sobraAberta, setSobraAberta] = useState(false)
   const { data: d } = useDashboard()
   const { data: config } = useConfig()
   const { data: categorias } = useCategorias()
@@ -161,7 +163,7 @@ export function InicioPage() {
       <div className="space-y-4">
         {/* no celular, dois a dois, com o último na linha toda; com mais largura, dois em cima e três embaixo */}
         <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-6 @2xl:gap-4 *:@2xl:col-span-2">
-          <StatCard className="@2xl:col-span-3!" icone={HandCoins} preenchido={o.quantoSobra < 0 ? 'vermelho' : 'verde'} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Receitas − contas − dinheiro guardado" />
+          <StatCard className="@2xl:col-span-3!" icone={HandCoins} preenchido={o.quantoSobra < 0 ? 'vermelho' : 'verde'} titulo="Quanto sobra?" valor={formatBRL(o.quantoSobra)} detalhe="Suas receitas, menos contas fixas e economias" onClick={() => setSobraAberta(true)} rotuloClique="Ver como se chega a quanto sobra" />
           <StatCard className="@2xl:col-span-3!" icone={PiggyBank} cor="verde" titulo="Quanto guardar por mês?" valor={formatBRL(o.totalAportes)} detalhe="Soma das economias" onClick={() => navegar('/economias')} rotuloClique="Abrir Economias" />
           <StatCard
             icone={ChartNoAxesCombined}
@@ -193,6 +195,7 @@ export function InicioPage() {
         <GastosPorCategoria categorias={porCategoria} onAbrir={() => setDetalhado(true)} />
       </div>
       <DetalheCategorias aberto={detalhado} categorias={porCategoria} onFechar={() => setDetalhado(false)} />
+      <DetalheSobra aberto={sobraAberta} onFechar={() => setSobraAberta(false)} />
     </Page>
   )
 }
