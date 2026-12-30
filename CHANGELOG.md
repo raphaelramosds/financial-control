@@ -4,6 +4,11 @@ Todas as mudanças relevantes do Controle Financeiro ficam registradas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [2.8.0] - 2026-12-30
+
+### Adicionado
+- **Fatura do cartão** do **Banco do Brasil**: importe o PDF baixado do banco. O app lê o vencimento, as compras, as parcelas e os pagamentos e só importa se a soma conferir com o total da fatura.
+
 ## [2.7.0] - 2026-12-30
 
 ### Alterado

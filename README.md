@@ -6,7 +6,7 @@
 
 **Suas contas, economias e faturas do cartão em um só lugar.**
 
-[![Versão 2.7.0](https://img.shields.io/badge/vers%C3%A3o-2.7.0-00900c?style=for-the-badge)](CHANGELOG.md)
+[![Versão 2.8.0](https://img.shields.io/badge/vers%C3%A3o-2.8.0-00900c?style=for-the-badge)](CHANGELOG.md)
 [![Acessar financeiro.raphaelr.dev](https://img.shields.io/badge/acessar-financeiro.raphaelr.dev-006c09?style=for-the-badge)](https://financeiro.raphaelr.dev)
 
 [Manual](https://financeiro.raphaelr.dev/manual) · [Seus dados](#seus-dados) · [Novidades](CHANGELOG.md) · [Desenvolvimento](DEVELOPMENT.md)
