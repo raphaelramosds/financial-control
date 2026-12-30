@@ -9,7 +9,7 @@ import { mesAtual } from '@shared/month'
 import { valorNoMes } from '@shared/parcelas'
 import { bancoInput, economiaInput, type DestinoEconomia, type EconomiaInput } from '@shared/schemas'
 import type { Banco, ContaFixa, EconomiaComValor } from '@shared/types'
-import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, AcoesFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
 import { CaixaMarcacao, Campos, classeLinha, ConteudoLinha, Destaque, EmptyState, Field, Input, Interruptor, Segmentado, Select, Textarea } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento } from '@renderer/lib/api'
@@ -137,8 +137,8 @@ function Formulario({
     <Page
       title={registro ? registro.nome : 'Nova economia'}
       pai="/economias"
-      rodape={
-        <RodapeFormulario
+      acoesFormulario={
+        <AcoesFormulario
           form="form-economia"
           salvando={salvar.isPending}
           excluir={
@@ -193,7 +193,7 @@ function Formulario({
                     {b.nome}
                   </option>
                 ))}
-                <option value={NOVO_BANCO}>Novo banco</option>
+                <option value={NOVO_BANCO}>+ Novo Banco</option>
               </Select>
             </Field>
           )}

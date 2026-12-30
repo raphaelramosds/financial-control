@@ -51,7 +51,7 @@ function Shell() {
   const sincronizar = useSincronizar()
   return (
     <>
-      {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o rodapé dos formulários ficar à vista */}
+      {/* --altura-visivel e --topo-visivel (versão web) descontam o teclado, para o topo dos formulários e o campo em uso ficarem à vista */}
       <div data-paleta={PALETAS.find((p) => pathname.startsWith(`/${p}`))} className="fixed inset-x-0 top-[var(--topo-visivel,0px)] flex h-[var(--altura-visivel,100dvh)] flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]">
         <Dock
           aviso={entrar.isPending ? CONCLUA_LOGIN : undefined}
@@ -71,7 +71,7 @@ function Shell() {
             </>
           }
         />
-        <main {...rolagem} className="min-h-0 flex-1 overflow-y-auto sm:[scrollbar-gutter:stable]">
+        <main {...rolagem} className="min-h-0 flex-1 scroll-pt-20 overflow-y-auto sm:[scrollbar-gutter:stable]">
           <Routes>
             <Route path="/inicio" element={<InicioPage />} />
             <Route path="/contas" element={<ContasPage />} />

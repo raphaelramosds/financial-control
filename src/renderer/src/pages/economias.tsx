@@ -4,8 +4,8 @@ import { formatBRL } from '@shared/money'
 import { mesAtual, mesLabel } from '@shared/month'
 import { ehPontual } from '@shared/parcelas'
 import type { Banco, ContaFixa, EconomiaComValor, SaldoBancario } from '@shared/types'
-import { BotaoNovo, Carregando, Page } from '@renderer/components/page'
-import { Button, classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
+import { AcoesFormulario, BotaoNovo, Carregando, Page } from '@renderer/components/page'
+import { classeLinha, classeLista, ConteudoLinha, Destaque, EmptyState, Linha, Lista, Select } from '@renderer/components/ui'
 import { api, useAcao, useBancos, useContasFixas, useResumoOrcamento, useSaldos } from '@renderer/lib/api'
 import { cobradaNoMes, DESTINO_LABEL, detalhes, diaLabel, plural, porVencimento, quitada, repeticao, valorMensal } from '@renderer/lib/contas'
 import { useVoltar } from '@renderer/lib/navegacao'
@@ -186,11 +186,7 @@ function EscolhaEconomia({ conta, economias }: { conta: ContaFixa; economias: Ec
     <Page
       title="Quem paga esta conta?"
       pai="/economias"
-      rodape={
-        <Button size="grande" onClick={() => salvar.mutate([])} disabled={salvar.isPending}>
-          {salvar.isPending ? 'Salvando…' : 'Salvar'}
-        </Button>
-      }
+      acoesFormulario={<AcoesFormulario onSalvar={() => salvar.mutate([])} salvando={salvar.isPending} />}
     >
       <div className="space-y-4">
         <Destaque rotulo={conta.descricao} valor={formatBRL(valorMensal(conta, mesAtual()))} />

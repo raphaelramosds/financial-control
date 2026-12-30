@@ -5,7 +5,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import { formatBRL } from '@shared/money'
 import { receitaFixaInput, type ReceitaFixaInput } from '@shared/schemas'
 import type { ReceitaFixa } from '@shared/types'
-import { BotaoNovo, Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
+import { BotaoNovo, Carregando, classeFormulario, LegendaObrigatorio, Page, AcoesFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
 import { Campos, Destaque, EmptyState, Field, Input, Linha, Lista } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useReceitasFixas } from '@renderer/lib/api'
@@ -56,8 +56,8 @@ function Formulario({ registro }: { registro: ReceitaFixa | null }) {
     <Page
       title={registro ? 'Editar receita' : 'Nova receita'}
       pai="/receitas"
-      rodape={
-        <RodapeFormulario
+      acoesFormulario={
+        <AcoesFormulario
           form="form-receita"
           salvando={salvar.isPending}
           excluir={registro ? { rotulo: 'Excluir receita', excluindo: remover.isPending, onClick: () => window.confirm(`Excluir "${registro.descricao}"?`) && remover.mutate([registro.id]) } : undefined}

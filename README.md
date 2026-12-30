@@ -26,7 +26,7 @@ O botão **+ Cadastrar** (só **+** no celular) cria uma conta; receitas e econo
 O que entra todo mês, como salário e renda extra, em verde.
 
 ### Economias
-Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista, ao lado de **+ Cadastrar**, para ver só as economias e o saldo dele. O banco pode ser cadastrado junto com a economia, em **Novo banco**.
+Uma economia é o dinheiro que você separa todo mês para um objetivo ou para pagar contas, como "Saúde" para o plano e a academia. A tela mostra quanto guardar por mês, da maior economia para a menor, onde guardar e quais contas cada uma paga. Escolha um banco na lista, ao lado de **+ Cadastrar**, para ver só as economias e o saldo dele. O banco pode ser cadastrado junto com a economia, em **+ Novo Banco**.
 
 ![Economias](docs/screenshots/economias.png)
 

@@ -8,7 +8,7 @@ import { mesLabel } from '@shared/month'
 import { ehAPrazo, ehPontual, parcelasPorMes, totalDasParcelas, valorParcela } from '@shared/parcelas'
 import { contaFixaInput, type ContaFixaInput } from '@shared/schemas'
 import type { Categoria, ContaFixa, Economia } from '@shared/types'
-import { Carregando, classeFormulario, LegendaObrigatorio, Page, RodapeFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
+import { Carregando, classeFormulario, LegendaObrigatorio, Page, AcoesFormulario, VALOR_DESTAQUE } from '@renderer/components/page'
 import { Campos, Field, Input, Segmentado, Select } from '@renderer/components/ui'
 import { MoneyInput } from '@renderer/components/ui/money-input'
 import { api, useAcao, useCategorias, useContasFixas, useEconomias } from '@renderer/lib/api'
@@ -101,8 +101,8 @@ function Formulario({ registro, categorias, economias }: { registro: ContaFixa |
     <Page
       title={registro ? 'Editar conta' : 'Nova conta'}
       pai="/contas"
-      rodape={
-        <RodapeFormulario
+      acoesFormulario={
+        <AcoesFormulario
           form="form-conta"
           salvando={salvar.isPending}
           excluir={registro ? { rotulo: 'Excluir conta', excluindo: remover.isPending, onClick: () => window.confirm(`Excluir "${registro.descricao}"? A conta sai de todos os meses.`) && remover.mutate([registro.id]) } : undefined}
